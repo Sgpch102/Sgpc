@@ -576,6 +576,22 @@ html.claro #vista[data-v="calendario"] .pcl td.desc,html.claro #vista[data-v="ca
 /* menu ☰ em cinza clarinho (modo dia) */
 html.claro .menu.aberto{background:#E5E7EB;border-color:#D1D5DB}
 html.claro .menu button:not([aria-selected="true"]){background:#F3F4F6;color:#111111}
+/* caixas de estação (partidas/chegadas e ligações) */
+.pq-campo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-width:0;font:inherit;color:var(--fg);background:#45454B;border:1px solid #5a5a61;border-radius:12px;padding:8px 30px 8px 12px;text-align:left;cursor:pointer;position:relative}
+.pq-campo small{font-size:.66rem;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em}
+.pq-campo b{font-size:1rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pq-campo::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#9CA3AF}
+.pq-sel{margin-top:8px}.pq-sel input{width:100%}
+.plig-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.plig-campos{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:12px 0 8px}
+.plig-tr{padding:6px 10px;font-size:1.1rem}
+.plig-ir{width:100%;margin-top:8px}
+.plig-l{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.plig-r{display:grid;grid-template-columns:56px minmax(0,1fr) 56px auto;gap:8px;align-items:center;width:100%;font:inherit;color:var(--fg);background:#45454B;border:0;border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer}
+.plig-r.pq-cab{background:none;cursor:default}
+html.claro .pq-campo,html.claro .plig-r{background:#e4e4ea;border-color:#97979e}
+html.claro .plig-r.pq-cab{background:none}
+html.claro .pq-campo small,html.claro .pq-campo::after{color:#525965}
 </style>
 </head>
 <body>
@@ -615,7 +631,7 @@ html.claro .menu button:not([aria-selected="true"]){background:#F3F4F6;color:#11
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu">☰</button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu">⚙︎</button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece na pesquisa "Quem faz?")</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 15/12q · categorias</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu">☰</button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu">⚙︎</button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece na pesquisa "Quem faz?")</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 15/12s · categorias</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -1701,75 +1717,144 @@ function vistaAtrasos(v) {
   v.append(blocoOndeEsta());
   if (S.comboioVer && S.comboioVer.c) vistaComboio(v);
   const q = el('section', {className: 'card'}); v.append(q); quadroEstacao(q);
+  const lg = el('section', {className: 'card plig'}); v.append(lg); caixaLigacoes(lg);
 }
 const ESTACOES_LOCAIS = () => [...new Set(Object.values(COMBOIOS).flat().map((x) => String(x[0]).replace(/\s*-\s*$/, '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
-async function quadroEstacao(sec) {
-  let favs = []; try { favs = JSON.parse(await IDB.get('fav-estacoes') || '[]'); } catch (e) { favs = []; }
-  const gravaFav = () => IDB.set('fav-estacoes', JSON.stringify(favs));
+// estações favoritas: de cada pessoa (guardadas neste telemóvel, por matrícula)
+const FAV_K = () => 'fav-estacoes-' + ((S.perfil && S.perfil.matricula) || 'x');
+async function lerFavs() { try { return JSON.parse(await IDB.get(FAV_K()) || '[]'); } catch (e) { return []; } }
+const normEst = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+// caixa pequena que mostra a estação escolhida; ao tocar abre a lista
+function campoEstacao(rotulo, nome) {
+  return el('button', {type: 'button', className: 'pq-campo'}, el('small', {textContent: rotulo}), el('b', {textContent: nome || 'Escolher…'}));
+}
+// lista para escolher uma estação: procurar, favoritas, as da nossa escala
+function seletorEstacao(favs, gravaFav, aoEscolher) {
   const ehFav = (nome) => favs.some((f) => f.nome.toUpperCase() === nome.toUpperCase());
-  const sel = S.estSel || null; const tipo = S.estTipo || 'partidas';
-  const corpo = el('div');
-  const tTipo = el('div', {className: 'pmd-os pq-t'}, ...[['partidas', 'Partidas'], ['chegadas', 'Chegadas']].map(([k, n]) => { const b = el('button', {type: 'button', className: 'pmd-o' + (k === tipo ? ' on' : ''), textContent: n}); b.addEventListener('click', () => { S.estTipo = k; quadroEstacao(sec); }); return b; }));
-  const bTrocar = el('button', {type: 'button', className: 'pnotas', textContent: sel ? 'MUDAR ESTAÇÃO' : 'ESCOLHER ESTAÇÃO'});
-  sec.replaceChildren(el('div', {className: 'pdet-top'}, el('h2', {textContent: 'Partidas e chegadas', style: 'margin:0'}), bTrocar),
-    sel ? el('div', {className: 'pq-est'}, el('b', {textContent: sel.nome}), coracao(sel.nome, sel)) : '', tTipo, corpo);
-  // escolher estação: procurar, favoritas, todas
-  function coracao(nome, est) {
-    const b = el('button', {type: 'button', className: 'pq-cor' + (ehFav(nome) ? ' on' : ''), textContent: ehFav(nome) ? '♥' : '♡', 'aria-label': 'Favorita'});
-    b.addEventListener('click', (e) => { e.stopPropagation(); if (ehFav(nome)) favs = favs.filter((f) => f.nome.toUpperCase() !== nome.toUpperCase()); else favs.push({nome, id: est && est.id || null}); gravaFav(); b.classList.toggle('on', ehFav(nome)); b.textContent = ehFav(nome) ? '♥' : '♡'; if (lista.isConnected) desenhaLista(); });
-    return b;
-  }
-  const lista = el('div', {className: 'pq-lista'});
+  const lista = el('div', {className: 'pq-lista'}); const aviso = el('p', {className: 'nota'});
   const busca = el('input', {type: 'search', placeholder: '🔍 Procurar estação…'}); busca.setAttribute('aria-label', 'Procurar estação');
+  const coracao = (nome, id) => {
+    const b = el('button', {type: 'button', className: 'pq-cor' + (ehFav(nome) ? ' on' : ''), textContent: ehFav(nome) ? '♥' : '♡', 'aria-label': 'Favorita'});
+    b.addEventListener('click', (e) => { e.stopPropagation(); const i = favs.findIndex((f) => f.nome.toUpperCase() === nome.toUpperCase()); if (i >= 0) favs.splice(i, 1); else favs.push({nome, id: id || null}); gravaFav(); desenhaLista(ultimos); });
+    return b;
+  };
   const escolher = async (nome, id) => {
-    corpo.replaceChildren(el('p', {className: 'nota', textContent: 'A procurar ' + nome + '…'}));
     if (!id) {
+      aviso.textContent = 'A procurar ' + nome + '…';
       const r = await chamarIP({acao: 'estacoes', nome: nome.replace(/-[A-Z]$/i, '').slice(0, 40)});
       const l = (r && r.estacoes) || []; const e = l.find((x) => x.nome.toUpperCase() === nome.toUpperCase()) || l[0];
-      if (!e) { corpo.replaceChildren(el('p', {className: 'nota', textContent: (r && r.erro) || 'Não encontrei a estação ' + nome + ' na IP.'})); return; }
+      if (!e) { aviso.textContent = (r && r.erro) || 'Não encontrei a estação ' + nome + ' na IP.'; return; }
       id = e.id; nome = e.nome || nome;
       const f = favs.find((x) => x.nome.toUpperCase() === nome.toUpperCase()); if (f && !f.id) { f.id = id; gravaFav(); }
     }
-    S.estSel = {nome, id}; quadroEstacao(sec);
+    aoEscolher({nome, id});
   };
-  const linhaEst = (nome, id) => { const b = el('button', {type: 'button', className: 'pq-l'}, el('span', {textContent: nome}), coracao(nome, {id})); b.addEventListener('click', () => escolher(nome, id)); return b; };
+  const linhaEst = (nome, id) => { const b = el('button', {type: 'button', className: 'pq-l'}, el('span', {textContent: nome}), coracao(nome, id)); b.addEventListener('click', () => escolher(nome, id)); return b; };
+  let ultimos = null;
   function desenhaLista(res) {
-    const txt = busca.value.trim().toUpperCase();
+    ultimos = res; const txt = busca.value.trim().toUpperCase();
     const todas = ESTACOES_LOCAIS().filter((n) => !txt || n.toUpperCase().includes(txt));
     lista.replaceChildren(
       ...(res && res.length ? [el('div', {className: 'pq-h', textContent: 'Resultados da IP'}), el('div', {className: 'pq-g'}, ...res.map((e) => linhaEst(e.nome, e.id)))] : []),
-      el('div', {className: 'pq-h', textContent: 'Estações favoritas'}),
-      favs.length ? el('div', {className: 'pq-g'}, ...favs.map((f) => linhaEst(f.nome, f.id))) : el('p', {className: 'nota', textContent: 'Toca no ♡ de uma estação para a pores aqui.'}),
+      el('div', {className: 'pq-h', textContent: 'As minhas favoritas'}),
+      favs.length ? el('div', {className: 'pq-g'}, ...favs.map((f) => linhaEst(f.nome, f.id))) : el('p', {className: 'nota', textContent: 'Toca no ♡ de uma estação para a pores aqui. As favoritas são só tuas.'}),
       el('div', {className: 'pq-h', textContent: 'Estações da nossa escala'}),
       el('div', {className: 'pq-g dupla'}, ...todas.map((n) => linhaEst(n, null))));
   }
   let tempo = null;
   busca.addEventListener('input', () => { clearTimeout(tempo); desenhaLista(); const t = busca.value.trim(); if (t.length >= 3) tempo = setTimeout(async () => { const r = await chamarIP({acao: 'estacoes', nome: t}); if (busca.value.trim() === t) desenhaLista((r && r.estacoes) || []); }, 500); });
-  const abrirLista = () => { corpo.replaceChildren(busca, lista); desenhaLista(); tTipo.hidden = true; };
-  bTrocar.addEventListener('click', abrirLista);
-  if (!sel) { abrirLista(); return; }
+  desenhaLista();
+  return el('div', {className: 'pq-sel'}, busca, aviso, lista);
+}
+async function quadroEstacao(sec) {
+  const favs = await lerFavs(); const gravaFav = () => IDB.set(FAV_K(), JSON.stringify(favs));
+  const sel = S.estSel || null; const tipo = S.estTipo || 'partidas';
+  const corpo = el('div'); const zona = el('div');
+  const campo = campoEstacao('Estação', sel && sel.nome);
+  const tTipo = el('div', {className: 'pmd-os pq-t'}, ...[['partidas', 'Partidas'], ['chegadas', 'Chegadas']].map(([k, n]) => { const b = el('button', {type: 'button', className: 'pmd-o' + (k === tipo ? ' on' : ''), textContent: n}); b.addEventListener('click', () => { S.estTipo = k; quadroEstacao(sec); }); return b; }));
+  sec.replaceChildren(el('h2', {textContent: 'Partidas e chegadas', style: 'margin:0 0 8px'}), campo, zona, sel ? tTipo : '', corpo);
+  campo.addEventListener('click', () => { if (zona.firstChild) { zona.replaceChildren(); return; } zona.replaceChildren(seletorEstacao(favs, gravaFav, (e) => { S.estSel = e; quadroEstacao(sec); })); });
+  if (!sel) { corpo.replaceChildren(el('p', {className: 'nota', textContent: 'Toca na caixa para escolher a estação.'})); return; }
   // quadro (atualiza sozinho a cada 30 segundos)
   corpo.replaceChildren(el('p', {className: 'nota', textContent: 'A pedir à IP as ' + tipo + '…'}));
   const fichaQ = Math.random().toString(36); sec.dataset.q = fichaQ;
-  const auto = setInterval(() => { if (!sec.isConnected || sec.dataset.q !== fichaQ || !corpo.isConnected) { clearInterval(auto); return; } if (!document.hidden) mostrarQuadro(); }, 30000);
+  const auto = setInterval(() => { if (!sec.isConnected || sec.dataset.q !== fichaQ || !corpo.isConnected) { clearInterval(auto); return; } if (!document.hidden && !zona.firstChild) mostrarQuadro(); }, 30000);
   await mostrarQuadro();
   async function mostrarQuadro() {
-  const r = await chamarIP({acao: 'quadro', estacao: sel.id, tipo});
-  if (!r || !r.ok) { corpo.replaceChildren(el('p', {className: 'nota', textContent: (r && r.erro) || 'Sem dados.'})); return; }
-  const ls = r.linhas || [];
-  if (!ls.length) { corpo.replaceChildren(el('p', {className: 'nota', textContent: 'Sem ' + tipo + ' nas próximas 3 horas.'})); return; }
-  corpo.replaceChildren(el('div', {className: 'pq-tab'},
-    el('div', {className: 'pq-r pq-cab'}, el('span', {textContent: 'Hora'}), el('span', {textContent: 'Comboio'}), el('span', {textContent: tipo === 'partidas' ? 'Destino' : 'Origem'}), el('span', {textContent: 'Atraso'})),
-    ...ls.map((x) => {
-      const a = x.atraso; const cor = a == null ? '#9CA3AF' : a <= 0 ? '#4ade80' : a < 5 ? '#facc15' : '#ef4444';
-      const b = el('button', {type: 'button', className: 'pq-r' + (x.passou ? ' ok' : '')},
-        el('span', {className: 'pq-h1'}, el('b', {textContent: x.prog}), x.real && x.real !== x.prog ? el('small', {style: 'color:' + cor, textContent: x.real}) : ''),
-        el('span', {className: 'pq-c'}, el('b', {textContent: x.comboio}), el('small', {textContent: x.tipo})),
-        el('span', {className: 'pq-d', textContent: tipo === 'partidas' ? x.destino : x.origem}),
-        el('span', {className: 'prc-a', style: 'background:' + cor, textContent: x.passou ? (tipo === 'partidas' ? 'partiu' : 'chegou') : a == null ? '—' : a > 0 ? '+' + a : 'a horas'}));
-      b.addEventListener('click', () => { verComboio(x.comboio, hojeIso()); });
-      return b;
-    })), el('p', {className: 'nota', textContent: '● ao vivo · de ' + String(r.de).slice(11) + ' a ' + String(r.ate).slice(11) + ' · toca num comboio para ver onde está'}));
+    const r = await chamarIP({acao: 'quadro', estacao: sel.id, tipo});
+    if (!r || !r.ok) { corpo.replaceChildren(el('p', {className: 'nota', textContent: (r && r.erro) || 'Sem dados.'})); return; }
+    const ls = r.linhas || [];
+    if (!ls.length) { corpo.replaceChildren(el('p', {className: 'nota', textContent: 'Sem ' + tipo + ' nas próximas 3 horas.'})); return; }
+    corpo.replaceChildren(el('div', {className: 'pq-tab'},
+      el('div', {className: 'pq-r pq-cab'}, el('span', {textContent: 'Hora'}), el('span', {textContent: 'Comboio'}), el('span', {textContent: tipo === 'partidas' ? 'Destino' : 'Origem'}), el('span', {textContent: 'Atraso'})),
+      ...ls.map((x) => {
+        const a = x.atraso; const cor = a == null ? '#9CA3AF' : a <= 0 ? '#4ade80' : a < 5 ? '#facc15' : '#ef4444';
+        const b = el('button', {type: 'button', className: 'pq-r' + (x.passou ? ' ok' : '')},
+          el('span', {className: 'pq-h1'}, el('b', {textContent: x.prog}), x.real && x.real !== x.prog ? el('small', {style: 'color:' + cor, textContent: x.real}) : ''),
+          el('span', {className: 'pq-c'}, el('b', {textContent: x.comboio}), el('small', {textContent: x.tipo})),
+          el('span', {className: 'pq-d', textContent: tipo === 'partidas' ? x.destino : x.origem}),
+          el('span', {className: 'prc-a', style: 'background:' + cor, textContent: x.passou ? (tipo === 'partidas' ? 'partiu' : 'chegou') : a == null ? '—' : a > 0 ? '+' + a : 'a horas'}));
+        b.addEventListener('click', () => { verComboio(x.comboio, hojeIso()); });
+        return b;
+      })), el('p', {className: 'nota', textContent: '● ao vivo · de ' + String(r.de).slice(11) + ' a ' + String(r.ate).slice(11) + ' · toca num comboio para ver onde está'}));
+  }
+}
+// Ligações: comboios diretos de uma estação para outra nas próximas 3 horas
+async function caixaLigacoes(sec) {
+  const favs = await lerFavs(); const gravaFav = () => IDB.set(FAV_K(), JSON.stringify(favs));
+  const L = S.lig || (S.lig = {aberta: false, o: null, d: null, res: null});
+  const cab = el('button', {type: 'button', className: 'plig-cab', 'aria-expanded': String(L.aberta)}, el('h2', {textContent: 'Ligações', style: 'margin:0'}), el('span', {className: 'nota', textContent: L.aberta ? 'Fechar ▴' : 'De onde para onde? ▾'}));
+  cab.addEventListener('click', () => { L.aberta = !L.aberta; caixaLigacoes(sec); });
+  if (!L.aberta) { sec.replaceChildren(cab); return; }
+  const zona = el('div'); const res = el('div');
+  const cO = campoEstacao('Origem', L.o && L.o.nome), cD = campoEstacao('Destino', L.d && L.d.nome);
+  const abre = (k) => { if (zona.dataset.k === k) { zona.dataset.k = ''; zona.replaceChildren(); return; } zona.dataset.k = k; zona.replaceChildren(el('div', {className: 'pq-h', textContent: k === 'o' ? 'Escolhe a origem' : 'Escolhe o destino'}), seletorEstacao(favs, gravaFav, (e) => { L[k] = e; L.res = null; caixaLigacoes(sec); })); };
+  cO.addEventListener('click', () => abre('o')); cD.addEventListener('click', () => abre('d'));
+  const troca = el('button', {type: 'button', className: 'btn plig-tr', textContent: '⇄', 'aria-label': 'Trocar origem e destino'});
+  troca.addEventListener('click', () => { [L.o, L.d] = [L.d, L.o]; L.res = null; caixaLigacoes(sec); });
+  const ir = el('button', {type: 'button', className: 'btn pri plig-ir', textContent: 'Ver comboios'});
+  ir.addEventListener('click', () => procurar());
+  sec.replaceChildren(cab, el('div', {className: 'plig-campos'}, cO, troca, cD), zona, ir, res);
+  if (L.res) desenha(L.res);
+  function desenha(lst) {
+    if (!lst.length) { res.replaceChildren(el('p', {className: 'nota', textContent: 'Não há comboios diretos de ' + L.o.nome + ' para ' + L.d.nome + ' nas próximas 3 horas.'})); return; }
+    res.replaceChildren(el('div', {className: 'plig-l'},
+      el('div', {className: 'plig-r pq-cab'}, el('span', {textContent: 'Parte'}), el('span', {textContent: 'Comboio'}), el('span', {textContent: 'Chega'}), el('span', {textContent: 'Atraso'})),
+      ...lst.map((x) => {
+        const a = x.atraso; const cor = a == null ? '#9CA3AF' : a <= 0 ? '#4ade80' : a < 5 ? '#facc15' : '#ef4444';
+        const hora = (p, r) => el('span', {className: 'pq-h1'}, el('b', {textContent: p}), r && r !== p ? el('small', {style: 'color:' + cor, textContent: r}) : '');
+        const b = el('button', {type: 'button', className: 'plig-r'}, hora(x.parte, x.parteReal),
+          el('span', {className: 'pq-c'}, el('b', {textContent: x.comboio}), el('small', {textContent: (x.tipo || '') + (x.dur ? ' · ' + hm(x.dur) : '')})),
+          hora(x.chega, x.chegaReal),
+          el('span', {className: 'prc-a', style: 'background:' + cor, textContent: a == null ? '—' : a > 0 ? '+' + a : 'a horas'}));
+        b.addEventListener('click', () => verComboio(x.comboio, hojeIso()));
+        return b;
+      })), el('p', {className: 'nota', textContent: 'Comboios diretos, sem mudar de comboio, das próximas 3 horas. Toca num para ver onde está.'}));
+  }
+  async function procurar() {
+    if (!L.o || !L.d) { res.replaceChildren(el('p', {className: 'nota', textContent: 'Escolhe a origem e o destino.'})); return; }
+    if (L.o.id === L.d.id) { res.replaceChildren(el('p', {className: 'nota', textContent: 'A origem e o destino são a mesma estação.'})); return; }
+    zona.dataset.k = ''; zona.replaceChildren();
+    res.replaceChildren(el('p', {className: 'nota', textContent: 'A procurar comboios de ' + L.o.nome + ' para ' + L.d.nome + '…'}));
+    const q = await chamarIP({acao: 'quadro', estacao: L.o.id, tipo: 'partidas'});
+    if (!q || !q.ok) { res.replaceChildren(el('p', {className: 'nota', textContent: (q && q.erro) || 'Sem dados da IP.'})); return; }
+    const cand = (q.linhas || []).filter((x) => !x.passou).slice(0, 30);
+    const nO = normEst(L.o.nome), nD = normEst(L.d.nome);
+    const acha = (ps, alvo, de) => { let i = ps.findIndex((p, k) => k >= de && normEst(p.estacao) === alvo); if (i < 0) i = ps.findIndex((p, k) => k >= de && (normEst(p.estacao).startsWith(alvo + ' ') || alvo.startsWith(normEst(p.estacao) + ' '))); return i; };
+    const mm = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const out = []; let i = 0;
+    const trab = async () => {
+      while (i < cand.length) {
+        const x = cand[i++]; const r = await atrasoDe(x.comboio, hojeIso()); if (!r || !r.ok) continue;
+        const ps = r.paragens || []; const iO = acha(ps, nO, 0); if (iO < 0) continue; const iD = acha(ps, nD, iO + 1); if (iD < 0) continue;
+        const a = mm(ps[iO].prog), b = mm(ps[iD].prog);
+        out.push({comboio: x.comboio, tipo: x.tipo, parte: ps[iO].prog || x.prog, parteReal: ps[iO].real, chega: ps[iD].prog, chegaReal: ps[iD].real, atraso: r.atraso != null ? r.atraso : x.atraso, dur: a != null && b != null ? ((b - a) + 1440) % 1440 : null, ord: mm(x.prog)});
+      }
+    };
+    await Promise.all([trab(), trab(), trab(), trab(), trab()]);
+    const agora = new Date(); const nowM = agora.getHours() * 60 + agora.getMinutes();
+    out.sort((p, s) => ((p.ord - nowM + 1440 + 60) % 1440) - ((s.ord - nowM + 1440 + 60) % 1440));
+    L.res = out; if (sec.isConnected) desenha(out);
   }
 }
 // página do comboio: atraso e onde está, numa linha com as estações
@@ -2756,6 +2841,17 @@ function vistaAgente(v) {
       [['Horas de reserva', pt(tot / 60) + ' h', COR['Ausência']], ['Dias com reserva', rs.length, '#22d3ee'], ['Dias de SUPRA', rs.filter((r) => num(r.supra)).length, '#eab308']],
       barrasMes(porMesSoma(meus, (r) => trab(r.tipo) ? num(r.reserva_min) / 60 : 0), COR['Ausência'], ' h'),
       ['Dia', 'Código', 'Horário', 'Reserva', 'Serviço'], rs.slice().reverse().map((r) => linha([fmtDia(r.data), r.codigo, r.horario, num(r.supra) ? 'SUPRA (a indicar)' : hm(r.reserva_min), {t: r.servico, c: 'serv'}])));
+  } else if (k === 'horas' && minhaCat().startsWith('rev')) {
+    // revisores: só horas de trabalho, da entrada à saída de cada parte do serviço (até hoje)
+    const hj = hojeIso();
+    const minES = (r) => { let m = 0; for (const x of [...String(r.horario || '').matchAll(/(\d{1,2}):(\d{2})[–-](\d{1,2}):(\d{2})/g)]) m += (((+x[3]) * 60 + (+x[4])) - ((+x[1]) * 60 + (+x[2])) + 1440) % 1440; return m; };
+    const rs0 = trabR.filter((r) => r.data <= hj && minES(r) > 0);
+    const ms = Array.from(new Set(rs0.map((r) => r.data.slice(0, 7)))).sort().map((m) => { const rs = rs0.filter((r) => r.data.startsWith(m)); return [m, rs.length, rs.reduce((a, r) => a + minES(r), 0) / 60]; });
+    const t = (i) => ms.reduce((a, x) => a + x[i], 0);
+    pagina(v, 'As minhas horas', 'Horas de trabalho, da entrada à saída de cada serviço, mês a mês, até hoje. Os dias de SUPRA (serviço a indicar) não somam horas.',
+      [['Horas de trabalho', pt(t(2)) + ' h', 'var(--gr)'], ['Dias ao serviço', t(1), '#22d3ee'], ['Média por dia', pt(t(2) / Math.max(1, t(1))) + ' h', '#94a3b8']],
+      barrasMes(ms.map((x) => [x[0], x[2]]), '#338ced', ' h de trabalho'),
+      ['Mês', 'Dias ao serviço', 'Horas de trabalho', 'Média por dia'], ms.slice().reverse().map((x) => linha([MES[+x[0].slice(5) - 1] + ' ' + x[0].slice(0, 4), x[1], pt(x[2]) + ' h', pt(x[2] / Math.max(1, x[1])) + ' h'])));
   } else if (k === 'horas') {
     const ms = mesesDe(meus).map((m) => { const rs = trabR.filter((r) => r.data.startsWith(m)); const s = (f) => rs.reduce((a, r) => a + num(r[f]), 0) / 60; return [m, rs.length, s('minutos'), s('conducao_min'), s('reserva_min')]; });
     const t = (i) => ms.reduce((a, x) => a + x[i], 0);
