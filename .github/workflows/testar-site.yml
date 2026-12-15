@@ -1,0 +1,41 @@
+# Testa cada versão nova do site ANTES de chegar aos telemóveis: abre a cópia enviada num browser
+# (telemóvel e computador, modo demo e normal) e procura erros de JavaScript, página em branco ou ficheiros em falta.
+# Num envio para o main que tenha erros, abre logo um aviso (issue) — chega por email.
+name: Testar site
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+
+      - name: Abrir a versão enviada
+        id: teste
+        run: |
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          sleep 2
+          node .github/vigilante/site.js http://localhost:8080
+
+      - name: Avisar se a versão tem erros
+        if: failure() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=$(grep -o 'versão [^ <]*' index.html | head -1 | cut -d' ' -f2)
+          corpo=$(printf '%s\n\n%s\n\n%s' "A versão $v tem erros ao abrir no browser:" "$(cat vigilante-problemas.txt 2>/dev/null)" "Detalhes: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          gh api "repos/$GITHUB_REPOSITORY/issues" -f title="⚠️ Versão $v do site tem erros" -f body="$corpo" --jq .html_url
