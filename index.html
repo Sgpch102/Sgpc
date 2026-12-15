@@ -262,7 +262,7 @@ button.btn.pri.b-h102.b-h102{background:#2563eb!important;color:#fff!important;b
 .dock-ic{display:block;width:52px;height:52px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .12s}.dock-ic svg{display:block;width:100%;height:100%}.dock-b:active .dock-ic{transform:scale(.9)}
 .dock-l{font-size:.66rem;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.5)}.dock-b.on .dock-l{color:#4ade80}
 html.claro .dock{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08)}html.claro .dock-b{color:#111}html.claro .dock-l{text-shadow:none}html.claro .dock-b.on .dock-l{color:#149944}
-body.com-dock{padding-bottom:calc(100px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(92px + max(4px, calc(env(safe-area-inset-bottom) - 14px)))}body.fer-pg-aberta .dock,body.fer-pg-aberta .voltar-fab{display:none}
+body.com-dock{padding-bottom:calc(100px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(92px + max(4px, calc(env(safe-area-inset-bottom) - 14px)))}/* Ferroviário aberto: a barra de baixo, o Voltar e a casinha continuam visíveis por cima da página */body.fer-pg-aberta .dock{z-index:72}body.fer-pg-aberta .voltar-fab,body.fer-pg-aberta .casa-fab{z-index:73}body.fer-pg-aberta .casa-fab{bottom:calc(93px + max(4px, calc(env(safe-area-inset-bottom) - 14px)));left:calc(120px + env(safe-area-inset-left))}body.fer-pg-aberta.teclado .casa-fab{bottom:calc(var(--kb, 0px) + 51px)}body.com-dock .fer-pg{padding-bottom:calc(140px + max(4px, calc(env(safe-area-inset-bottom) - 14px)))}body.com-dock.teclado .fer-pg{padding-bottom:calc(var(--kb, 0px) + 96px)}
 body.com-dock .fer-b,body.com-dock .fer-dica{display:none!important}body.com-dock .fer-p{bottom:calc(92px + max(4px, calc(env(safe-area-inset-bottom) - 14px)));height:min(560px,calc(100vh - 140px))}
 .voltar-fab:active{transform:scale(.96)}.voltar-fab[hidden]{display:none}
 .casa-fab{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(136px + max(4px, calc(env(safe-area-inset-bottom) - 14px)));z-index:60;width:42px;height:34px;padding:6px 10px;border-radius:8px;border:2px solid #d1d5db;background:#fff;color:#111;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -878,7 +878,7 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z29 · denunciar IA</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z30 · Ferroviário com barra</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -1607,7 +1607,7 @@ function botaoVoltar() {
   let b = $('b-voltar');
   if (!b) {
     b = el('button', {id: 'b-voltar', type: 'button', className: 'voltar-fab', textContent: '← Voltar'}); b.setAttribute('aria-label', 'Voltar atrás');
-    b.addEventListener('click', () => navVoltar(voltarAtras)); document.body.append(b);
+    b.addEventListener('click', () => { if (window.ferAberta && window.ferAberta()) { navVoltar(window.ferFechar); return; } navVoltar(voltarAtras); }); document.body.append(b);
   }
   // casinha por cima do Voltar: vai direto ao Início
   let c = $('b-casa-fab');
@@ -1618,7 +1618,8 @@ function botaoVoltar() {
     document.body.append(c);
   }
   const k = admin() ? S.vista : (S.vistaAg || 'inicio');
-  b.hidden = !S.perfil || (!NAV.sub && (k === 'inicio' || (admin() && k === 'agentes')));
+  const fer = !!(window.ferAberta && window.ferAberta());
+  b.hidden = !S.perfil || (!fer && !NAV.sub && (k === 'inicio' || (admin() && k === 'agentes')));
   c.hidden = b.hidden;
   montarDock();
 }
@@ -1642,14 +1643,15 @@ function montarDock() {
       const b = el('button', {type: 'button', className: 'dock-b'}); b.dataset.id = id; b.setAttribute('aria-label', nome);
       const ic = el('span', {className: 'dock-ic'}); ic.innerHTML = svg || iconeCalendario();
       b.append(ic, el('span', {className: 'dock-l', textContent: nome}));
-      b.addEventListener('click', () => { if (id === 'fer') { if (window.ferAbrir) window.ferAbrir(); return; } try { fecharDefs(); } catch (e) { /* nada */ } irPara(id); });
+      b.addEventListener('click', () => { if (id === 'fer') { if (window.ferAbrir) window.ferAbrir(); return; } try { fecharDefs(); } catch (e) { /* nada */ } if (window.ferAberta && window.ferAberta()) window.ferFechar(); irPara(id); });
       d.append(b);
     }
     document.body.append(d);
   }
   const k = admin() ? S.vista : (S.vistaAg || 'inicio');
   d.hidden = !S.perfil; document.body.classList.toggle('com-dock', !!S.perfil);
-  d.querySelectorAll('.dock-b').forEach((b) => b.classList.toggle('on', b.dataset.id === k));
+  const kd = window.ferAberta && window.ferAberta() ? 'fer' : k;
+  d.querySelectorAll('.dock-b').forEach((b) => b.classList.toggle('on', b.dataset.id === kd));
   const c = d.querySelector('[data-id="calendario"] .dock-ic'); if (c && c.dataset.dia !== String(new Date().getDate())) { c.innerHTML = iconeCalendario(); c.dataset.dia = String(new Date().getDate()); }
 }
 // o ícone do calendário mostra sempre o dia de hoje (também com a app aberta de um dia para o outro)
@@ -3951,6 +3953,7 @@ function vistaAgente(v) {
   const abrirPagina = (sim) => {
     pararMic();
     $('fer-pg').hidden = !sim; document.body.classList.toggle('fer-pg-aberta', sim);
+    try { if (S.perfil) botaoVoltar(); } catch (e) { /* nada */ }
     if (sim) { abrir(false); if (!$('fer-pg-m').childElementCount) boasVindas($('fer-pg-m')); window.scrollTo(0, 0); }
   };
   window.ferAberta = () => !$('fer-pg').hidden;
