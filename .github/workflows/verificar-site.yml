@@ -1,0 +1,54 @@
+# Depois de cada envio para o main, confirma que o h102.pt já mostra a versão nova.
+# Se ao fim de 15 minutos não mostrar, abre um aviso (issue) no repositório.
+name: Verificar site publicado
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ler a versão no repositório
+        id: repo
+        run: |
+          v=$(grep -o 'versão [^ <]*' index.html | head -1 | cut -d' ' -f2)
+          echo "Versão no repositório: $v"
+          echo "versao=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Esperar que o site mostre essa versão
+        id: site
+        run: |
+          esperada='${{ steps.repo.outputs.versao }}'
+          for i in $(seq 1 30); do
+            online=$(curl -fsSL -H 'Cache-Control: no-cache' "https://h102.pt/?v=$(date +%s)" | grep -o 'versão [^ <]*' | head -1 | cut -d' ' -f2 || true)
+            echo "Tentativa $i: online '$online', esperada '$esperada'"
+            if [ "$online" = "$esperada" ]; then
+              for f in privacidade.html termos.html sw.js manifest.webmanifest icones/icon-180.png icones/icon-192.png icones/icon-512.png imagens/comboio.jpg; do
+                curl -fsS -o /dev/null "https://h102.pt/$f?v=$(date +%s)" || { echo "Falta $f no site"; echo "erro=Falta o ficheiro $f no site" >> "$GITHUB_OUTPUT"; exit 1; }
+              done
+              echo "Tudo certo."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "erro=O site continua a mostrar a versão '$online' em vez de '$esperada'" >> "$GITHUB_OUTPUT"
+          exit 1
+
+      - name: Avisar se falhou
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ERRO: ${{ steps.site.outputs.erro }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Site não atualizou (versão ${{ steps.repo.outputs.versao }})" \
+            --body "$ERRO. Detalhes: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
