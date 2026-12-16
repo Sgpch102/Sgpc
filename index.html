@@ -780,6 +780,16 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
 .psemana{margin-top:5px;padding-bottom:3px}
 .pcalbtn{margin-top:5px;padding:8px 12px}
 }
+
+/* "Como funciona": vídeo centrado no ecrã, com cruz para fechar */
+.cf-ov{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.cf-cx{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%}
+.cf-t{color:#fff;font-weight:700;font-size:1rem;text-align:center}
+.cf-v{display:block;max-width:min(100%,460px);max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);border-radius:14px;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.cf-som{border:0;border-radius:20px;padding:9px 16px;background:#dc2626;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.cf-som[hidden]{display:none}
+.cf-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+body.cf-preso{overflow:hidden}
 </style>
 </head>
 <body>
@@ -929,7 +939,7 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z75 · casinha um pouco mais abaixo</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z76 · vídeo Como funciona (abre na primeira entrada)</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -1539,6 +1549,7 @@ async function arrancar() {
   S.perfil = perfil;
   if (perfil.mudar_password) { $('p-tel').value = perfil.telefone || ''; $('p-cancelar').hidden = true; $('p-termos').checked = false; $('p-motivo').textContent = 'Por segurança, escolhe uma password tua. Não pode ser o número de colaborador.'; $('p-user').value = $('l-user').value || ''; ecra('ecra-pass'); return; }
   ecra('ecra-app');
+  setTimeout(() => comoFunciona(true), 800);   // primeira entrada: mostra o vídeo
   $('b-carregar').hidden = !perfil.admin;
   $('b-material').hidden = !(perfil.admin || perfil.supervisor) || !veMaterial();
   ligarPresenca(perfil);
@@ -4477,8 +4488,8 @@ function vistaAgente(v) {
   const abrirComHist = () => { const ja = naPagina(); abrirPagina(true); if (!ja) { try { navMarcar(); } catch (e) { /* nada */ } } };
   window.ferAbrir = () => { try { fecharDefs(); } catch (e) { /* nada */ } abrirComHist(); };
   window.ferBotao = () => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn fer-tab'; b.textContent = '🚆 Dúvidas';
-    b.setAttribute('aria-label', 'Dúvidas: perguntar ao Ferroviário'); b.addEventListener('click', () => { try { fecharDefs(); } catch (e) { /* nada */ } abrirComHist(); });
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn fer-tab'; b.textContent = '▶ Como funciona';
+    b.setAttribute('aria-label', 'Como funciona: vídeo de explicação da app'); b.addEventListener('click', () => { try { fecharDefs(); } catch (e) { /* nada */ } comoFunciona(false); });
     return b;
   };
   async function perguntar(q) {
@@ -4569,6 +4580,25 @@ arrancar();
   addEventListener('scroll', pos, { passive: true }); addEventListener('resize', pos);
   new ResizeObserver(pos).observe(t); pos();
 })();
+
+// "Como funciona": vídeo de explicação. Abre sozinho na primeira entrada de cada pessoa; a cruz fecha.
+function comoFunciona(primeira) {
+  const k = 'cf-visto-' + ((S.perfil && S.perfil.matricula) || 'x');
+  if (primeira) { try { if (localStorage.getItem(k) === '1') return; } catch (e) { return; } }
+  if (document.querySelector('.cf-ov')) return;
+  const marcar = () => { try { localStorage.setItem(k, '1'); } catch (e) { /* nada */ } };
+  const v = el('video', {className: 'cf-v', src: 'imagens/como-funciona.mp4', poster: 'imagens/como-funciona.jpg', controls: true, playsInline: true, preload: 'auto'});
+  v.setAttribute('playsinline', '');
+  const som = el('button', {type: 'button', className: 'cf-som', textContent: '🔊 Tocar para ouvir', hidden: true});
+  const x = el('button', {type: 'button', className: 'cf-x', textContent: '✕'}); x.setAttribute('aria-label', 'Fechar o vídeo');
+  const ov = el('div', {className: 'cf-ov'}, el('div', {className: 'cf-cx'}, el('div', {className: 'cf-t', textContent: primeira ? 'Bem-vindo! Vê como funciona a app' : 'Como funciona'}), v, som), x);
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Como funciona');
+  const fechar = () => { marcar(); try { v.pause(); } catch (e) { /* nada */ } ov.remove(); document.body.classList.remove('cf-preso'); };
+  x.addEventListener('click', fechar); v.addEventListener('ended', marcar);
+  som.addEventListener('click', () => { v.muted = false; v.play().catch(() => {}); som.hidden = true; });
+  document.body.appendChild(ov); document.body.classList.add('cf-preso');
+  v.play().catch(() => { v.muted = true; v.play().then(() => { som.hidden = false; }).catch(() => {}); });
+}
 </script>
 </body>
 </html>
