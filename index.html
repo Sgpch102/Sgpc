@@ -299,6 +299,7 @@ html.claro .rot-n{color:#15803d!important}html.claro .rot-d{color:#a00e0e!import
 .carga-t{margin:0;color:var(--mut);font-size:.9rem}
 @keyframes carga-anda{from{left:100%}to{left:-180px}}
 @media (prefers-reduced-motion:reduce){.carga-cb{animation:none;left:calc(50% - 85px)}}
+.plig-corre{max-height:calc(5 * 58px + 34px);overflow-y:auto;overscroll-behavior:contain;position:relative}.plig-corre .pq-cab{position:sticky;top:0;z-index:2;background:var(--bg2)!important;padding-top:4px;padding-bottom:4px}html.claro .plig-corre .pq-cab{background:#fff!important}.plig-r.perto{box-shadow:inset 0 0 0 2px #4ade80;border-radius:8px}
 .pdet-caixa{height:290px;overflow:hidden;margin-bottom:10px}
 .pdet-caixa>.pdet{min-height:100%;box-sizing:border-box;margin:0}
 .pdet-caixa>.pdet>*{zoom:var(--z,1)}
@@ -901,7 +902,7 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z49 · campo ao centro</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z50 · ligações do dia todo</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -2327,8 +2328,10 @@ async function caixaLigacoes(sec) {
     el('div', {className: 'pq-linha'}, el('label', {className: 'pq-lab'}, el('small', {textContent: 'Dia'}), iDia), el('label', {className: 'pq-lab'}, el('small', {textContent: 'A partir das'}), iHora)), ir, res);
   if (L.res) desenha(L.res);
   function desenha(lst) {
-    if (!lst.length) { res.replaceChildren(el('p', {className: 'nota', textContent: (L.aviso ? L.aviso + ' ' : '') + 'Não há comboios diretos de ' + L.o.nome + ' para ' + L.d.nome + ' nas 4 horas a partir da hora escolhida.'})); return; }
-    res.replaceChildren(el('div', {className: 'plig-l'},
+    if (!lst.length) { res.replaceChildren(el('p', {className: 'nota', textContent: (L.aviso ? L.aviso + ' ' : '') + 'Não há comboios diretos de ' + L.o.nome + ' para ' + L.d.nome + ' neste dia.'})); return; }
+    const caixaL = el('div', {className: 'plig-l plig-corre'});
+    res.replaceChildren(caixaL);
+    caixaL.append(
       el('div', {className: 'plig-r pq-cab'}, el('span', {textContent: 'Parte'}), el('span', {textContent: 'Comboio'}), el('span', {textContent: 'Chega'}), el('span', {textContent: 'Atraso'})),
       ...lst.map((x) => {
         const a = x.atraso; const cor = a == null ? '#9CA3AF' : a <= 0 ? '#4ade80' : a < 5 ? '#facc15' : '#ef4444';
@@ -2339,7 +2342,14 @@ async function caixaLigacoes(sec) {
           el('span', {className: 'prc-a', style: 'background:' + cor, textContent: a == null ? '—' : a > 0 ? '+' + a : 'a horas'}));
         b.addEventListener('click', () => verComboio(x.comboio, x.dia || hojeIso()));
         return b;
-      })), el('p', {className: 'nota', textContent: (L.aviso ? L.aviso + ' ' : '') + 'Comboios diretos, sem mudar de comboio, nas 4 horas a partir da hora escolhida. Toca num para ver onde está.'}));
+      }));
+    res.append(el('p', {className: 'nota', textContent: (L.aviso ? L.aviso + ' ' : '') + lst.length + ' comboios diretos neste dia, sem mudar de comboio. Desliza a lista para ver os outros. Toca num para ver onde está.'}));
+    // centra no comboio mais próximo da hora pesquisada
+    const alvo = L.alvo != null ? L.alvo : (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+    const mmx = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };
+    let k = 0, melhor = 1e9; lst.forEach((x, i) => { const dlt = Math.abs(mmx(x.parte) - alvo); if (dlt < melhor) { melhor = dlt; k = i; } });
+    const linhas = caixaL.querySelectorAll('.plig-r:not(.pq-cab)'); if (linhas[k]) linhas[k].classList.add('perto');
+    requestAnimationFrame(() => { const l = linhas[k]; if (!l) return; caixaL.scrollTop = l.offsetTop - caixaL.clientHeight / 2 + l.offsetHeight / 2; });
   }
   async function procurar() {
     if (!L.o || !L.d) { res.replaceChildren(el('p', {className: 'nota', textContent: 'Escolhe a origem e o destino.'})); return; }
@@ -2349,10 +2359,15 @@ async function caixaLigacoes(sec) {
     const dia = L.dia || hojeIso(); const agora0 = new Date();
     const de = L.hora || (dia === hojeIso() ? String(agora0.getHours()).padStart(2, '0') + ':' + String(agora0.getMinutes()).padStart(2, '0') : '06:00');
     // rápido: partidas da origem e chegadas ao destino (2 pedidos à IP); os comboios que estão nas duas listas são as ligações diretas
-    const [q, qc] = await Promise.all([chamarIP({acao: 'quadro', estacao: L.o.id, tipo: 'partidas', data: dia, de, horas: 4}),
-      chamarIP({acao: 'quadro', estacao: L.d.id, tipo: 'chegadas', data: dia, de, horas: 10})]);
+    // o dia todo: partidas da origem e chegadas ao destino em blocos de 6 horas, todos ao mesmo tempo
+    const blocos = ['00:00', '06:00', '12:00', '18:00'];
+    const junta = (rs) => { const ok = rs.filter((r) => r && r.ok); if (!ok.length) return rs[0]; const vistos = new Set(); const linhas = [];
+      ok.forEach((r) => (r.linhas || []).forEach((x) => { const k = x.comboio + '|' + x.prog; if (!vistos.has(k)) { vistos.add(k); linhas.push(x); } })); return Object.assign({}, ok[0], {ok: true, linhas}); };
+    const [q, qc] = await Promise.all([
+      Promise.all(blocos.map((h) => chamarIP({acao: 'quadro', estacao: L.o.id, tipo: 'partidas', data: dia, de: h, horas: 6}))).then(junta),
+      Promise.all([...blocos, '23:59'].map((h) => chamarIP({acao: 'quadro', estacao: L.d.id, tipo: 'chegadas', data: dia, de: h, horas: 6}))).then(junta)]);
     if (!q || !q.ok) { res.replaceChildren(el('p', {className: 'nota', textContent: (q && q.erro) || 'Sem dados da IP.'})); return; }
-    const cand = (q.linhas || []).filter((x) => !x.passou).slice(0, 40); L.aviso = String(q.de).slice(0, 10) !== dia ? 'A função "atrasos" ainda é a antiga: mostra só hoje. Atualiza-a no Supabase para escolher o dia.' : '';
+    const cand = (q.linhas || []).slice(0, 200); L.aviso = String(q.de).slice(0, 10) !== dia ? 'A função "atrasos" ainda é a antiga: mostra só hoje. Atualiza-a no Supabase para escolher o dia.' : '';
     const mm0 = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
     if (qc && qc.ok && !L.aviso) {
       const cheg = new Map((qc.linhas || []).map((y) => [String(y.comboio), y]));
@@ -2363,26 +2378,25 @@ async function caixaLigacoes(sec) {
         if (dur == null || dur === 0 || dur > 600) continue;
         out0.push({dia, comboio: x.comboio, tipo: x.tipo, parte: x.prog, parteReal: x.real, chega: y.prog, chegaReal: y.real, atraso: x.atraso != null ? x.atraso : y.atraso, dur, ord: a});
       }
-      const nowM0 = +de.slice(0, 2) * 60 + +de.slice(3, 5);
-      out0.sort((p, s) => ((p.ord - nowM0 + 1440 + 60) % 1440) - ((s.ord - nowM0 + 1440 + 60) % 1440));
+      out0.sort((p, s) => p.ord - s.ord); L.alvo = +de.slice(0, 2) * 60 + +de.slice(3, 5);
       L.res = out0; if (sec.isConnected) desenha(out0); return;
     }
     // se a IP não deu as chegadas: o método antigo, comboio a comboio
     const nO = normEst(L.o.nome), nD = normEst(L.d.nome);
     const acha = (ps, alvo, de) => { let i = ps.findIndex((p, k) => k >= de && normEst(p.estacao) === alvo); if (i < 0) i = ps.findIndex((p, k) => k >= de && (normEst(p.estacao).startsWith(alvo + ' ') || alvo.startsWith(normEst(p.estacao) + ' '))); return i; };
     const mm = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const alvo0 = +de.slice(0, 2) * 60 + +de.slice(3, 5); const candF = [...cand].sort((x, y) => Math.abs((mm(x.prog) || 0) - alvo0) - Math.abs((mm(y.prog) || 0) - alvo0)).slice(0, 40);
     const out = []; let i = 0;
     const trab = async () => {
-      while (i < cand.length) {
-        const x = cand[i++]; const r = await atrasoDe(x.comboio, dia); if (!r || !r.ok) continue;
+      while (i < candF.length) {
+        const x = candF[i++]; const r = await atrasoDe(x.comboio, dia); if (!r || !r.ok) continue;
         const ps = r.paragens || []; const iO = acha(ps, nO, 0); if (iO < 0) continue; const iD = acha(ps, nD, iO + 1); if (iD < 0) continue;
         const a = mm(ps[iO].prog), b = mm(ps[iD].prog);
         out.push({dia, comboio: x.comboio, tipo: x.tipo, parte: ps[iO].prog || x.prog, parteReal: ps[iO].real, chega: ps[iD].prog, chegaReal: ps[iD].real, atraso: r.atraso != null ? r.atraso : x.atraso, dur: a != null && b != null ? ((b - a) + 1440) % 1440 : null, ord: mm(x.prog)});
       }
     };
     await Promise.all([trab(), trab(), trab(), trab(), trab()]);
-    const nowM = +de.slice(0, 2) * 60 + +de.slice(3, 5);
-    out.sort((p, s) => ((p.ord - nowM + 1440 + 60) % 1440) - ((s.ord - nowM + 1440 + 60) % 1440));
+    out.sort((p, s) => p.ord - s.ord); L.alvo = +de.slice(0, 2) * 60 + +de.slice(3, 5);
     L.res = out; if (sec.isConnected) desenha(out);
   }
 }
