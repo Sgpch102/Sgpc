@@ -289,6 +289,14 @@ html.claro .rot-n{color:#15803d!important}html.claro .rot-d{color:#a00e0e!import
 .pdia-r :is(.rot-n,.rot-d,.rot-s,.rot-g){font-weight:500}
 #vista .psemana .pdia .pdia-d{font-size:.62rem;text-align:center}
 .pcl td .sv.cod{font-family:var(--mono);font-weight:700}
+.carga{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);transition:opacity .3s}
+.carga.sai{opacity:0}
+.carga-via{position:relative;width:min(320px,80vw);height:72px;overflow:hidden}
+.carga-cb{position:absolute;bottom:6px;width:150px;height:54px;animation:carga-anda 2.4s linear infinite}
+.carga-carris{position:absolute;left:0;right:0;bottom:2px;height:4px;background:repeating-linear-gradient(90deg,#6b7280 0 14px,transparent 14px 20px);border-top:2px solid #9ca3af}
+.carga-t{margin:0;color:var(--mut);font-size:.9rem}
+@keyframes carga-anda{from{left:100%}to{left:-180px}}
+@media (prefers-reduced-motion:reduce){.carga-cb{animation:none;left:calc(50% - 85px)}}
 .pdet-caixa{height:290px;overflow:hidden;margin-bottom:10px}
 .pdet-caixa>.pdet{min-height:100%;box-sizing:border-box;margin:0}
 .pdet-caixa>.pdet>*{zoom:var(--z,1)}
@@ -891,7 +899,7 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z40 · TROCA em D e S</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z41 · comboio a carregar</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -1361,6 +1369,20 @@ $('f-carregar').addEventListener('change', async () => {
 
 // só carrega ~13 meses para trás e ~13 para a frente (o calendário vai buscar o resto ao servidor quando é preciso)
 const JANELA = (() => { const d = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); return {de: d(-400), ate: d(400)}; })();
+// enquanto a app carrega: um comboio a andar no centro do ecrã
+function mostrarCarga(on) {
+  let c = $('carga');
+  if (!on) { if (c) { c.classList.add('sai'); setTimeout(() => c.remove(), 300); } return; }
+  if (c) return;
+  c = el('div', {id: 'carga', className: 'carga', role: 'status'});
+  c.setAttribute('aria-label', 'A carregar');
+  c.innerHTML = '<div class="carga-via"><svg class="carga-cb" viewBox="0 0 180 64" aria-hidden="true">'
+    + '<path d="M14 14h150a10 10 0 0 1 10 10v24H6V30Z" fill="#ef4444"/><path d="M6 30 14 14h12L18 30Z" fill="#b91c1c"/>'
+    + '<rect x="30" y="20" width="22" height="12" rx="2" fill="#e5f0ff"/><rect x="60" y="20" width="22" height="12" rx="2" fill="#e5f0ff"/><rect x="90" y="20" width="22" height="12" rx="2" fill="#e5f0ff"/><rect x="120" y="20" width="22" height="12" rx="2" fill="#e5f0ff"/><rect x="148" y="20" width="18" height="12" rx="2" fill="#e5f0ff"/>'
+    + '<rect x="6" y="38" width="168" height="3" fill="#fff" opacity=".85"/><circle cx="34" cy="52" r="6" fill="#222"/><circle cx="58" cy="52" r="6" fill="#222"/><circle cx="126" cy="52" r="6" fill="#222"/><circle cx="150" cy="52" r="6" fill="#222"/>'
+    + '</svg><div class="carga-carris"></div></div><p class="carga-t">A preparar a tua escala…</p>';
+  document.body.append(c);
+}
 async function lerTudo(tabela, rotulo) {
   const passo = 1000;
   const { count, error: e0 } = await sb.from(tabela).select('data', {count: 'exact', head: true}).eq('categoria', minhaCat()).gte('data', JANELA.de).lte('data', JANELA.ate);
@@ -1495,21 +1517,23 @@ async function arrancar() {
   document.querySelector('.bar').hidden = !(perfil.admin || perfil.supervisor);
   $('quem').textContent = perfil.nome + ' · ' + perfil.matricula + ' · ' + nomeCat(minhaCat()) + (perfil.admin ? ' · admin' : perfil.supervisor ? ' · supervisor' : '');
   { const cp = caminhoCat(minhaCat()); const sc = $('sub-cat'); if (sc && cp.length) sc.textContent = 'CP · ' + (cp[0] === 'Revisores' ? 'REVISÃO' : 'TRACÇÃO') + ' DE ' + cp.slice(1).join(' · ').toUpperCase() + ' · SGPC'; }
+  mostrarCarga(true);
   try {
-    const serv = await lerTudo('servicos', 'serviços');
+    // serviços e horas pedidos ao mesmo tempo (antes era um depois do outro)
+    const [serv, horas] = await Promise.all([lerTudo('servicos', 'serviços'), lerTudo('servicos_horas', 'horas').catch(() => [])]);
     {
-      const h = new Map((await lerTudo('servicos_horas', 'horas').catch(() => [])).map((x) => [x.data + '|' + x.matricula, x]));
+      const h = new Map(horas.map((x) => [x.data + '|' + x.matricula, x]));
       serv.forEach((r) => Object.assign(r, h.get(r.data + '|' + r.matricula) || {}));
     }
     serv.forEach((r) => { r.nome = r.nome || r.matricula; r.tipo = r.tipo || ''; });
     S.dados = serv;
     S.troca = new Map();
     await lerTrocas();
-  } catch (e) { $('frase').textContent = 'Não foi possível carregar os dados: ' + (e.message || e.code || e.details || 'servidor ocupado') + '. Tenta recarregar a página.'; return; }
+  } catch (e) { mostrarCarga(false); $('frase').textContent = 'Não foi possível carregar os dados: ' + (e.message || e.code || e.details || 'servidor ocupado') + '. Tenta recarregar a página.'; return; }
   const ds = dias(); const hoje = new Date().toISOString().slice(0, 10);
   S.dia = ds.includes(hoje) ? hoje : ds[ds.length - 1];
   $('dia').replaceChildren(...ds.map((d) => new Option(fmtDia(d), d))); $('dia').value = S.dia || '';
-  montarMenu(); desenhar();
+  montarMenu(); desenhar(); mostrarCarga(false);
 }
 $('dia').addEventListener('change', () => { S.dia = $('dia').value; desenhar(); });
 $('busca').addEventListener('input', () => desenhar());
