@@ -729,6 +729,7 @@ body.fer-pg-aberta{overflow:hidden}body.fer-pg-aberta .fer-b,body.fer-pg-aberta 
 .cafe-h{font-size:1rem;margin:12px 0 4px}
 .cafe-bts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .cafe-l{display:inline-flex}
+.cafe-qr{margin:10px auto 0;text-align:center}.cafe-qr img{width:200px;max-width:70%;border-radius:12px;display:block;margin:0 auto 6px}
 .cafe-x{background:rgba(0,0,0,.04);border-radius:8px;padding:8px 10px;font-size:.9rem}
 /* Perfis */
 .rs-av{--t:40px;flex:0 0 auto;width:var(--t);height:var(--t);border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--cy) 25%,var(--bg2));color:var(--fg);font-family:var(--mono);font-weight:700;font-size:calc(var(--t) * .36);border:1px solid var(--line)}
@@ -958,7 +959,7 @@ body.cf-preso{overflow:hidden}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z88 · widget mostra a rotação de origem (ex.: D-2)</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z89 · Paga um café: Revolut (com QR) em vez de Multibanco</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -2824,7 +2825,7 @@ async function vistaPerfil(v) {
 }
 // ---------- Paga um café (doações, sem prestador de pagamentos: a pessoa paga na app do banco) ----------
 // Preencher com os dados do Gustavo. Um campo vazio esconde esse método.
-const CAFE_DADOS = {mbway: '924017184', iban: 'PT50356000019001824086608', titular: 'Gustavo Carvalho'};
+const CAFE_DADOS = {mbway: '924017184', iban: 'PT50356000019001824086608', titular: 'Gustavo Carvalho', revolut: 'gustavg6g9'};
 const CAFE = ['cafe', '☕ Paga um café'];
 const CAFE_EST = {valor: '1', mensal: false, metodo: null};
 function botaoCafe(m) {
@@ -2871,7 +2872,7 @@ function vistaCafe(v) {
   }));
   const chk = el('input', {type: 'checkbox', checked: E.mensal});
   const mensal = el('label', {className: 'cafe-m'}, chk, el('span', {textContent: 'Quero oferecer meio café por mês'}));
-  const metodos = [['mbway', '📱 MB Way', !!D.mbway], ['transf', '🏦 Transferência', !!D.iban], ['mb', '🏧 Multibanco', !!D.iban]].filter((x) => x[2]);
+  const metodos = [['mbway', '📱 MB Way', !!D.mbway], ['transf', '🏦 Transferência', !!D.iban], ['revolut', '💳 Revolut', !!D.revolut]].filter((x) => x[2]);
   const bm = el('div', {className: 'pmd-os cafe-r'}, ...metodos.map(([id, nome]) => {
     const b = el('button', {type: 'button', className: 'pmd-o', textContent: nome}); b.dataset.m = id;
     b.addEventListener('click', () => { E.metodo = id; pintar(); });
@@ -2921,15 +2922,30 @@ function vistaCafe(v) {
         t('Confirma com o código que o banco te enviar (SMS ou app). Pronto, obrigado! ☕'));
       if (mes) fim.push(el('p', {className: 'cafe-x', textContent: '🔁 A partir daqui sai sozinho todos os meses. Para parar, na app do banco vai a «Transferências agendadas» (ou «periódicas») e cancela.'}));
     } else {
-      tit.textContent = 'Multibanco: enviar ' + txt;
-      ol = el('ol', {},
-        t('Numa caixa Multibanco, mete o cartão e o código.'),
-        t('Escolhe «Transferências».'),
-        t('Escolhe transferência para IBAN (conta de outro banco).'),
-        li('Escreve o IBAN ', cafeLinha('', ibanBonito)),
-        li('Escreve o valor ', cafeLinha('', txt)),
-        t('Confirma. Pronto, obrigado! ☕'));
-      if (mes) fim.push(el('p', {className: 'cafe-x', textContent: '🔁 O Multibanco não repete sozinho. Para pagar todos os meses sem te preocupares, faz uma transferência periódica na app do banco, ou põe um lembrete.'}), el('div', {className: 'cafe-bts'}, irTransf(), cafeLembrete(txt)));
+      const tag = '@' + D.revolut; const link = 'https://revolut.me/' + D.revolut;
+      const abrir = el('a', {className: 'btn pri', href: link, target: '_blank', rel: 'noopener', textContent: '💳 Abrir o Revolut'});
+      const qr = el('figure', {className: 'cafe-qr'}, el('img', {src: 'imagens/revolut-qr.jpg', alt: 'Código QR do Revolut ' + tag, loading: 'lazy'}), el('figcaption', {className: 'nota', textContent: 'Noutro telemóvel ou no computador? Aponta a câmara do telemóvel a este código.'}));
+      if (mes) {
+        tit.textContent = 'Revolut: ' + txt + ' todos os meses';
+        ol = el('ol', {},
+          t('Abre a app Revolut no telemóvel.'),
+          t('Carrega em «Pagamentos» (em baixo) e depois em «Enviar» (ou «Transferir»).'),
+          li('Procura ', cafeLinha('', tag, tag), ' e escolhe ' + (D.titular || 'o contacto') + '.'),
+          li('Escreve o valor ', cafeLinha('', txt, cp)),
+          li('Na nota escreve ', cafeLinha('', desc)),
+          t('Antes de enviar, carrega em «Agendar» (o ícone do calendário) e escolhe repetir «Todos os meses».'),
+          t('Escolhe o dia de início e confirma. Pronto, obrigado! ☕'));
+        fim.push(el('p', {className: 'cafe-x', textContent: '🔁 A partir daqui sai sozinho todos os meses. Para parar, no Revolut vai a «Pagamentos» → «Pagamentos agendados» e cancela.'}));
+      } else {
+        tit.textContent = 'Revolut: enviar ' + txt;
+        ol = el('ol', {},
+          li('Carrega no botão ', abrir, ' (abre a app Revolut ou, se não a tiveres, a página no browser).'),
+          li('Escreve o valor ', cafeLinha('', txt, cp)),
+          li('Na nota escreve ', cafeLinha('', desc)),
+          t('Carrega em «Enviar» (ou «Pagar») e confirma. Quem não tem Revolut pode pagar com o cartão na mesma página. Pronto, obrigado! ☕'));
+        fim.push(el('p', {className: 'nota'}, 'Também podes, na app Revolut, ir a «Pagamentos» → «Enviar» e procurar ', el('b', {textContent: tag}), '.'));
+      }
+      fim.push(qr);
     }
     passos.replaceChildren(tit, ol, ...fim);
   }
@@ -2942,7 +2958,7 @@ function vistaCafe(v) {
     el('label', {className: 'cafe-t', textContent: 'Quanto queres dar?'}), el('div', {className: 'cafe-vw'}, inp, el('span', {textContent: '€'})),
     rapidos, mensal,
     el('div', {className: 'cafe-t', textContent: 'Como queres pagar?'}), bm, passos,
-    el('p', {className: 'nota', textContent: 'O pagamento é feito por ti, na app do teu banco, no MB Way ou no Multibanco. A app não guarda nem vê os teus dados bancários. Obrigado! ❤️'})));
+    el('p', {className: 'nota', textContent: 'O pagamento é feito por ti, na app do teu banco, no MB Way ou no Revolut. A app não guarda nem vê os teus dados bancários. Obrigado! ❤️'})));
   pintar();
 }
 // ---------- Sobre, privacidade, termos e apagar conta ----------
