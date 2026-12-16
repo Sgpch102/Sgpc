@@ -4586,7 +4586,7 @@ function comoFunciona(primeira) {
   if (primeira) { try { if (localStorage.getItem(k) === '1') return; } catch (e) { return; } }
   if (document.querySelector('.cf-ov')) return;
   const marcar = () => { try { localStorage.setItem(k, '1'); } catch (e) { /* nada */ } };
-  const v = el('video', {className: 'cf-v', src: 'imagens/como-funciona.mp4', poster: 'imagens/como-funciona.jpg', controls: true, playsInline: true, preload: 'auto'});
+  const v = el('video', {className: 'cf-v', src: 'imagens/como-funciona.mp4?v=2', poster: 'imagens/como-funciona.jpg?v=2', controls: true, playsInline: true, preload: 'auto'});
   v.setAttribute('playsinline', '');
   const som = el('button', {type: 'button', className: 'cf-som', textContent: '🔊 Tocar para ouvir', hidden: true});
   const x = el('button', {type: 'button', className: 'cf-x', textContent: '✕'}); x.setAttribute('aria-label', 'Fechar o vídeo');
