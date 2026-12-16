@@ -812,6 +812,7 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
 .cf-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 body.cf-preso{overflow:hidden}
 .apps-b{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;background:#dc2626;color:#fff;font-weight:700;font-size:.95rem;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.apl-esc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.apl-op{border:2px solid var(--line);background:var(--bg2);color:var(--fg);border-radius:16px;padding:16px 10px;font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}.apl-op svg{width:40px;height:40px}.apl-op[aria-pressed="true"]{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.2)}.apl video{width:100%;max-height:72vh;border-radius:12px;background:#000;display:block}.apl h3{margin:6px 0 10px}.apl ol{padding-left:20px}.apl li{margin:4px 0}.apl-dl{display:block;text-align:center;margin-top:12px;padding:14px;border-radius:12px;background:#16a34a;color:#fff;font-weight:700;font-size:1.05rem;text-decoration:none}
 </style>
 </head>
 <body>
@@ -1616,7 +1617,7 @@ function montarMenu() {
       b.addEventListener('click', () => { S.vistaAg = id; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); });
       m.append(b);
     }
-    m.insertBefore(botaoCafe(m), window.ferBotao ? m.children[1] || null : m.firstChild); sincBarra(true); return;
+    m.insertBefore(botaoCafe(m), window.ferBotao ? m.children[1] || null : m.firstChild); m.append(botaoApps(m)); sincBarra(true); return;
   }
   m.hidden = false;
   for (const [id, nome, soAdmin] of MENUS) {
@@ -1628,6 +1629,7 @@ function montarMenu() {
     m.append(b);
   }
   m.insertBefore(botaoCafe(m), window.ferBotao ? m.children[1] || null : m.firstChild);
+  m.append(botaoApps(m));
   if (!admin() && (MENUS.find((x) => x[0] === S.vista) || [])[2]) S.vista = 'agentes';
   if (S.vista === 'historico' && !S.perfil.admin) S.vista = 'agentes';
   sincBarra(true);
@@ -1829,6 +1831,7 @@ function desenhar() {
   const vAtual = admin() ? S.vista : (S.vistaAg || 'inicio');
   if (vAtual === 'sobre') { vistaSobre(v); return; }
   if (vAtual === 'cafe') { vistaCafe(v); return; }
+  if (vAtual === 'aplicacoes') { vistaAplicacoes(v); return; }
   if (vAtual === 'perfil') { vistaPerfil(v); return; }
   if (vAtual === 'material') { vistaMaterial(v); return; }
   if (!S.dados.length && !['categorias', 'atrasos', 'comboio', 'historico'].includes(vAtual)) {
@@ -2825,6 +2828,35 @@ async function vistaPerfil(v) {
   procurar();
   rsDenunciasAdmin(dens);   // denúncias de perfis por resolver (só admins)
 }
+// ---------- Aplicações: instalar no iPhone (ecrã principal) ou no Android (APK), com vídeos ----------
+const APPS = ['aplicacoes', '📱 Aplicações'];
+function botaoApps(m) {
+  const b = el('button', {className: 'btn so-menu', textContent: APPS[1], type: 'button'}); b.setAttribute('role', 'tab');
+  b.setAttribute('aria-selected', String((admin() ? S.vista : S.vistaAg) === APPS[0]));
+  b.addEventListener('click', () => {
+    if (admin()) S.vista = APPS[0]; else S.vistaAg = APPS[0];
+    m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+  return b;
+}
+function vistaAplicacoes(v) {
+  const tel = (cor) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 19h3"/></svg>';
+  const c = el('section', {className: 'card apl'});
+  c.innerHTML = '<h2>Aplicações</h2><p class="nota">Escolher o telemóvel para ver como instalar a SGPC.</p>' +
+    '<div class="apl-esc"><button type="button" class="apl-op" data-k="iphone" aria-pressed="false">' + tel('currentColor') + 'iPhone</button><button type="button" class="apl-op" data-k="android" aria-pressed="false">' + tel('#16a34a') + 'Android</button></div>' +
+    '<div class="apl-p" data-k="iphone" hidden><h3>iPhone</h3><video src="imagens/iphone.mp4?v=1" poster="imagens/iphone.jpg?v=1" controls playsinline preload="metadata"></video>' +
+    '<ol><li>Abrir <b>h102.pt</b> no Safari.</li><li>Selecionar o botão <b>•••</b> em baixo (nos iPhones mais antigos, o botão Partilhar).</li><li><b>Partilhar</b> › <b>Adicionar ao ecrã principal</b>.</li><li>Manter ativo <b>Abrir como app web</b> e selecionar <b>Adicionar</b>.</li></ol></div>' +
+    '<div class="apl-p" data-k="android" hidden><h3>Android</h3><video src="imagens/android.mp4?v=2" poster="imagens/android.jpg?v=2" controls playsinline preload="metadata"></video>' +
+    '<a class="apl-dl" href="app/sgpc.apk" download="sgpc.apk">⬇ Descarregar a app (APK)</a>' +
+    '<ol><li>Selecionar <b>Descarregar a app</b> e abrir o ficheiro.</li><li>Se for pedida autorização: <b>Definições</b> › ativar <b>Permitir desta fonte</b> › voltar ao ecrã anterior.</li><li>Selecionar <b>Instalar</b>. Se surgir um aviso do Play Protect: <b>Mais detalhes</b> › <b>Instalar mesmo assim</b>.</li><li>Abrir a app e iniciar sessão com o utilizador e a password.</li><li>Widget: manter o dedo premido no ecrã inicial › <b>Widgets</b> › <b>SGPC</b> › escolher o tamanho e arrastar para o ecrã.</li></ol></div>';
+  const mostrar = (k, tocar) => {
+    c.querySelectorAll('.apl-op').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+    c.querySelectorAll('.apl-p').forEach((p) => { const on = p.dataset.k === k; p.hidden = !on; if (!on) p.querySelector('video').pause(); else if (tocar) p.querySelector('video').play().catch(() => { /* nada */ }); });
+  };
+  c.querySelectorAll('.apl-op').forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.k, true)));
+  const ua = navigator.userAgent; if (/iPhone|iPad/.test(ua)) mostrar('iphone', false); else if (/Android/.test(ua)) mostrar('android', false);
+  v.append(c);
+}
 // ---------- Paga um café (doações, sem prestador de pagamentos: a pessoa paga na app do banco) ----------
 // Preencher com os dados do Gustavo. Um campo vazio esconde esse método.
 const CAFE_DADOS = {mbway: '924017184', iban: 'PT50356000019001824086608', titular: 'Gustavo Carvalho', revolut: 'gustavg6g9'};
@@ -2995,7 +3027,7 @@ $('l-sobre').addEventListener('click', () => {
 function irPara(id) {
   if (admin()) { S.vista = id === 'inicio' ? 'agentes' : id; montarMenu(); desenhar(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
   S.vistaAg = id;
-  document.querySelectorAll('#menu button').forEach((x) => x.setAttribute('aria-selected', String(x.textContent === (MENUS_AG.concat([CAFE]).find((m) => m[0] === id) || [])[1])));
+  document.querySelectorAll('#menu button').forEach((x) => x.setAttribute('aria-selected', String(x.textContent === (MENUS_AG.concat([CAFE, APPS]).find((m) => m[0] === id) || [])[1])));
   sincBarra(); desenhar(); window.scrollTo({top: 0, behavior: 'smooth'});
 }
 // Entradas e repousos: quem entra e sai num dia, por hora, e quem fica a repousar fora
