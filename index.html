@@ -4595,13 +4595,18 @@ function vistaOrdenado(v, meus) {
   const diaOrd = (d) => {
     const r = porData.get(d);
     if (r) {
-      const pares = [...String(r.horario || '').matchAll(/(\d{1,2}:\d{2})[–-](\d{1,2}:\d{2})/g)];
+      // o H102 às vezes repete o mesmo troço no horário (ex.: "00:00–00:12 + 12:56–20:34 + 00:00–00:12 + 12:56–20:34"): conta cada troço uma vez
+      const vistos = new Set();
+      const pares = [...String(r.horario || '').matchAll(/(\d{1,2}:\d{2})[–-](\d{1,2}:\d{2})/g)].filter((x) => !vistos.has(x[0]) && vistos.add(x[0]));
       if (!pares.length || !trab(r.tipo)) return {data: d, fonte: 'H102', trab: false, txt: r.tipo === 'Descanso' ? 'Descanso' : (r.tipo === 'Ausência' ? 'Ausência' : r.tipo || '—')};
       let min = 0, nt = 0;
       for (const [, a, b] of pares) { const ia = toMin(a), ib = b === '24:00' ? 1440 : toMin(b); min += ((ib - ia) + 1440) % 1440 || 0; nt += noite(ia, ib); }
-      const conta = !(r.tipo === 'Fim do serviço da véspera' && pares.length === 1 && toMin(pares[0][2]) - toMin(pares[0][1]) < 60);
+      // serviço que passa a meia-noite: o troço 00:00–… é o fim do serviço da véspera, não é outro dia de trabalho
+      const ant = porData.get(somaDias(d, -1));
+      const continua = pares[0][1] === '00:00' && !!ant && /[–-](24:00|00:00)\s*$/.test(String(ant.horario || ''));
+      const conta = !(continua && pares.length === 1) && !(r.tipo === 'Fim do serviço da véspera' && pares.length === 1 && toMin(pares[0][2]) - toMin(pares[0][1]) < 60);
       const ult = pares[pares.length - 1][2];
-      return {data: d, fonte: 'H102', trab: true, conta, min: num(r.minutos) || min, minBruto: min, cond: num(r.conducao_min), nt, pbs: !!num(r.folga_trabalhada), fora: !!num(r.dormida_fora), ini: toMin(pares[0][1]), fim: ult === '24:00' ? 1440 : toMin(ult), txt: r.horario};
+      return {data: d, fonte: 'H102', trab: true, conta, min: min, minBruto: min, cond: num(r.conducao_min), nt, pbs: !!num(r.folga_trabalhada), fora: !!num(r.dormida_fora), ini: toMin(pares[0][1]), fim: ult === '24:00' || ult === '00:00' ? 1440 : toMin(ult), txt: r.horario};
     }
     if (!base) return null;
     const p = diaPrevisto(mat, d, base); if (!p) return null;
@@ -4642,7 +4647,7 @@ function vistaOrdenado(v, meus) {
       if (!x.trab) return;
       if (x.conta) D += 1;
       minServ += x.min; minCond += x.cond;
-      if (REV) { premio += P.premioProd; if (!x.pbs) hExtra += Math.max(0, x.minBruto / 60 - 9); } else premio += (1.90 + x.cond * (1 + P.kmPorMin) / 520) * R;
+      if (REV) { if (x.conta) premio += P.premioProd; if (!x.pbs) hExtra += Math.max(0, x.minBruto / 60 - 9); } else premio += ((x.conta ? 1.90 : 0) + x.cond * (1 + P.kmPorMin) / 520) * R;
       if (x.pbs) { pbs += 1; pbsExtra += Math.max(0, x.minBruto / 60 - 8); nDD += x.nt; } else nN += x.nt;
       if (x.fora) {
         rep += 1; const nx = tudo[i + 1];
