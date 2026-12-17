@@ -817,6 +817,9 @@ html.claro #vista .psemana .pdia{background:#25292f;color:#fff}
 html.claro #vista .psemana .pdia .pdia-d,html.claro #vista .psemana .pdia .pdia-r,html.claro #vista .psemana .pdia .pdia-r :is(.rot-n,.rot-d,.rot-s,.rot-g){color:#fff!important}
 html.claro #vista .psemana .pdia .prep-s{color:#fca5a5}
 html.claro #vista .psemana .pdia.on{background:#25292f;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #25292f}
+/* ecrã principal: sem bordas vermelhas nos cartões; no modo de dia, todos os cartões grandes com borda preta mais grossa */
+#vista[data-v="inicio"] :is(.card.pqfaz,.card.ponde,.card.phoje){border:0!important}
+html.claro #vista[data-v="inicio"] :is(.card,.tile),html.claro .topo{border:2.5px solid #111111!important}
 </style>
 </head>
 <body>
