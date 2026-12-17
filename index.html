@@ -820,8 +820,8 @@ html.claro #vista .psemana .pdia.on{background:#6b7280;box-shadow:inset 0 0 0 3p
 /* ecrã principal: sem bordas vermelhas nos cartões; no modo de dia, todos os cartões grandes com borda cinzento escuro mais grossa */
 #vista:is([data-v="inicio"],.casa) :is(.card.pqfaz,.card.ponde,.card.phoje){border:0!important}
 html.claro #vista:is([data-v="inicio"],.casa) :is(.card,.tile),html.claro #ecra-app .topo{border:2.5px solid #6b7280!important}
-/* botões H102 sem borda vermelha */
-button.btn.pri.b-h102.b-h102{border:2px solid #D1D5DB!important}html.claro button.btn.pri.b-h102.b-h102{border:2px solid #6b7280!important}
+/* botões H102: borda vermelha fininha no modo de dia */
+button.btn.pri.b-h102.b-h102{border:2px solid #D1D5DB!important}html.claro button.btn.pri.b-h102.b-h102{border:1px solid #ef4444!important}
 /* dias de descanso na faixa: borda vermelha igual à volta toda (sem a barra de cima) e o D a vermelho, mais grosso */
 html.claro #vista .psemana :is(.pdia.desc,.pdia.folga){border:2.5px solid #ef4444!important;box-shadow:none}
 html.claro #vista .psemana :is(.pdia.desc,.pdia.folga).on{box-shadow:inset 0 0 0 3px #fff}
