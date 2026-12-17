@@ -841,8 +841,9 @@ html.claro .dock-ic{box-shadow:0 0 0 2.5px #111111,0 4px 10px rgba(0,0,0,.35)}
 .aviso-rede{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f59e0b;color:#111;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.85rem;line-height:1.35}.aviso-rede[hidden]{display:none}.aviso-rede .btn{background:#111;color:#fff;border-color:#111;flex:0 0 auto}.aviso-rede.voltou{background:#22c55e}
 .apl-esc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.apl-op{border:2px solid var(--line);background:var(--bg2);color:var(--fg);border-radius:16px;padding:16px 10px;font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}.apl-op svg{width:40px;height:40px}.apl-op[aria-pressed="true"]{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.2)}.apl video{width:100%;max-height:72vh;border-radius:12px;background:#000;display:block}.apl h3{margin:6px 0 10px}.apl ol{padding-left:20px}.apl li{margin:4px 0}.apl-dl{display:block;text-align:center;margin-top:12px;padding:14px;border-radius:12px;background:#16a34a;color:#fff;font-weight:700;font-size:1.05rem;text-decoration:none}
 /* escala (detalhe do dia): letra normal do sistema, mais legível que a monoespaçada, e mais grossa */
-.pdet{--mono:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:600}
-.pdet :is(.pdet-h,.pdet-hs){font-weight:700}.pdet b,.pdet .hr{font-weight:800}
+.pdet{--mono:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:700;gap:2px}
+.pdet *{letter-spacing:-.015em}.pdet :is(.pdet-h,.pdet-hs){font-weight:800;margin:3px 0}.pdet b,.pdet .hr{font-weight:900}
+.pdet-caixa .pdet>*{line-height:1.3}
 </style>
 </head>
 <body>
