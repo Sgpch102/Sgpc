@@ -421,6 +421,7 @@ html.claro .psv-t .psv-ts,html.claro .psv-tr{color:#a16207}html.claro .psv-t .ps
 /* comboio escolhido e "Onde está o comboio?": mais compactos */
 .pcb-a{font-size:1.8rem;margin:2px 0}.pcb-o{font-size:.95rem}
 .ponde .pqf{flex-wrap:nowrap;margin:6px 0 0}.ponde .pqf input{padding:7px;font-size:.9rem;min-width:0}.ponde .pqf input[type=search]{min-width:0;flex:1}.ponde .pqf input[type=date]{width:122px;flex:0 0 auto}.ponde .pqf .btn{padding:7px 10px;font-size:.85rem;white-space:nowrap}
+.insp-sel{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .ponde{padding-top:12px;padding-bottom:12px}.ponde h2{margin:0 0 2px;font-size:.85rem}.ponde .nota:empty{display:none}
 /* estações em quadradinhos numa fila para o lado */
 .pq-lista{max-height:none;overflow:visible}
@@ -4762,37 +4763,16 @@ function pagina(v, titulo, frase, tiles, grafico, cab, linhas) {
 // ===== Conta de inspetor: caixa para escolher o colaborador e estatísticas de todos =====
 function inspEscolher(p) {
   S.perfil.matricula = p ? p.matricula : S.perfil.matInsp; S.perfil.nome = p ? p.nome : S.perfil.nomeInsp;
-  S.mesSel = null; S.inspQ = '';
+  S.mesSel = null;
   desenhar(); window.scrollTo({top: 0});
 }
 function blocoInspetor(k) {
   const pa = porAgente().sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
-  const dl = el('datalist', {id: 'insp-lista'}, ...pa.map((p) => new Option(p.nome + ' · ' + p.matricula)));
-  const txt = el('input', {type: 'search', placeholder: 'Nome ou matrícula do colaborador', value: inspPessoa() ? '' : (S.inspQ || '')});
-  txt.setAttribute('list', 'insp-lista'); txt.setAttribute('aria-label', 'Colaborador');
-  const b = el('button', {className: 'btn pri', type: 'button', textContent: 'Ver'});
-  const todos = el('button', {className: 'btn', type: 'button', textContent: 'Todos', hidden: !inspPessoa()});
-  const msg = el('p', {className: 'nota'});
-  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const achar = (q) => {
-    q = norm(q).trim(); if (!q) return [];
-    const ex = pa.filter((p) => norm(p.nome + ' · ' + p.matricula) === q || p.matricula === q || norm(p.nome) === q);
-    return ex.length ? ex : pa.filter((p) => norm(p.nome).includes(q) || p.matricula.includes(q));
-  };
-  const ir = () => {
-    const r = achar(txt.value);
-    if (r.length === 1) { inspEscolher(r[0]); return; }
-    msg.textContent = !txt.value.trim() ? 'Escreve o nome ou a matrícula.' : r.length ? 'Há ' + r.length + ' colaboradores com "' + txt.value.trim() + '": escreve mais ou escolhe na lista.' : 'Não encontrei esse colaborador em ' + nomeCat(minhaCat()) + '.';
-  };
-  b.addEventListener('click', ir); txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') ir(); });
-  txt.addEventListener('input', () => {   // escolhido da lista: abre logo; no Início, a tabela filtra enquanto se escreve
-    msg.textContent = '';
-    const ex = pa.find((p) => p.nome + ' · ' + p.matricula === txt.value); if (ex) { inspEscolher(ex); return; }
-    if (!inspPessoa()) { S.inspQ = txt.value; if (S.inspFiltro) S.inspFiltro(); }
-  });
-  todos.addEventListener('click', () => inspEscolher(null));
-  const tit = inspPessoa() ? 'A ver: ' + S.perfil.nome + ' (' + S.perfil.matricula + ')' : 'Colaboradores · ' + nomeCat(minhaCat());
-  return el('section', {className: 'card pqfaz cafe ponde insp-box'}, el('h2', {textContent: tit}), el('div', {className: 'pqf'}, txt, b, todos), msg, dl);
+  // lista corrida: "Todos" vem escolhido por defeito; ao escolher um nome passa a mostrar os dados dessa pessoa
+  const sel = el('select', {className: 'insp-sel', ariaLabel: 'Colaborador'}, new Option('Todos os colaboradores (' + pa.length + ')', ''), ...pa.map((p) => new Option(p.nome + ' · ' + p.matricula, p.matricula)));
+  sel.value = inspPessoa() ? S.perfil.matricula : '';
+  sel.addEventListener('change', () => inspEscolher(pa.find((p) => p.matricula === sel.value) || null));
+  return el('section', {className: 'card pqfaz cafe ponde insp-box'}, el('h2', {textContent: 'Maquinista'}), el('div', {className: 'pqf'}, sel));
 }
 function vistaEquipa(v) {
   const pa = porAgente().sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
@@ -4806,14 +4786,11 @@ function vistaEquipa(v) {
     tile('Dormidas fora', soma('dormidas'), 'var(--tl)'), tile('Horas de serviço', pt(soma('horas_servico')) + ' h', 'var(--gr)'), tile('Condução', pt(soma('conducao_h')) + ' h', '#22d3ee'), tile('Reserva', pt(soma('reserva_h')) + ' h', COR['Ausência'])));
   const cab = ['Colaborador', 'Matrícula', 'Dias ao serviço', 'PBS', 'Descansos', 'Dormidas fora', 'Férias', 'Ausências', 'Horas de serviço', 'Condução', 'Reserva'];
   const corpo = el('div', {className: 'scroll'}); const cont = el('p', {className: 'nota'});
-  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const desenharT = () => {
-    const q = norm(S.inspQ).trim();
-    const l = pa.filter((p) => !q || norm(p.nome).includes(q) || p.matricula.includes(q));
-    cont.textContent = (q ? l.length + ' de ' + pa.length : pa.length) + ' colaboradores' + (ds.length ? ', mapas de ' + fmtDia(ds[0]) + ' a ' + fmtDia(ds[ds.length - 1]) : '') + '. Toca num nome para veres as estatísticas dessa pessoa.';
+    const l = pa;
+    cont.textContent = pa.length + ' colaboradores' + (ds.length ? ', mapas de ' + fmtDia(ds[0]) + ' a ' + fmtDia(ds[ds.length - 1]) : '') + '. Escolhe um nome na lista acima (ou toca num nome da tabela) para veres as estatísticas dessa pessoa.';
     corpo.replaceChildren(tabela(cab, l.map((p) => linha([p.nome, p.matricula, p.dias_servico, p.pbs, p.descansos, p.dormidas, p.ferias, p.ausencias, pt(p.horas_servico) + ' h', pt(p.conducao_h) + ' h', pt(p.reserva_h) + ' h'], () => inspEscolher(p)))));
   };
-  S.inspFiltro = () => { if (corpo.isConnected) desenharT(); };
   v.append(el('section', {className: 'card'}, el('h2', {textContent: 'Estatísticas de todos os colaboradores'}), cont, corpo));
   desenharT();
 }
@@ -4824,7 +4801,7 @@ function vistaAgente(v) {
   const k = S.vistaAg || 'inicio';
   if (insp() && !['servico', 'entradas', 'comboio', 'atrasos', 'material'].includes(k)) {
     v.append(blocoInspetor(k));
-    if (!inspPessoa()) { if (k === 'inicio') vistaEquipa(v); else v.append(el('section', {className: 'card'}, el('p', {className: 'lead', textContent: 'Escolhe um colaborador na caixa acima para veres este menu com os dados dele.'}))); return; }
+    if (!inspPessoa()) { if (k === 'inicio') vistaEquipa(v); else v.append(el('section', {className: 'card'}, el('p', {className: 'lead', textContent: 'Escolhe um nome na lista acima para veres este menu com os dados dessa pessoa.'}))); return; }
   }
   if (k === 'calendario') { vistaCalendario(v); return; }
   if (k === 'entradas') { vistaEntradas(v); return; }
