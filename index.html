@@ -796,6 +796,8 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
 .wrap{padding-top:calc(10px + env(safe-area-inset-top))}
 #ecra-app .topo{padding-top:7px;padding-bottom:7px;margin-bottom:6px;gap:5px}
 #menu-barra{padding-top:3px;padding-bottom:3px;margin-bottom:5px}
+/* admin geral: caixa para escolher o depósito, por baixo de Início no menu */
+.dep-esc{display:flex;flex-direction:column;gap:3px;margin:2px 0 4px}.dep-esc>span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75;padding-left:2px}.dep-sel{width:100%;text-align:left;font-size:.8rem}
 #vista>.card:first-child{padding-top:9px;padding-bottom:9px}
 #vista>.card:first-child>h2{margin-bottom:5px}
 .psemana{margin-top:5px;padding-bottom:3px}
@@ -1308,7 +1310,9 @@ const pt = (v) => (Math.round(v * 10) / 10).toLocaleString('pt-PT');
 const trab = (t) => t !== 'Descanso' && t !== 'Ausência' && !String(t).startsWith('Feriado');
 const cls = (t) => !t ? '' : t.startsWith('Fim') ? 't-Fim' : t.startsWith('Rotação') ? 't-Rot' : t.startsWith('Feriado') ? 't-Feriado' : t === 'Ausência' ? 't-Ausencia' : 't-' + t;
 const FORA_REL = ['9501271', '9009879'];   // Fernando Oliveira e Acácio Tarrafa: com restrições, fora do relatório
-const admin = () => !!(S.perfil && (S.perfil.admin || S.perfil.supervisor));   // vê os menus restritos
+// admin geral da CP: tem os mesmos menus de um agente, mais a caixa "Depósito" para ver qualquer depósito CP
+const geralAg = () => !!(S.perfil && S.perfil.admin_geral && /^(maq|rev)-/.test(S.perfil.casa || S.perfil.categoria || ''));
+const admin = () => !!(S.perfil && (S.perfil.admin || S.perfil.supervisor) && !geralAg());   // vê os menus restritos
 const dias = () => Array.from(new Set(S.dados.map((r) => r.data))).sort();
 const filtra = (rows) => { const q = $('busca').value.trim().toLowerCase(); return q ? rows.filter((r) => r.nome.toLowerCase().includes(q) || String(r.matricula).includes(q)) : rows; };
 function tabela(cabecalho, linhas) {
@@ -1545,7 +1549,7 @@ async function vistaHistorico(v) {
     sb.rpc('resumo_acessos'),
     sb.from('acessos').select('id,matricula,nome,inicio,ultimo').order('inicio', {ascending: false}).limit(500)
   ]);
-  if (S.vista !== 'historico' || !caixa.isConnected) return;
+  if ((admin() ? S.vista : S.vistaAg) !== 'historico' || !caixa.isConnected) return;
   if (res.error || vis.error) { caixa.lastChild.textContent = 'Não foi possível ler o histórico. Confirma que correste o acessos.sql no Supabase. (' + ((res.error || vis.error).message || '') + ')'; return; }
   const q = $('busca').value.trim().toLowerCase();
   const ok = (r) => !q || String(r.nome || '').toLowerCase().includes(q) || String(r.matricula || '').includes(q);
@@ -1592,7 +1596,15 @@ async function arrancar() {
   $('b-material').hidden = !(perfil.admin || perfil.supervisor) || !veMaterial();
   ligarPresenca(perfil);
   ligarAcesso();
-  document.querySelector('.bar').hidden = !(perfil.admin || perfil.supervisor);
+  if (geralAg()) {   // depósito que o admin geral estava a ver da última vez (guardado no servidor)
+    perfil.casa = perfil.categoria;
+    if (perfil.ver_cat && CATS[perfil.ver_cat] && CATS[perfil.ver_cat][1] && perfil.ver_cat.slice(0, 3) !== 'mwm') perfil.categoria = perfil.ver_cat;
+  }
+  document.querySelector('.bar').hidden = !admin();
+  await carregarDados();
+}
+async function carregarDados() {
+  const perfil = S.perfil;
   $('quem').textContent = perfil.nome + ' · ' + perfil.matricula + ' · ' + nomeCat(minhaCat()) + (perfil.admin ? ' · admin' : perfil.supervisor ? ' · supervisor' : '');
   { const cp = caminhoCat(minhaCat()); const sc = $('sub-cat'); if (sc && cp.length) sc.textContent = 'CP · ' + (cp[0] === 'Revisores' ? 'REVISÃO' : 'TRACÇÃO') + ' DE ' + cp.slice(1).join(' · ').toUpperCase() + ' · SGPC'; }
   mostrarCarga(true);
@@ -1600,6 +1612,7 @@ async function arrancar() {
     // serviços e horas pedidos ao mesmo tempo (antes era um depois do outro)
     try { const np = await sb.rpc('n_posicoes', {p_cat: minhaCat()}); if (!np.error && +np.data > 0) S.nPos = +np.data; } catch (e) { /* fica 104 */ }
     try { const vh = await sb.rpc('ve_horas'); S.soEu = !vh.error && vh.data === false; } catch (e) { S.soEu = false; }
+    if (geralAg()) S.soEu = true;   // admin geral com menus de agente: só precisa das suas linhas (o resto do depósito vem pelas funções do servidor)
     const [serv, horas] = await Promise.all([lerTudo('servicos', 'serviços'), lerTudo('servicos_horas', 'horas').catch(() => [])]);
     {
       const h = new Map(horas.map((x) => [x.data + '|' + x.matricula, x]));
@@ -1609,7 +1622,11 @@ async function arrancar() {
     S.dados = serv;
     S.troca = new Map();
     await lerTrocas();
-  } catch (e) { mostrarCarga(false); $('frase').textContent = 'Não foi possível carregar os dados: ' + (e.message || e.code || e.details || 'servidor ocupado') + '. Tenta recarregar a página.'; return; }
+  } catch (e) {
+    mostrarCarga(false); const t = 'Não foi possível carregar os dados: ' + (e.message || e.code || e.details || 'servidor ocupado') + '. Tenta recarregar a página.'; $('frase').textContent = t;
+    if (geralAg()) { S.dados = []; montarMenu(); desenhar(); alertaDep(t); }
+    return;
+  }
   const ds = dias(); const hoje = new Date().toISOString().slice(0, 10);
   S.dia = ds.includes(hoje) ? hoje : ds[ds.length - 1];
   $('dia').replaceChildren(...ds.map((d) => new Option(fmtDia(d), d))); $('dia').value = S.dia || '';
@@ -1632,6 +1649,12 @@ function montarMenu() {
       const b = el('button', {className: 'btn', textContent: nome, type: 'button'}); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === S.vistaAg));
       b.addEventListener('click', () => { S.vistaAg = id; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); });
       m.append(b);
+      if (id === 'inicio' && geralAg()) m.append(caixaDeposito());
+    }
+    if (geralAg()) for (const [id, nome] of [['historico', 'Histórico de acessos'], ['categorias', 'Categorias']]) {
+      const b = el('button', {className: 'btn adm', textContent: nome, type: 'button'}); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === S.vistaAg));
+      b.addEventListener('click', () => { S.vistaAg = id; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); });
+      m.append(b);
     }
     if (typeof aeBotao === 'function') aeBotao(m, true);   // aba "Escalas e AE" (só contas autorizadas no servidor)
     m.insertBefore(botaoCafe(m), window.ferBotao ? m.children[1] || null : m.firstChild); sincBarra(true); return;
@@ -1651,6 +1674,28 @@ function montarMenu() {
   if (S.vista === 'historico' && !S.perfil.admin) S.vista = 'agentes';
   sincBarra(true);
 }
+
+// admin geral: caixa para escolher o depósito (só depósitos CP); ao mudar, o servidor passa a dar os dados desse depósito
+const DEPS_CP = () => Object.keys(CATS).filter((id) => /^(maq|rev)-/.test(id) && !Object.values(CATS).some((x) => x[1] === id));
+function caixaDeposito() {
+  const s = el('select', {id: 'dep-escolha', className: 'btn dep-sel', ariaLabel: 'Depósito'});
+  for (const g of ['maq', 'rev']) s.append(el('optgroup', {label: CATS[g][0]}, ...DEPS_CP().filter((id) => id.startsWith(g + '-')).map((id) => new Option(caminhoCat(id).slice(1).join(' › ') + (id === S.perfil.casa ? ' (o meu)' : ''), id))));
+  s.value = minhaCat();
+  s.addEventListener('change', () => trocarDeposito(s.value, s));
+  return el('label', {className: 'dep-esc'}, el('span', {textContent: 'Depósito'}), s);
+}
+async function trocarDeposito(cat, sel) {
+  if (!geralAg() || cat === minhaCat()) return;
+  const antes = minhaCat(); if (sel) sel.disabled = true;
+  const r = await sb.rpc('admin_ver_deposito', {p_cat: cat});
+  if (r.error) { if (sel) { sel.value = antes; sel.disabled = false; } alertaDep('Não foi possível mudar de depósito: ' + (r.error.message || r.error.code)); return; }
+  S.perfil.categoria = r.data || cat; S.perfil.ver_cat = S.perfil.categoria === S.perfil.casa ? null : S.perfil.categoria;
+  S.verCat = null; S.nPos = undefined; S.dados = []; S.pessoa = S.perfil.matricula; POS_CACHE.clear();
+  if (window.ferAberta && window.ferAberta()) window.ferFechar();
+  try { fecharDefs(); } catch (e) { /* nada */ }
+  await carregarDados();
+}
+function alertaDep(t) { const v = $('vista'); if (v) v.prepend(el('div', {className: 'card'}, el('p', {className: 'erro', textContent: t}))); }
 
 function sincBarra(refazer) {
   const m = $('menu'), bar = $('menu-barra'); if (!bar) return;
@@ -1851,7 +1896,9 @@ function desenhar() {
   if (vAtual === 'perfil') { vistaPerfil(v); return; }
   if (vAtual === 'escalas_ae') { if (typeof AE !== 'undefined' && AE.pode) { vistaEscalasAE(v); return; } if (admin()) S.vista = 'agentes'; else S.vistaAg = 'inicio'; desenhar(); return; }
   if (vAtual === 'material') { vistaMaterial(v); return; }
-  if (!S.dados.length && !['categorias', 'atrasos', 'comboio', 'historico'].includes(vAtual)) {
+  if (geralAg() && vAtual === 'historico') { vistaHistorico(v); return; }
+  if (geralAg() && vAtual === 'categorias') { vistaCategorias(v); return; }
+  if (!S.dados.length && !geralAg() && !['categorias', 'atrasos', 'comboio', 'historico'].includes(vAtual)) {
     v.append(el('div', {className: 'card'}, el('h2', {textContent: nomeCat(minhaCat()), style: 'margin-top:0'}),
       el('p', {textContent: 'Ainda não há mapas H102 carregados para esta categoria. Quando os mapas deste depósito forem carregados, a escala, as horas e o ordenado aparecem aqui.'}),
       el('p', {className: 'nota', textContent: 'Os Atrasos e o Ferroviário já funcionam.'})));
@@ -1876,7 +1923,7 @@ async function vistaCategorias(v) {
   v.append(card);
   const geral = !!S.perfil.admin_geral;
   const [rr, ra] = await Promise.all([sb.rpc('categorias_resumo'), geral ? sb.rpc('agentes_por_categoria') : Promise.resolve({data: []})]);
-  if (S.vista !== 'categorias') return;
+  if ((admin() ? S.vista : S.vistaAg) !== 'categorias') return;
   const res = new Map(((rr && rr.data) || []).map((x) => [x.id, x]));
   const agentes = (ra && ra.data) || [];
   const folhas = Object.keys(CATS).filter((id) => !Object.values(CATS).some((x) => x[1] === id));
