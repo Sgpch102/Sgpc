@@ -169,7 +169,7 @@ input.prot-q,html.claro input.prot-q{border:2px solid #dc2626!important;backgrou
 .cafe .pecx{border-color:#D1D5DB}
 .cafe .pcl td.hoje{outline:2px solid #D1D5DB}
 #vista .pcl td.hoje{background:#facc15!important}#vista .pcl td.hoje span,#vista .pcl td.hoje .hr,#vista .pcl td.hoje .rot-d{color:#111!important}
-button.btn.pri.b-h102.b-h102{background:#2563eb!important;color:#fff!important;border:2px solid #ef4444!important;font-weight:700}
+button.btn.pri.b-h102.b-h102{background:#D1D5DB!important;color:#111111!important;border:2px solid #ef4444!important;font-weight:700}
 .pup-bts{display:flex;flex-wrap:wrap;gap:8px}
 .mat-l{padding:8px 0;border-bottom:1px solid rgba(209,213,219,.18)}.mat-l:last-child{border-bottom:0}
 .mat-t{font-size:1rem}.mat-u{font-family:var(--mono);color:#93c5fd;font-weight:700}.mat-li{color:#facc15}
@@ -408,7 +408,7 @@ html.claro .psv-t .psv-ts,html.claro .psv-tr{color:#a16207}html.claro .psv-t .ps
 .pom-dd{font-family:var(--mono)}.pom-dt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pmd-os{display:flex;flex-direction:column;gap:6px;width:100%}
 .pmd-o{border:1px solid #6B7280;background:transparent;color:#D1D5DB;border-radius:10px;padding:9px 6px;font-size:14px;cursor:pointer}
-.pmd-o.on{background:#22c55e;border-color:#22c55e;color:#0b0b0d;font-weight:700}
+.pmd-o.on{background:#D1D5DB;border-color:#D1D5DB;color:#111111;font-weight:700}
 
 /* Comboios de Coimbra: caixa de altura fixa com a lista lá dentro */
 .prc-box{height:340px;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;border-radius:12px;background:#1f1f23;padding:6px;-webkit-overflow-scrolling:touch}
@@ -595,7 +595,7 @@ html.claro .pom-bt{color:#25292f}
 html.claro .pom-fim b{color:#1b9346}
 html.claro .pom-d{background:#e4e4ea}
 html.claro .pmd-o{border:1px solid #818896;color:#25292f}
-html.claro .pmd-o.on{color:#f3f3f5}
+html.claro .pmd-o.on{background:#25292f;border-color:#25292f;color:#eeeeee}
 html.claro /* Comboios de Coimbra: caixa de altura fixa com a lista lá dentro */
 .prc-box{background:#f2f2f6}
 html.claro .prc-sec{background:#f2f2f6;color:#525965}
@@ -607,7 +607,7 @@ html.claro .pq-g .pq-l:last-child{border-bottom:1px solid #97979e}
 html.claro .card,html.claro .topo,html.claro .card.cafe,html.claro .topo.cafe,html.claro .cafe .card,html.claro .tile,html.claro .cafe .tile,html.claro .pc,html.claro .cafe .pc,html.claro .pecx,html.claro .cafe .pecx,html.claro .pdet,html.claro .cafe .pdet,html.claro .pq-l,html.claro .pq-g .pq-l,html.claro .pq-r:not(.pq-cab),html.claro .pq-est,html.claro .prc-l,html.claro .pln-box,html.claro .pm,html.claro input,html.claro select,html.claro textarea,html.claro .btn,html.claro .pom-bl,html.claro .pmd,html.claro .psv-q{border:1px solid #4b5563!important}
 html.claro .card,html.claro .card.cafe,html.claro .cafe .card,html.claro .topo{border-width:1.5px!important}
 html.claro .card.phoje{border:2px solid #ef4444!important}
-html.claro button.btn.pri.b-h102.b-h102{color:#fff!important;border:2px solid #ef4444!important}
+html.claro button.btn.pri.b-h102.b-h102{background:#25292f!important;color:#eeeeee!important;border:2px solid #ef4444!important}
 html.claro .pdia.desc,html.claro .pdia.folga,html.claro .psemana .pdia.desc,html.claro .psemana .pdia.folga{border-color:#ef4444;border-top-color:var(--c)}
 html.claro .psemana .pdia,html.claro .cafe .psemana .pdia{border-color:#4b5563;border-top-color:var(--c)}
 html.claro #vista[data-v="calendario"] .pcl td{border-color:#4b5563}
@@ -812,6 +812,11 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
 .cf-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 body.cf-preso{overflow:hidden}
 .apps-b{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;background:#dc2626;color:#fff;font-weight:700;font-size:.95rem;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+/* faixa dos dias ("Os meus dias"): quadrados pretos com letra branca; o dia escolhido tem um anel branco */
+html.claro #vista .psemana .pdia{background:#25292f;color:#fff}
+html.claro #vista .psemana .pdia .pdia-d,html.claro #vista .psemana .pdia .pdia-r,html.claro #vista .psemana .pdia .pdia-r :is(.rot-n,.rot-d,.rot-s,.rot-g){color:#fff!important}
+html.claro #vista .psemana .pdia .prep-s{color:#fca5a5}
+html.claro #vista .psemana .pdia.on{background:#25292f;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #25292f}
 </style>
 </head>
 <body>
@@ -961,7 +966,7 @@ body.cf-preso{overflow:hidden}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z92 · Paga um café: valor por defeito 2 €</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 16/12z93 · Paga um café: valor por defeito 2 €</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
