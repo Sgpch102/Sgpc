@@ -4,7 +4,7 @@
 const VERSAO = 'sgpc-site-v1';
 const ESPERA = 6000;   // ms: se a rede não responder neste tempo, abre a cópia guardada
 const SUPA_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-const BASE = ['./', 'manifest.webmanifest', 'icones/icon-180.png?v=3', 'icones/icon-192.png', 'icones/icon-512.png', 'imagens/comboio.jpg', 'privacidade.html', 'termos.html'];
+const BASE = ['./', 'manifest.webmanifest', 'icones/icon-180.png?v=3', 'icones/icon-192.png', 'icones/icon-512.png', 'imagens/comboio.jpg', 'privacidade.html', 'termos.html', 'app/atualizar.js?v=1'];
 // vídeos, a APK e o modo demonstração são grandes: não ficam guardados
 const NAO_GUARDAR = /\.(mp4|webm|apk|aab|zip)$|demo-dados\.js$/i;
 
