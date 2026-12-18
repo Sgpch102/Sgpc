@@ -11,6 +11,12 @@ permissions:
   contents: read
   issues: write
 
+# Se entretanto chegar um envio mais recente, cancela a verificação anterior:
+# o site já vai mostrar a versão nova e a antiga nunca apareceria (falso alarme).
+concurrency:
+  group: verificar-site
+  cancel-in-progress: true
+
 jobs:
   verificar:
     runs-on: ubuntu-latest
