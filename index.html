@@ -422,6 +422,7 @@ html.claro .psv-t .psv-ts,html.claro .psv-tr{color:#a16207}html.claro .psv-t .ps
 .pcb-a{font-size:1.8rem;margin:2px 0}.pcb-o{font-size:.95rem}
 .ponde .pqf{flex-wrap:nowrap;margin:6px 0 0}.ponde .pqf input{padding:7px;font-size:.9rem;min-width:0}.ponde .pqf input[type=search]{min-width:0;flex:1}.ponde .pqf input[type=date]{width:122px;flex:0 0 auto}.ponde .pqf .btn{padding:7px 10px;font-size:.85rem;white-space:nowrap}
 .insp-tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.insp-top>b{display:block;margin-bottom:4px}.insp-lin{display:flex;align-items:center;gap:8px;width:100%;padding:7px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.insp-nm{flex:1;min-width:0}.insp-br{height:8px;border-radius:4px;flex:0 0 auto}.insp-lin>b{white-space:nowrap;min-width:62px;text-align:right}
+.oi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.oi-c{display:flex;flex-direction:column;gap:3px;font-size:.85rem}.oi-c input,.oi-c select{font:inherit;font-size:1rem;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}.oi-l{margin-top:8px}.oi-t td:last-child{white-space:nowrap;text-align:right}
 .insp-sel{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .ponde{padding-top:12px;padding-bottom:12px}.ponde h2{margin:0 0 2px;font-size:.85rem}.ponde .nota:empty{display:none}
 /* estações em quadradinhos numa fila para o lado */
@@ -1005,7 +1006,7 @@ html.claro #vista .psemana .pdia.hoje .pdia-d,html.claro #vista .psemana .pdia.h
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 18/12z120 · inspetores: mais estatísticas, sem Repousos e Descansos</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 18/12z121 · ordenado dos inspetores</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -4910,6 +4911,98 @@ function vistaControlo(v, k) {
   vistaDia(v);
 }
 
+// ===== Ordenado do inspetor (tabela de valores Inspetor Chefe / Inspetor de Tração, AE SMAQ/CP 2026) =====
+// Valores tirados da tabela que o Gustavo enviou (18/12/2026). Ainda sem a escala dos inspetores: os dias e as horas do mês escrevem-se à mão.
+// Prémio de condução PC = (PCF + (km + min. condução)/520) × RH, com PCF 2,1 para inspetor e inspetor chefe; refeição 10,45 €, deslocação 8,30 €,
+// ajudas de custo 28,50 € (até 18 h) e 32 € (18 a 30 h), prémio de disponibilidade 4,91 €, diuturnidade 25 €.
+const ORD_INSP = [   // [índice, diut., base, diuturnidades, subs. escala, mensal, RD, RH, RH noturna, RH extra, PB/PE comp. 8 h, RH not. extra, RH PB/PE n/comp., PB/PE n/comp. 8 h, RH not. PB/PE n/c, prémio condução fixo]
+  [47, 5, 2209.34, 125, 408.73, 2743.07, 91.44, 15.83, 3.96, 23.74, 189.9, 5.93, 27.69, 221.56, 6.92, 33.23],
+  [47, 4, 2209.34, 100, 408.73, 2718.07, 90.6, 15.68, 3.92, 23.52, 188.17, 5.88, 27.44, 219.54, 6.86, 32.93],
+  [46, 5, 2156.84, 125, 399.02, 2680.86, 89.36, 15.47, 3.87, 23.2, 185.6, 5.8, 27.07, 216.53, 6.77, 32.48],
+  [46, 4, 2156.84, 100, 399.02, 2655.86, 88.53, 15.32, 3.83, 22.98, 183.87, 5.75, 26.81, 214.51, 6.7, 32.18],
+  [45, 5, 2106.31, 125, 389.67, 2620.98, 87.37, 15.12, 3.78, 22.68, 181.45, 5.67, 26.46, 211.69, 6.62, 31.75],
+  [45, 4, 2106.31, 100, 389.67, 2595.98, 86.53, 14.98, 3.74, 22.47, 179.72, 5.62, 26.21, 209.68, 6.55, 31.45],
+  [45, 3, 2106.31, 75, 389.67, 2570.98, 85.7, 14.83, 3.71, 22.25, 177.99, 5.56, 25.96, 207.66, 6.49, 31.15],
+  [44, 5, 2055.77, 125, 380.32, 2561.09, 85.37, 14.78, 3.69, 22.16, 177.31, 5.54, 25.86, 206.86, 6.46, 31.03],
+  [44, 4, 2055.77, 100, 380.32, 2536.09, 84.54, 14.63, 3.66, 21.95, 175.58, 5.49, 25.6, 204.84, 6.4, 30.73],
+  [44, 3, 2055.77, 75, 380.32, 2511.09, 83.7, 14.49, 3.62, 21.73, 173.84, 5.43, 25.35, 202.82, 6.34, 30.42],
+  [43, 5, 2013.69, 125, 372.53, 2511.22, 83.71, 14.49, 3.62, 21.73, 173.85, 5.43, 25.35, 202.83, 6.34, 30.42],
+  [43, 4, 2013.69, 100, 372.53, 2486.22, 82.87, 14.34, 3.59, 21.52, 172.12, 5.38, 25.1, 200.81, 6.28, 30.12],
+  [43, 3, 2013.69, 75, 372.53, 2461.22, 82.04, 14.2, 3.55, 21.3, 170.39, 5.32, 24.85, 198.79, 6.21, 29.82],
+  [43, 2, 2013.69, 50, 372.53, 2436.22, 81.21, 14.06, 3.51, 21.08, 168.66, 5.27, 24.6, 196.77, 6.15, 29.52],
+  [37, 5, 1929.52, 125, 356.96, 2411.48, 80.38, 13.91, 3.48, 20.87, 166.95, 5.22, 24.35, 194.77, 6.09, 29.22],
+  [37, 4, 1929.52, 100, 356.96, 2386.48, 79.55, 13.77, 3.44, 20.65, 165.22, 5.16, 24.09, 192.75, 6.02, 28.91],
+  [36, 5, 1887.45, 125, 349.18, 2361.63, 78.72, 13.62, 3.41, 20.44, 163.5, 5.11, 23.84, 190.75, 5.96, 28.61],
+  [36, 4, 1887.45, 100, 349.18, 2336.63, 77.89, 13.48, 3.37, 20.22, 161.77, 5.06, 23.59, 188.73, 5.9, 28.31],
+  [36, 3, 1887.45, 75, 349.18, 2311.63, 77.05, 13.34, 3.33, 20, 160.04, 5, 23.34, 186.71, 5.83, 28.01],
+  [35, 5, 1845.37, 125, 341.39, 2311.76, 77.06, 13.34, 3.33, 20.01, 160.05, 5, 23.34, 186.72, 5.83, 28.01],
+  [35, 4, 1845.37, 100, 341.39, 2286.76, 76.23, 13.19, 3.3, 19.79, 158.31, 4.95, 23.09, 184.7, 5.77, 27.71],
+  [35, 3, 1845.37, 75, 341.39, 2261.76, 75.39, 13.05, 3.26, 19.57, 156.58, 4.89, 22.84, 182.68, 5.71, 27.4],
+  [35, 2, 1845.37, 50, 341.39, 2236.76, 74.56, 12.9, 3.23, 19.36, 154.85, 4.84, 22.58, 180.66, 5.65, 27.1],
+  [34, 5, 1803.28, 125, 333.61, 2261.89, 75.4, 13.05, 3.26, 19.57, 156.59, 4.89, 22.84, 182.69, 5.71, 27.4],
+  [34, 4, 1803.28, 100, 333.61, 2236.89, 74.56, 12.91, 3.23, 19.36, 154.86, 4.84, 22.58, 180.67, 5.65, 27.1],
+  [34, 3, 1803.28, 75, 333.61, 2211.89, 73.73, 12.76, 3.19, 19.14, 153.13, 4.79, 22.33, 178.65, 5.58, 26.8],
+  [34, 2, 1803.28, 50, 333.61, 2186.89, 72.9, 12.62, 3.15, 18.92, 151.4, 4.73, 22.08, 176.63, 5.52, 26.49],
+  [34, 1, 1803.28, 25, 333.61, 2161.89, 72.06, 12.47, 3.12, 18.71, 149.67, 4.68, 21.83, 174.61, 5.46, 26.19],
+  [33, 5, 1761.2, 125, 325.82, 2212.02, 73.73, 12.76, 3.19, 19.14, 153.14, 4.79, 22.33, 178.66, 5.58, 26.8],
+  [33, 4, 1761.2, 100, 325.82, 2187.02, 72.9, 12.62, 3.15, 18.93, 151.41, 4.73, 22.08, 176.64, 5.52, 26.5],
+  [33, 3, 1761.2, 75, 325.82, 2162.02, 72.07, 12.47, 3.12, 18.71, 149.68, 4.68, 21.83, 174.62, 5.46, 26.19],
+  [33, 2, 1761.2, 50, 325.82, 2137.02, 71.23, 12.33, 3.08, 18.49, 147.95, 4.62, 21.58, 172.61, 5.39, 25.89],
+  [33, 1, 1761.2, 25, 325.82, 2112.02, 70.4, 12.18, 3.05, 18.28, 146.22, 4.57, 21.32, 170.59, 5.33, 25.59]
+];
+const ORD_INSP_PADRAO = {linha: '35-3', dias: 22, desl: 22, nt: 0, ext: 0, pbc: 0, pbn: 0, kmMin: 0, aj18: 0, aj30: 0, estado: 'solteiro', dep: 0, ss: 11, sindicato: 0};
+function vistaOrdenadoInsp(v) {
+  const chave = 'ordenado-insp-' + (S.perfil.matInsp || 'x');
+  let P = {...ORD_INSP_PADRAO}; try { Object.assign(P, JSON.parse(localStorage.getItem(chave) || '{}')); } catch (e) { /* padrão */ }
+  const guardar = () => { try { localStorage.setItem(chave, JSON.stringify(P)); } catch (e) { /* nada */ } };
+  const linhaDe = (k) => ORD_INSP.find((r) => r[0] + '-' + r[1] === k) || ORD_INSP.find((r) => r[0] === 35 && r[1] === 3);
+  const caixa = el('div');
+  const desenharC = () => {
+    const T = linhaDe(P.linha); const [idx, nd, base, vdiut, subsE, mensal, RD, RH, RHN, RHX, PBC8, RHNX, RHPBN, PBN8, RHNPBN, PCF] = T;
+    const chefe = idx >= 43;
+    const D = num(P.dias);
+    const itens = [   // [descrição, valor, sujeito a IRS e SS, trabalho suplementar]
+      ['Vencimento base (índice ' + idx + ')', base, true], [nd + ' diuturnidade' + (nd === 1 ? '' : 's'), vdiut, true], ['Subsídio de escala', subsE, true],
+      ['Prémio de condução (' + D + ' dias × ' + eur(PCF) + (num(P.kmMin) ? ' + ' + num(P.kmMin) + ' km+min' : '') + ')', D * PCF + num(P.kmMin) / 520 * RH, true],
+      ['Prémio de disponibilidade (' + D + ' × 4,91 €)', D * 4.91, true],
+      ['Deslocação/itinerância (' + num(P.desl) + ' × 8,30 €)', num(P.desl) * 8.30, true],
+      ['Trabalho noturno (' + pt(num(P.nt)) + ' h × ' + eur(RHN) + ')', num(P.nt) * RHN, true],
+      ['Trabalho suplementar (' + pt(num(P.ext)) + ' h × ' + eur(RHX) + ')', num(P.ext) * RHX, true, true],
+      ['PB/PE compensado (' + num(P.pbc) + ' × 8 h, ' + eur(PBC8) + ')', num(P.pbc) * PBC8, true, true],
+      ['PB/PE não compensado (' + num(P.pbn) + ' × 8 h, ' + eur(PBN8) + ')', num(P.pbn) * PBN8, true, true],
+      ['Subsídio de refeição (' + D + ' × 10,45 €, isento até 6,15 €)', D * 6.15, false], ['Subsídio de refeição sujeito a IRS', D * 4.30, true],
+      ['Ajudas de custo (' + num(P.aj18) + ' × 28,50 €' + (num(P.aj30) ? ' + ' + num(P.aj30) + ' × 32 €' : '') + ')', num(P.aj18) * 28.5 + num(P.aj30) * 32, false]
+    ].filter((x, i) => i < 4 || x[1]);
+    const bruto = itens.reduce((a, x) => a + x[1], 0);
+    const sujeito = itens.filter((x) => x[2]).reduce((a, x) => a + x[1], 0);
+    const ts = itens.filter((x) => x[3]).reduce((a, x) => a + x[1], 0);
+    const ss = sujeito * num(P.ss) / 100;
+    const irs = irsRetido(sujeito - ts, P, ''); const ef = sujeito - ts ? irs.v / (sujeito - ts) : 0; const irsT = irs.v + ts * ef * 0.5;
+    const quota = mensal * num(P.sindicato) / 100;
+    const liq = bruto - ss - irsT - quota;
+    const tile = (lbl, val, cor, extra) => el('div', {className: 'tile', style: '--acc:' + cor}, el('div', {className: 'lbl', textContent: lbl}), el('div', {className: 'num', textContent: String(val)}), el('div', {className: 'nota', textContent: extra || ''}));
+    caixa.replaceChildren(
+      el('div', {className: 'tiles'}, tile('Bruto', eur(bruto), 'var(--gr)'), tile('Descontos', eur(ss + irsT + quota), 'var(--rd)', 'SS ' + eur(ss) + ' · IRS ' + eur(irsT) + (quota ? ' · quota ' + eur(quota) : '')), tile('Líquido estimado', eur(liq), '#22d3ee')),
+      el('section', {className: 'card oi-t'}, el('h2', {textContent: 'O que entra no mês'}), el('div', {className: 'scroll'}, tabela(['', 'Valor'], itens.map((x) => linha([x[0], eur(x[1])])).concat([linha([{t: 'Segurança Social (' + num(P.ss) + '%)'}, '−' + eur(ss)]), linha(['IRS retido (tabela ' + irs.tab + ', ' + pt(irs.taxa * 100) + '%' + (ts ? '; suplementar a metade da taxa' : '') + ')', '−' + eur(irsT)])].concat(quota ? [linha(['Quota sindical (' + num(P.sindicato) + '%)', '−' + eur(quota)])] : []))))),
+      el('section', {className: 'card oi-t'}, el('h2', {textContent: 'Valores da tabela · ' + (chefe ? 'Inspetor chefe' : 'Inspetor de tração') + ' · índice ' + idx + ', ' + nd + ' diut.'}),
+        el('div', {className: 'scroll'}, tabela(['', 'Valor'], [['Retribuição mensal (índice + escala + diuturnidades)', mensal], ['Retribuição diária (RD)', RD], ['Retribuição hora (RH)', RH], ['Hora noturna (RHN)', RHN], ['Hora extra', RHX], ['Hora noturna extra', RHNX], ['PB/PE compensado (8 horas)', PBC8], ['Hora PB/PE não compensado', RHPBN], ['PB/PE não compensado (8 horas)', PBN8], ['Hora noturna PB/PE não compensado', RHNPBN], ['Prémio de condução fixo (0 min / 0 km, PCF 2,1)', PCF]].map((x) => linha([x[0], eur(x[1])])))),
+        el('p', {className: 'nota', textContent: 'Tabela de valores SMAQ/CP 2026 (Inspetor chefe / Inspetor de tração). Ainda sem a escala dos inspetores: os dias e as horas do mês escrevem-se em cima. É uma estimativa: o recibo da CP manda.'})));
+  };
+  // --- escolhas
+  const campo = (lbl, k, extra) => { const i = el('input', {type: 'number', min: 0, step: k === 'nt' || k === 'ext' ? 0.5 : 1, value: P[k], inputMode: 'decimal'}); i.addEventListener('input', () => { P[k] = i.value === '' ? 0 : +i.value; guardar(); desenharC(); }); return el('label', {className: 'oi-c'}, el('span', {textContent: lbl}), i, extra ? el('small', {className: 'nota', textContent: extra}) : ''); };
+  const sel = el('select', {}, el('optgroup', {label: 'Inspetor chefe'}, ...ORD_INSP.filter((r) => r[0] >= 43).map((r) => new Option('Índice ' + r[0] + ' · ' + r[1] + ' diut. · ' + eur(r[5]), r[0] + '-' + r[1]))),
+    el('optgroup', {label: 'Inspetor de tração'}, ...ORD_INSP.filter((r) => r[0] < 43).map((r) => new Option('Índice ' + r[0] + ' · ' + r[1] + ' diut. · ' + eur(r[5]), r[0] + '-' + r[1]))));
+  sel.value = linhaDe(P.linha)[0] + '-' + linhaDe(P.linha)[1]; sel.addEventListener('change', () => { P.linha = sel.value; guardar(); desenharC(); });
+  const est = el('select', {}, ...Object.entries(ORD_NOMES).map(([k, n]) => new Option(n, k))); est.value = P.estado; est.addEventListener('change', () => { P.estado = est.value; guardar(); desenharC(); });
+  v.append(el('section', {className: 'card'}, el('h2', {textContent: 'O meu ordenado · inspetor'}),
+    el('p', {className: 'nota', textContent: 'Escolhe o teu índice e as diuturnidades. Enquanto a escala dos inspetores não estiver no site, escreve os dias e as horas do mês. Fica guardado neste telemóvel.'}),
+    el('label', {className: 'oi-c oi-l'}, el('span', {textContent: 'Índice e diuturnidades'}), sel),
+    el('div', {className: 'oi-grid'}, campo('Dias de trabalho', 'dias'), campo('Dias com deslocação', 'desl'), campo('Horas noturnas', 'nt', '20h–7h'), campo('Horas extra', 'ext'),
+      campo('PB/PE compensados', 'pbc', 'dias de 8 h'), campo('PB/PE não compensados', 'pbn', 'dias de 8 h'), campo('Km + min. de condução', 'kmMin', 'no mês, para o prémio'), campo('Ajudas até 18 h', 'aj18'), campo('Ajudas 18 a 30 h', 'aj30'),
+      el('label', {className: 'oi-c'}, el('span', {textContent: 'Estado civil'}), est), campo('Dependentes', 'dep'), campo('Quota sindical (%)', 'sindicato'))));
+  v.append(caixa); desenharC();
+}
+
 function vistaAgente(v) {
   const meusH = S.dados.filter((r) => r.matricula === S.perfil.matricula).sort((a, b) => a.data < b.data ? -1 : 1);
   const meus = meusCompletos();
@@ -4917,7 +5010,7 @@ function vistaAgente(v) {
   if (insp() && ['relatorio', 'dia', 'grelha'].includes(k)) { vistaControlo(v, k); return; }
   if (insp() && !['servico', 'entradas', 'comboio', 'atrasos', 'material'].includes(k)) {
     v.append(blocoInspetor(k));
-    if (!inspPessoa()) { if (k === 'inicio') vistaEquipa(v); else v.append(el('section', {className: 'card'}, el('p', {className: 'lead', textContent: 'Escolhe um nome na lista acima para veres este menu com os dados dessa pessoa.'}))); return; }
+    if (!inspPessoa()) { if (k === 'inicio') vistaEquipa(v); else if (k === 'ordenado') vistaOrdenadoInsp(v); else v.append(el('section', {className: 'card'}, el('p', {className: 'lead', textContent: 'Escolhe um nome na lista acima para veres este menu com os dados dessa pessoa.'}))); return; }
   }
   if (k === 'calendario') { vistaCalendario(v); return; }
   if (k === 'entradas') { vistaEntradas(v); return; }
