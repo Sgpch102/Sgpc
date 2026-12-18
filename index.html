@@ -815,7 +815,7 @@ html:not(.claro) .menu.aberto,html:not(.claro) .defs-menu,html:not(.claro) .rs-o
 /* "Como funciona": vídeo centrado no ecrã, com cruz para fechar */
 .cf-ov{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
 .cf-cx{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%}
-.cf-t{color:#fff;font-weight:700;font-size:1rem;text-align:center}
+.cf-t{color:#fff;font-weight:700;font-size:1rem;text-align:center;padding:0 52px}
 .cf-v{display:block;max-width:min(100%,460px);max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);border-radius:14px;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .cf-som{border:0;border-radius:20px;padding:9px 16px;background:#dc2626;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .cf-som[hidden]{display:none}
@@ -5703,6 +5703,7 @@ function licCaixaRenovar() {
 .ae-regra li .nota{display:block}
 .ae-cit{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0 2px;font-size:.82rem;white-space:pre-wrap;color:var(--mut);max-height:260px;overflow:auto}
 .ae-hist td{font-size:.82rem}.ae-hist .btn{padding:4px 8px;font-size:.75rem}
+/* ecrãs muito estreitos (iPhone SE, 320 px): os 5 ícones da barra de baixo cabem sem cortar o último */ @media (max-width:359px){.dock{gap:2px;padding-left:6px;padding-right:6px}.dock-b{min-width:0}.dock-ic{width:50px;height:50px;border-radius:14px}}
 </style>
 <script>
 // ===== Aba "Escalas e AE": verificar escalas novas contra o Acordo de Empresa =====
