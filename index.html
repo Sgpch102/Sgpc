@@ -2042,7 +2042,7 @@ function carrAtualizar(c) {
     let esc = c.querySelector(':scope>[aria-selected="true"]') || c.querySelector(':scope>.on') || c.querySelector(':scope>.hoje');
     if (!esc) {   // sem escolhido: abre já no segundo (cartões dos dois lados, sem vazio à esquerda); numa grelha, na segunda coluna
       const linhas = cs.display.includes('grid') ? Math.max(1, cs.gridTemplateRows.split(' ').filter(Boolean).length) : 1;
-      esc = linhas > 1 ? c.children[Math.min(linhas, c.children.length - 1)] : c.firstElementChild;   // grelhas (Serviço) abrem na 2.ª coluna; listas (Noite, Manhã, Repousos) no primeiro
+      esc = c.children[Math.min(linhas, c.children.length - 1)];   // abre na 2.ª coluna (ou no 2.º cartão), com o 1.º à esquerda
     }
     if (esc) { const fa = c.getBoundingClientRect(), cr = esc.getBoundingClientRect(); c.scrollLeft += (cr.left + cr.width / 2) - (fa.left + fa.width / 2); }
   }
