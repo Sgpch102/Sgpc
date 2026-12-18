@@ -865,9 +865,10 @@ html.claro .dock-ic{box-shadow:0 0 0 2.5px #111111,0 4px 10px rgba(0,0,0,.35)}
 html.claro #vista .psemana .pdia.hoje,html.claro #vista .psemana :is(.pdia.desc,.pdia.folga).hoje{background:#6b7280!important;color:#fff!important}
 html.claro #vista .psemana .pdia.hoje .pdia-d,html.claro #vista .psemana .pdia.hoje .pdia-r,html.claro #vista .psemana .pdia.hoje .pdia-r :is(.rot-n,.rot-s,.rot-g,.rot-d),html.claro #vista .psemana .pdia.hoje .prep-s{color:#fff!important}
 /* Carrossel nos menus que deslizam: o do meio maior e destacado, os vizinhos mais pequenos e esbatidos, reflexo por baixo e pontinhos */
-.carr{scroll-snap-type:x mandatory!important;padding-top:8px!important;padding-bottom:16px!important}
-.carr>*{scroll-snap-align:center!important;transform:scale(var(--cs,1));opacity:var(--co,1);transform-origin:50% 60%;transition:transform .18s ease-out,opacity .18s ease-out;-webkit-box-reflect:below 3px linear-gradient(to bottom,transparent 72%,rgba(0,0,0,.28))}
-.carr>.carr-c{z-index:1}
+.carr{scroll-snap-type:x mandatory!important;padding-top:18px!important;padding-bottom:20px!important}
+.carr>*{scroll-snap-align:center!important;transform:translateY(var(--cy,0px)) scale(var(--cs,1));opacity:var(--co,1);transform-origin:50% 60%;transition:transform .18s ease-out,opacity .18s ease-out;-webkit-box-reflect:below 3px linear-gradient(to bottom,transparent 72%,rgba(0,0,0,.28))}
+.carr>.carr-c{z-index:1;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.85)!important}
+html.claro .carr>.carr-c{box-shadow:0 10px 22px rgba(0,0,0,.28),0 0 0 2px #374151!important}
 .carr-pts{display:flex;justify-content:center;align-items:center;gap:6px;margin:-1px 0 10px;min-height:8px}
 .carr-pts i{display:block;width:7px;height:7px;border-radius:4px;background:#6b7280;opacity:.55;transition:width .2s,opacity .2s,background .2s;cursor:pointer}
 .carr-pts i.on{width:22px;opacity:1;background:#e5e7eb}
@@ -1033,7 +1034,7 @@ html.claro .pdet-fan{background:#e4e4ea;color:#111}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 18/12z130 · Greves: aviso também dos comboios suprimidos</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 18/12z131 · Greves: aviso também dos comboios suprimidos</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -1998,12 +1999,12 @@ function carrDesenhar(c) {
   let melhor = null, dMin = Infinity, iMin = 0;
   [...c.children].forEach((x, i) => {
     const r = x.getBoundingClientRect(); const d = (r.left + r.width / 2 - meio) / meia; const a = Math.min(Math.abs(d), 1);
-    const h = Math.max(x.offsetHeight, 1), cresce = Math.min(.08, 10 / h), encolhe = Math.min(.18, 70 / h);   // cartões altos crescem e encolhem menos (não ficam cortados)
-    x.style.setProperty('--cs', (1 + cresce - a * (cresce + encolhe)).toFixed(3)); x.style.setProperty('--co', (1 - a * .55).toFixed(3));
+    const h = Math.max(x.offsetHeight, 1), cresce = c._grelha ? .05 : Math.min(.16, 22 / h), encolhe = Math.min(.24, 90 / h);   // cartões altos crescem e encolhem menos (não ficam cortados)
+    x.style.setProperty('--cs', (1 + cresce - a * (cresce + encolhe)).toFixed(3)); x.style.setProperty('--co', (1 - a * .6).toFixed(3)); x.style.setProperty('--cy', (c._grelha ? 0 : -6 * (1 - Math.min(a * 3, 1))).toFixed(1) + 'px');
     if (Math.abs(d) < dMin) { dMin = Math.abs(d); melhor = x; iMin = i; }
   });
-  c.querySelectorAll(':scope>.carr-c').forEach((x) => { if (x !== melhor) x.classList.remove('carr-c'); });
-  if (melhor) melhor.classList.add('carr-c');
+  const xm = melhor ? melhor.getBoundingClientRect().left : 0;   // numa grelha fica destacada a coluna toda do meio
+  [...c.children].forEach((x) => x.classList.toggle('carr-c', !!melhor && (x === melhor || (c._grelha && Math.abs(x.getBoundingClientRect().left - xm) < 3))));
   const p = carrPts(c), n = c.children.length, k = p.children.length;
   const on = Math.round(iMin * (k - 1) / Math.max(n - 1, 1));
   [...p.children].forEach((i, j) => i.classList.toggle('on', j === on));
@@ -2024,7 +2025,7 @@ function carrAtualizar(c) {
   const f = c.firstElementChild, u = c.lastElementChild;
   const corre = c.scrollWidth - (parseFloat(c.style.paddingLeft) || 0) - (parseFloat(c.style.paddingRight) || 0) > c.clientWidth + 4;
   if (!corre && !c.classList.contains('carr')) return;
-  c.classList.add('carr');
+  c.classList.add('carr'); c._grelha = cs.display.includes('grid');
   if (cs.display.includes('flex')) {   // larguras em % ficam como eram sem o espaço das pontas (senão os cartões encolhem)
     const larg = c.clientWidth - (parseFloat(c.style.paddingLeft) || 0) - (parseFloat(c.style.paddingRight) || 0);
     if (c._carrW !== larg || c._carrN !== c.children.length || c._carrIni !== c.firstElementChild) {
@@ -2041,7 +2042,7 @@ function carrAtualizar(c) {
     let esc = c.querySelector(':scope>[aria-selected="true"]') || c.querySelector(':scope>.on') || c.querySelector(':scope>.hoje');
     if (!esc) {   // sem escolhido: abre já no segundo (cartões dos dois lados, sem vazio à esquerda); numa grelha, na segunda coluna
       const linhas = cs.display.includes('grid') ? Math.max(1, cs.gridTemplateRows.split(' ').filter(Boolean).length) : 1;
-      esc = c.children[Math.min(linhas, c.children.length - 1)];
+      esc = linhas > 1 ? c.children[Math.min(linhas, c.children.length - 1)] : c.firstElementChild;   // grelhas (Serviço) abrem na 2.ª coluna; listas (Noite, Manhã, Repousos) no primeiro
     }
     if (esc) { const fa = c.getBoundingClientRect(), cr = esc.getBoundingClientRect(); c.scrollLeft += (cr.left + cr.width / 2) - (fa.left + fa.width / 2); }
   }
