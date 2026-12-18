@@ -1978,7 +1978,7 @@ function sincBarra(refazer) {
 // Carrossel nos menus que deslizam na horizontal: o que está ao centro fica maior e destacado, os vizinhos mais pequenos e
 // esbatidos, com reflexo por baixo e pontinhos a indicar a posição (tocar num pontinho leva lá). Só liga quando a faixa
 // corre mesmo (tem mais do que cabe); se deixar de correr, volta ao normal.
-const CARR_SEL = '#menu-barra, .psemana, .pfaixa, .pom-tira, .pq-tab';
+const CARR_SEL = '#menu-barra, .psemana, .pfaixa, .pom-tira, .pq-tab, .psv-grelha, .pq-g';
 const CARR_MAX_PTS = 13;
 function carrPts(c) {
   let p = c._carrPts;
@@ -1997,7 +1997,8 @@ function carrDesenhar(c) {
   let melhor = null, dMin = Infinity, iMin = 0;
   [...c.children].forEach((x, i) => {
     const r = x.getBoundingClientRect(); const d = (r.left + r.width / 2 - meio) / meia; const a = Math.min(Math.abs(d), 1);
-    x.style.setProperty('--cs', (1.08 - a * .26).toFixed(3)); x.style.setProperty('--co', (1 - a * .55).toFixed(3));
+    const h = Math.max(x.offsetHeight, 1), cresce = Math.min(.08, 10 / h), encolhe = Math.min(.18, 70 / h);   // cartões altos crescem e encolhem menos (não ficam cortados)
+    x.style.setProperty('--cs', (1 + cresce - a * (cresce + encolhe)).toFixed(3)); x.style.setProperty('--co', (1 - a * .55).toFixed(3));
     if (Math.abs(d) < dMin) { dMin = Math.abs(d); melhor = x; iMin = i; }
   });
   c.querySelectorAll(':scope>.carr-c').forEach((x) => { if (x !== melhor) x.classList.remove('carr-c'); });
@@ -2015,7 +2016,7 @@ function carrDesligar(c) {
 function carrAtualizar(c) {
   if (!c.isConnected) return;
   const cs = getComputedStyle(c);
-  const horizontal = cs.display.includes('flex') && cs.flexDirection.startsWith('row') && /auto|scroll/.test(cs.overflowX) && c.children.length > 1 && c.offsetParent !== null;
+  const horizontal = ((cs.display.includes('flex') && cs.flexDirection.startsWith('row')) || (cs.display.includes('grid') && cs.gridAutoFlow.startsWith('column'))) && /auto|scroll/.test(cs.overflowX) && c.children.length > 1 && c.offsetParent !== null;
   if (!c._carrLigado) { c._carrLigado = true; c.addEventListener('scroll', () => carrPedir(c), {passive: true}); }
   if (!horizontal) { if (c.classList.contains('carr')) carrDesligar(c); return; }
   // espaço nas pontas para o primeiro e o último também poderem ficar ao centro
