@@ -826,7 +826,7 @@ body.cf-preso{overflow:hidden}
 .grv-cx{background:#b91c1c;color:#fff;border:2px solid #fecaca;border-radius:18px;padding:22px 20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .grv-cx h2{margin:4px 0 10px;font-size:1.25rem}.grv-cx p{margin:6px 0;line-height:1.4}
 .grv-cb{background:rgba(0,0,0,.25);border-radius:12px;padding:10px;margin:10px 0}.grv-cb b{font-size:1.5rem;display:block}
-.grv-cb.nao{background:rgba(0,0,0,.45)}.grv-cb.nao b{font-size:1.25rem}.grv-cx{max-height:90vh;overflow:auto}
+.grv-cb.nao{background:rgba(0,0,0,.45)}.grv-cb.cond{background:rgba(0,0,0,.35);border:1px dashed #fde68a}.grv-cb.nao b{font-size:1.25rem}.grv-cx{max-height:90vh;overflow:auto}
 .grv-t{font-size:.75rem;opacity:.85}
 .grv-cx .btn{background:#fff;color:#b91c1c;border-color:#fff;font-weight:800;width:100%;padding:12px;margin-top:12px}
 .lic-ren{border:2px solid #dc2626!important;margin-bottom:14px}.lic-ren h2{margin:0 0 6px}.lic-ren .btn{margin-top:10px;width:100%;padding:13px;font-size:1.05rem}
@@ -1034,7 +1034,7 @@ html.claro .pdet-fan{background:#e4e4ea;color:#111}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 18/12z131 · Greves: aviso também dos comboios suprimidos</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 18/12z132 · Greves: estado de cada comboio (Coimbra M20)</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -5529,28 +5529,44 @@ async function greveAviso() {
   const datas = [...new Set(lst.map(dd))].sort();
   const teste = lst.some((x) => x.teste);
   const fd = (d) => (d === hoje ? 'Hoje' : 'Amanhã') + ' (' + d.slice(8, 10) + '-' + d.slice(5, 7) + ')';
-  // por dia de greve: os comboios da pessoa que estão nos serviços mínimos e os que não estão (suprimidos)
+  // estado de cada comboio: SM (serviços mínimos), GREVE, CONDICIONAL, MISTO, REALIZA; SUP = não está nos SM num dia de greve total
+  const EST = {
+    SM: ['', '✅ está nos serviços mínimos: vai realizar-se.'],
+    REALIZA: ['', '✅ sem greve: realiza-se.'],
+    GREVE: ['nao', '❌ em greve: pode ser suprimido.'],
+    SUP: ['nao', '❌ não está nos serviços mínimos: está suprimido.'],
+    CONDICIONAL: ['cond', '⚠️ em greve se a CP não garantir por escrito o transporte (retoma fora da sede).'],
+    MISTO: ['cond', '⚠️ parte das OS em greve: confirma a tua.'],
+  };
+  const ORD = ['SUP', 'GREVE', 'CONDICIONAL', 'MISTO', 'SM', 'REALIZA'];
   const dias = [];
   for (const d of datas) {
-    const sm = new Map(lst.filter((x) => dd(x) === d).map((x) => [String(x.comboio), x]));
+    const doDia = lst.filter((x) => dd(x) === d);
+    const mapa = new Map(doDia.map((x) => [String(x.comboio), x]));
+    const total = doDia.some((x) => x.total !== false);
     let cbs = []; try { const p = diaPrevisto(mat, d); cbs = p && !p.sit ? comboiosDoDia(p) : []; } catch (e) { cbs = []; }
-    if (cbs.length) dias.push({d, sim: cbs.filter((c) => sm.has(c)).map((c) => sm.get(c)), nao: cbs.filter((c) => !sm.has(c))});
+    const meus = [];
+    for (const c of cbs) { const x = mapa.get(c); if (x) meus.push({c, x, e: x.estado || 'SM'}); else if (total) meus.push({c, x: null, e: 'SUP'}); }
+    if (meus.length) dias.push({d, meus: meus.sort((a, b) => ORD.indexOf(a.e) - ORD.indexOf(b.e))});
   }
   const k = 'greve-aviso-' + mat + '-' + datas.join(',');
   if (!teste && licLS(k) === hoje) return;
-  if (!dias.length && !teste) return;   // sem comboios nesse dia (descanso, férias…): não há aviso
+  if (!dias.length && !teste) return;   // sem comboios nesse dia (descanso, férias…) ou comboios fora da greve: não há aviso
   const linhas = [];
   for (const g of dias) {
+    const desc = (lst.find((x) => dd(x) === g.d && x.descricao) || {}).descricao;
     linhas.push(el('p', {textContent: fd(g.d) + ' há greve.'}));
-    for (const x of g.sim) linhas.push(el('div', {className: 'grv-cb'},
-      el('p', {textContent: 'O teu comboio'}), el('b', {textContent: x.comboio}),
-      el('p', {textContent: [x.origem, x.destino].filter(Boolean).join(' → ') + (x.partida ? ' · ' + x.partida + (x.chegada ? '–' + x.chegada : '') : '')}),
-      el('p', {textContent: '✅ está nos serviços mínimos: vai realizar-se.'})));
-    if (g.nao.length) linhas.push(el('div', {className: 'grv-cb nao'},
-      el('p', {textContent: g.nao.length === 1 ? 'O teu comboio' : 'Os teus comboios'}), el('b', {textContent: g.nao.join(', ')}),
-      el('p', {textContent: g.nao.length === 1 ? '❌ não está nos serviços mínimos: está suprimido.' : '❌ não estão nos serviços mínimos: estão suprimidos.'})));
+    if (desc) linhas.push(el('p', {className: 'grv-t', textContent: desc}));
+    for (const m of g.meus) {
+      const x = m.x || {}; const [cl, txt] = EST[m.e] || EST.GREVE;
+      const hor = [x.origem, x.destino].filter(Boolean).join(' → ') + (x.partida ? ' · ' + x.partida + (x.chegada ? '–' + x.chegada : '') : '');
+      linhas.push(el('div', {className: 'grv-cb' + (cl ? ' ' + cl : '')},
+        el('p', {textContent: 'O teu comboio'}), el('b', {textContent: m.c}), hor ? el('p', {textContent: hor}) : '',
+        el('p', {textContent: txt}), x.nota ? el('p', {className: 'grv-t', textContent: 'Pré-aviso: ponto ' + x.nota}) : ''));
+    }
   }
-  if (!dias.length) linhas.push(el('p', {textContent: 'Não tens comboios em ' + datas.map((d) => fd(d).toLowerCase()).join(' e ') + ' (' + lst.length + ' comboios nos serviços mínimos).'}));
+  if (!dias.length) linhas.push(el('p', {textContent: 'Não tens comboios afetados em ' + datas.map((d) => fd(d).toLowerCase()).join(' e ') + ' (' + lst.length + ' comboios na lista).'}));
+  linhas.push(el('p', {className: 'grv-t', textContent: 'Informação não oficial: confirma sempre com a escala e o Posto de Comando.'}));
   if (teste) linhas.push(el('p', {className: 'grv-t', textContent: 'TESTE: este aviso ainda só aparece na tua conta.'}));
   licLS(k, hoje);
   const ov = el('div', {className: 'grv-ov'}); ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Greve: serviços mínimos');
