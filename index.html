@@ -181,6 +181,7 @@ button.btn.pri.b-h102.b-h102{background:#D1D5DB!important;color:#111111!importan
 .mat-meu{border-color:#2563eb!important}
 .mat-alt{display:inline-block;background:#dc2626;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
 .mat-l.alt{border-left:3px solid #dc2626;padding-left:8px}.mat-ar{color:#fca5a5}html.claro .mat-ar{color:#b91c1c}
+.mat-hor{margin-top:8px;padding:6px 10px;border:1px solid rgba(147,197,253,.35);border-radius:10px}.mat-ht{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .mat-na{margin:8px 0;font-size:.9rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mat-na .mat-alt{margin-left:0}
 html.claro .mat-u{color:#1d4ed8}html.claro .mat-li{color:#b45309}html.claro .mat-sn{color:#15803d}
 .cafe .pcl td.on{background:rgba(209,213,219,.18)}
@@ -1052,7 +1053,7 @@ html.claro .rot-fer{color:#a00e0e!important}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 19/12z151 · Material: comboios alterados a vermelho</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 19/12z152 · Material de cada comboio no horário</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -2671,6 +2672,7 @@ function detalheDia(p, grande) {
   if (p.real) {
     const txt = String(p.real.servico || '').replace(/PT \d\[[^\]]*\]\s*=\s*/g, '').replace(/\^\s*/g, ' ; ');
     if (txt) box.append(el('div', {className: 'pserv'}, comHoras(H102.anotar(txt, p.real.ap_local || 'COB'))));
+    if (txt || p.real.comboios) box.append(blocoMaterial(txt + ' ' + (p.real.comboios || ''), p.data));
     if (p.real.observacoes) box.append(el('div', {className: 'nota', textContent: p.real.observacoes}));
     if (num(p.real.dormida_fora)) box.append(el('div', {className: 'prep', textContent: 'Repouso fora'}));
   } else {
@@ -2679,6 +2681,7 @@ function detalheDia(p, grande) {
       const sai = x.ret_hora ? (x.ret_local || '') + ' ' + x.ret_hora : 'passa da meia-noite';
       box.append(el('div', {className: 'pserv'}, el('b', {}, comHoras(ent + ' · ')), comHoras(H102.anotar(x.servico, x.ap_local || 'COB')), el('b', {}, comHoras(' · ' + sai))));
     }
+    box.append(blocoMaterial((p.partes || []).map((x) => x.servico || '').join(' - '), p.data));
     if (p.rep) box.append(el('div', {className: 'prep', textContent: 'REPOUSO F/S'}));
   }
   const cbs = comboiosDoDia(p);
@@ -3750,6 +3753,7 @@ function calPessoa(cal, detD, mat, dia0, catN) {
         el('div', {className: 'pdet-top'}, el('b', {textContent: fmtDia(iso)}), el('span', {className: 'nota', textContent: y && y.efetiva && !y.estado && k.cod !== 'D' && k.cod !== 'SUP' ? 'serviço ' + y.efetiva : ''}), el('span', {className: 'pfonte-w'}, el('span', {className: 'pfonte', textContent: y ? (y.fonte === 'H102' ? 'H102' : y.fonte === 'alterado' ? 'Alterado' : 'Previsto') : ''}))),
         el('div', {className: 'pdet-h'}, y && y.estado ? y.estado : comHoras(k.hs.length ? k.hs[0] + (k.hs[1] ? '–' + k.hs[1] : '') : '—')),
         ...linhas,
+        y && !y.estado ? blocoMaterial(y && (y.fonte === 'H102' || !usaEscala) && y.servico ? String(y.servico) : (k.ps || []).map((z) => z.servico || '').join(' - '), iso) : '',
         y && num(y.dormida_fora) ? el('div', {className: 'prep', textContent: 'Repouso fora'}) : ''));
     };
     for (let dd = 1; dd <= nd; dd++) {
@@ -4561,6 +4565,26 @@ function materialDaPessoa(linhas, d) {
   const parte = materialAgrupar(doDia.filter((l) => meus.has(l.partida)));
   const chega = materialAgrupar(doDia.filter((l) => meus.has(l.chegada) && !meus.has(l.partida)));
   return {parte, chega};
+}
+// no horário de um dia (meu ou de um colega): o material de cada comboio desse serviço, pela ordem do serviço
+function blocoMaterial(texto, d) {
+  const caixa = el('div', {className: 'mat-hor', hidden: true});
+  if (!veMaterial() || !d) return caixa;
+  const txt = String(texto || '');
+  const cbs = new Set(txt.match(/(?<![\d:])\d{3,6}(?![\d:])/g) || []); if (!cbs.size) return caixa;
+  materialLer().then((linhas) => {
+    const doDia = linhas.filter((l) => l.data === d); if (!doDia.length) return;
+    const ord = (g) => { const i = txt.search(new RegExp('(?<![\\d:])' + (g.chegadas.find((c) => cbs.has(c) && !cbs.has(g.partida)) || g.partida) + '(?![\\d:])')); return i < 0 ? 1e9 : i; };
+    const parte = materialAgrupar(doDia.filter((l) => cbs.has(l.partida)));
+    const chega = materialAgrupar(doDia.filter((l) => cbs.has(l.chegada) && !cbs.has(l.partida)));
+    const itens = [...parte.map((g) => [ord(g), materialCartao(g)]),
+      ...chega.map((g) => [ord(g), el('div', {className: 'mat-l' + (g.alt ? ' alt' : '')}, el('div', {className: 'mat-t'}, 'O ', el('b', {textContent: g.chegadas.join(' e ')}), ' (', el('span', {className: 'mat-u', textContent: g.umes.join(' + ')}), ') segue como ', el('b', {textContent: matNome(g.partida)}), matSelo(g), g.linhas.length ? ' — linha ' + g.linhas.join(' / ') : ''))])];
+    if (!itens.length) return;
+    itens.sort((a, b) => a[0] - b[0]);
+    caixa.replaceChildren(el('div', {className: 'mat-ht', textContent: 'Material · rotação de ' + fmtDia(d)}), ...itens.map((x) => x[1]));
+    caixa.hidden = false;
+  }).catch(() => { /* sem material */ });
+  return caixa;
 }
 // caixa no Início: o material dos comboios de hoje (e de amanhã, se já houver mapa)
 async function materialInicio(caixa) {
