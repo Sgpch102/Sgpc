@@ -179,6 +179,9 @@ button.btn.pri.b-h102.b-h102{background:#D1D5DB!important;color:#111111!importan
 .mat-tab input{width:6.2em;font-family:var(--mono);padding:4px}.mat-tab input.mat-seccao{width:9em;font-family:inherit}.mat-tab input.mat-linha{width:4em}
 .mat-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mat-dt{display:block;margin:8px 0}
 .mat-meu{border-color:#2563eb!important}
+.mat-alt{display:inline-block;background:#dc2626;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.mat-l.alt{border-left:3px solid #dc2626;padding-left:8px}.mat-ar{color:#fca5a5}html.claro .mat-ar{color:#b91c1c}
+.mat-na{margin:8px 0;font-size:.9rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mat-na .mat-alt{margin-left:0}
 html.claro .mat-u{color:#1d4ed8}html.claro .mat-li{color:#b45309}html.claro .mat-sn{color:#15803d}
 .cafe .pcl td.on{background:rgba(209,213,219,.18)}
 .cafe .sub,.cafe h2{color:#E5E7EB}
@@ -1049,7 +1052,7 @@ html.claro .rot-fer{color:#a00e0e!important}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 19/12z150 · Ordenado: dias de greve contam 0 (aba Greve)</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 19/12z151 · Material: comboios alterados a vermelho</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -4525,20 +4528,30 @@ function materialMeusComboios(d) {
   return new Set(String(txt || '').match(/(?<![\d:])\d{3,6}(?![\d:])/g) || []);
 }
 // junta as UME do mesmo comboio (unidades duplas) numa só linha
+// alterado (a vermelho no mapa da chefia): a partida a realizar não é a que a rotação previa ("0" = sem partida prevista)
+const matRot = (v) => { const t = String(v || '').trim(); return t === '0' ? '' : t; };
+const materialAlterado = (l) => matRot(l.partida_rot) !== String(l.partida || '').trim();
+const matNum = (p) => /^\d+$/.test(String(p || '').trim());
 function materialAgrupar(linhas) {
   const m = new Map();
   for (const l of linhas) {
-    const k = l.data + '|' + l.partida; if (!m.has(k)) m.set(k, {data: l.data, partida: l.partida, seccao: l.seccao, umes: [], linhas: [], chegadas: [], rots: []});
+    // "Reserva" (ou outro texto) não junta unidades de secções diferentes
+    const k = l.data + '|' + l.partida + (matNum(l.partida) ? '' : '|' + l.seccao + '|' + l.ume);
+    if (!m.has(k)) m.set(k, {data: l.data, partida: l.partida, seccao: l.seccao, umes: [], linhas: [], chegadas: [], rots: [], alt: false});
     const g = m.get(k); const add = (a, v) => { if (v && !a.includes(v)) a.push(v); };
-    add(g.umes, l.ume); add(g.linhas, l.linha); add(g.chegadas, l.chegada); add(g.rots, l.partida_rot);
+    add(g.umes, l.ume); add(g.linhas, l.linha); add(g.chegadas, matRot(l.chegada)); add(g.rots, matRot(l.partida_rot));
+    if (materialAlterado(l)) g.alt = true;
   }
   return [...m.values()];
 }
-const materialTexto = (g) => 'Comboio ' + g.partida + ' — ' + (g.umes.join(' + ') || '?') + (g.linhas.length ? ' — linha ' + g.linhas.join(' / ') : '');
+const matNome = (p) => matNum(p) ? 'Comboio ' + p : p;
+const matSelo = (g) => g.alt ? el('span', {className: 'mat-alt', textContent: 'ALTERADO'}) : '';
+const materialTexto = (g) => matNome(g.partida) + ' — ' + (g.umes.join(' + ') || '?') + (g.linhas.length ? ' — linha ' + g.linhas.join(' / ') : '');
 function materialCartao(g, extra) {
-  return el('div', {className: 'mat-l'},
-    el('div', {className: 'mat-t'}, el('b', {textContent: 'Comboio ' + g.partida}), ' — ', el('span', {className: 'mat-u', textContent: g.umes.join(' + ') || '?'}), g.linhas.length ? el('span', {textContent: ' — linha '}) : '', g.linhas.length ? el('b', {className: 'mat-li', textContent: g.linhas.join(' / ')}) : ''),
+  return el('div', {className: 'mat-l' + (g.alt ? ' alt' : '')},
+    el('div', {className: 'mat-t'}, el('b', {textContent: matNome(g.partida)}), matSelo(g), ' — ', el('span', {className: 'mat-u', textContent: g.umes.join(' + ') || '?'}), g.linhas.length ? el('span', {textContent: ' — linha '}) : '', g.linhas.length ? el('b', {className: 'mat-li', textContent: g.linhas.join(' / ')}) : ''),
     g.chegadas.length ? el('div', {className: 'mat-c', textContent: 'Material chegou em ' + g.chegadas.join(' e ')}) : '',
+    g.alt ? el('div', {className: 'mat-c mat-ar', textContent: g.rots.length ? 'Pela rotação ia para ' + g.rots.join(' e ') : 'Pela rotação não tinha partida'}) : '',
     extra ? el('div', {className: 'nota', textContent: extra}) : '');
 }
 // as linhas do mapa que tocam nos comboios da pessoa nesse dia
@@ -4556,7 +4569,7 @@ async function materialInicio(caixa) {
   for (const [d, rot] of [[hojeIso(), 'Hoje'], [somaDias(hojeIso(), 1), 'Amanhã']]) {
     const {parte, chega} = materialDaPessoa(linhas, d); if (!parte.length && !chega.length) continue;
     out.push(el('div', {className: 'mat-dia', textContent: rot + ' · ' + fmtDia(d)}), ...parte.map((g) => materialCartao(g)),
-      ...chega.map((g) => el('div', {className: 'mat-l'}, el('div', {className: 'mat-t'}, 'O teu comboio ', el('b', {textContent: g.chegadas.join(' e ')}), ' (', el('span', {className: 'mat-u', textContent: g.umes.join(' + ')}), ') segue como ', el('b', {textContent: g.partida}), g.linhas.length ? ' — linha ' + g.linhas.join(' / ') : ''))));
+      ...chega.map((g) => el('div', {className: 'mat-l' + (g.alt ? ' alt' : '')}, el('div', {className: 'mat-t'}, 'O teu comboio ', el('b', {textContent: g.chegadas.join(' e ')}), ' (', el('span', {className: 'mat-u', textContent: g.umes.join(' + ')}), ') segue como ', el('b', {textContent: g.partida}), matSelo(g), g.linhas.length ? ' — linha ' + g.linhas.join(' / ') : ''))));
   }
   if (out.length) caixa.replaceChildren(el('h2', {textContent: 'O teu material'}), ...out);
 }
@@ -4793,18 +4806,21 @@ async function materialMostrar(corpo) {
   const meu = el('section', {className: 'card mat-meu'}, el('h2', {textContent: 'Os teus comboios'}),
     parte.length || chega.length ? '' : el('p', {className: 'nota', textContent: 'Nenhum dos teus comboios deste dia está no mapa.'}),
     ...parte.map((g) => materialCartao(g)),
-    ...chega.map((g) => el('div', {className: 'mat-l'}, el('div', {className: 'mat-t'}, 'O teu comboio ', el('b', {textContent: g.chegadas.join(' e ')}), ' (', el('span', {className: 'mat-u', textContent: g.umes.join(' + ')}), ') segue como ', el('b', {textContent: g.partida}), g.linhas.length ? ' — linha ' + g.linhas.join(' / ') : ''))));
+    ...chega.map((g) => el('div', {className: 'mat-l' + (g.alt ? ' alt' : '')}, el('div', {className: 'mat-t'}, 'O teu comboio ', el('b', {textContent: g.chegadas.join(' e ')}), ' (', el('span', {className: 'mat-u', textContent: g.umes.join(' + ')}), ') segue como ', el('b', {textContent: g.partida}), matSelo(g), g.linhas.length ? ' — linha ' + g.linhas.join(' / ') : ''))));
   // procurar
   const q = el('input', {type: 'search', placeholder: 'Procurar comboio ou UME', className: 'mat-q', inputMode: 'numeric'});
   const lista = el('div', {});
+  const nAlt = materialAgrupar(doDia).filter((g) => g.alt).length;
+  const bAlt = el('button', {type: 'button', className: 'pmd-o mat-fa', textContent: 'Só os alterados (' + nAlt + ')', hidden: !nAlt});
+  bAlt.addEventListener('click', () => { S.matSoAlt = !S.matSoAlt; pintar(); });
   const pintar = () => {
-    const t = q.value.replace(/\D/g, '');
-    const gs = materialAgrupar(doDia.filter((l) => !t || [l.partida, l.ume, l.chegada, l.partida_rot].some((x) => String(x).includes(t))));
+    const t = q.value.replace(/\D/g, ''); bAlt.classList.toggle('on', !!S.matSoAlt);
+    const gs = materialAgrupar(doDia.filter((l) => !t || [l.partida, l.ume, l.chegada, l.partida_rot].some((x) => String(x).includes(t)))).filter((g) => !S.matSoAlt || g.alt);
     const porS = new Map(); for (const g of gs) { if (!porS.has(g.seccao)) porS.set(g.seccao, []); porS.get(g.seccao).push(g); }
     lista.replaceChildren(...(gs.length ? [...porS].map(([s, arr]) => el('div', {className: 'mat-s'}, el('div', {className: 'mat-sn', textContent: s || 'Outros'}), ...arr.map((g) => materialCartao(g)))) : [el('p', {className: 'nota', textContent: 'Nada encontrado.'})]));
   };
   q.addEventListener('input', pintar); pintar();
-  corpo.replaceChildren(chips, meu, el('section', {className: 'card'}, el('h2', {textContent: 'Mapa de ' + fmtDia(d)}), el('div', {className: 'nota', textContent: (l0 && l0.de ? 'Transição de ' + fmtDia(l0.de) + ' para ' + fmtDia(d) + '. ' : '') + quem}), q, lista));
+  corpo.replaceChildren(chips, meu, el('section', {className: 'card'}, el('h2', {textContent: 'Mapa de ' + fmtDia(d)}), el('div', {className: 'nota', textContent: (l0 && l0.de ? 'Transição de ' + fmtDia(l0.de) + ' para ' + fmtDia(d) + '. ' : '') + quem}), nAlt ? el('div', {className: 'mat-na'}, el('span', {className: 'mat-alt', textContent: 'ALTERADO'}), ' ' + nAlt + (nAlt === 1 ? ' comboio não segue' : ' comboios não seguem') + ' a rotação normal ', bAlt) : '', q, lista));
 }
 // rever o que o leitor encontrou antes de gravar (a leitura de fotografias pode trocar números)
 function materialRever(corpo, r, feito) {
