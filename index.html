@@ -822,6 +822,10 @@ body.cf-preso{overflow:hidden}
 .lic-cx h2{margin:4px 0 8px;font-size:1.2rem}.lic-cx p{margin:6px 0;line-height:1.4}
 .lic-d{font-size:1.5rem;font-weight:800;margin:10px 0!important}
 .lic-bts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}.lic-bts .btn{flex:1 1 0;min-width:120px;padding:12px}
+.aniv-l{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:1.3rem}.aniv-l input{width:76px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:1.2rem;text-align:center}
+.aniv-ov{position:fixed;inset:0;z-index:605;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.aniv-cx{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;max-width:320px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.aniv-cx h2{margin:2px 0 8px;font-size:1.15rem}.aniv-cx p{margin:6px 0;line-height:1.4}.aniv-cx .btn{margin-top:10px;min-width:110px}.aniv-bolo{font-size:2.4rem;line-height:1}
 .grv-ov{position:fixed;inset:0;z-index:620;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px}
 .grv-cx{background:#b91c1c;color:#fff;border:2px solid #fecaca;border-radius:18px;padding:22px 20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .grv-cx h2{margin:4px 0 10px;font-size:1.25rem}.grv-cx p{margin:6px 0;line-height:1.4}
@@ -1045,7 +1049,7 @@ html.claro .rot-fer{color:#a00e0e!important}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 19/12z147 · Alterar dias até 1 ano atrás; o que alteras vale mais do que o H102</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 19/12z148 · Aniversários: pop-up para dizer o teu dia e parabéns no dia</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -1078,7 +1082,7 @@ html.claro .rot-fer{color:#a00e0e!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>/* modo demonstração (utilizador demo / password demo): dados fictícios do ficheiro demo-dados.js, sem ligar ao Supabase */
-try { if (localStorage.getItem('modo-demo') === '1') document.write('<script src="demo-dados.js?v=1"><\/script>'); } catch (e) { /* nada */ }</script>
+try { if (localStorage.getItem('modo-demo') === '1') document.write('<script src="demo-dados.js?v=2"><\/script>'); } catch (e) { /* nada */ }</script>
 <script>
 // Estações sem repouso (Coimbra-B e estações perto: ALF e ENT confirmados pelo Gustavo)
 const SEM_REPOUSO = new Set(['COB', 'ALF', 'ENT', 'PCA', 'POM', 'SOU', 'TAV']);
@@ -1877,6 +1881,7 @@ async function arrancar() {
   document.querySelector('.bar').hidden = !admin();
   await carregarDados();
   greveAviso();
+  setTimeout(() => { avisoAniversario(0); setTimeout(() => pedirAniversario(0), 1500); }, 2500);
 }
 async function carregarDados() {
   const perfil = S.perfil;
@@ -3846,6 +3851,72 @@ function vistaServico(v) {
   carregar();
 }
 // pesquisa: quem faz um serviço ou um comboio num dia
+// ===== Aniversários: quadro para dizer o dia dos anos (só aparece até a pessoa o enviar) e aviso de parabéns no dia =====
+const ANIV_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const anivNome = (n) => { const p = String(n || '').trim().split(/\s+/).filter(Boolean); return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : (p[0] || ''); };
+// Pop-up ao entrar a pedir o dia dos anos (até a pessoa o enviar; "Mais tarde" volta a perguntar no dia seguinte).
+function pedirAniversario(tent) {
+  if (!S.perfil || S.perfil.aniv_dia != null || S.perfil.inspetor) return Promise.resolve();
+  if (document.querySelector('.lic-ov,.grv-ov,.cf-ov,.aniv-ov') || document.body.classList.contains('cf-preso')) { if ((tent || 0) < 30) setTimeout(() => pedirAniversario((tent || 0) + 1), 2000); return Promise.resolve(); }
+  const hoje = hojeIso(); const k = 'aniv-pedir-' + (S.perfil.matricula || 'x');
+  if (licLS(k) === hoje) return Promise.resolve();
+  const num = (ph, max, lbl) => { const i = el('input', {type: 'text', inputMode: 'numeric', maxLength: 2, placeholder: ph, autocomplete: 'off'}); i.setAttribute('aria-label', lbl); i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 2); }); return i; };
+  const dia = num('Dia', 31, 'Dia do aniversário'), mes = num('Mês', 12, 'Mês do aniversário');
+  dia.addEventListener('input', () => { if (dia.value.length === 2) mes.focus(); });
+  const msg = el('p', {className: 'nota', role: 'status'});
+  const env = el('button', {type: 'button', className: 'btn pri', textContent: 'Enviar'});
+  const depois = el('button', {type: 'button', className: 'btn', textContent: 'Mais tarde'});
+  const ov = el('div', {className: 'aniv-ov'}); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'O teu aniversário');
+  const fechar = () => { ov.remove(); if (!document.querySelector('.lic-ov,.grv-ov')) document.body.classList.remove('cf-preso'); };
+  const cx = el('div', {className: 'aniv-cx'}, el('div', {className: 'aniv-bolo', textContent: '🎂'}), el('h2', {textContent: 'Coloca aqui o teu aniversário'}),
+    el('p', {className: 'nota', textContent: 'No teu dia, os colegas recebem um aviso para te darem os parabéns. Só o dia e o mês.'}),
+    el('div', {className: 'aniv-l'}, dia, el('span', {textContent: '/'}), mes), msg, el('div', {className: 'lic-bts'}, depois, env));
+  depois.addEventListener('click', () => { licLS(k, hoje); fechar(); });
+  const enviar = async () => {
+    const d = +dia.value, m = +mes.value;
+    if (!d || !m || m > 12) { msg.textContent = 'Escreve o dia e o mês (ex.: 25 / 4).'; return; }
+    if (d > [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]) { msg.textContent = 'Esse dia não existe em ' + ANIV_MESES[m - 1] + '.'; return; }
+    env.disabled = true; msg.textContent = 'A enviar…';
+    let r; try { r = await sb.rpc('guardar_aniversario', {p_dia: d, p_mes: m}); } catch (e) { r = {error: e}; }
+    if (r && r.error) { env.disabled = false; msg.textContent = 'Não foi possível enviar (' + (r.error.message || r.error.code || 'sem ligação') + ').'; return; }
+    S.perfil.aniv_dia = d; S.perfil.aniv_mes = m;
+    const ok = el('button', {type: 'button', className: 'btn pri', textContent: 'OK'}); ok.addEventListener('click', fechar);
+    cx.replaceChildren(el('div', {className: 'aniv-bolo', textContent: '🎂'}), el('h2', {textContent: 'Obrigado!'}), el('p', {textContent: 'Ficou guardado: ' + d + ' de ' + ANIV_MESES[m - 1] + '.'}), ok); ok.focus();
+  };
+  env.addEventListener('click', enviar); mes.addEventListener('keydown', (e) => { if (e.key === 'Enter') enviar(); });
+  ov.append(cx); document.body.appendChild(ov); document.body.classList.add('cf-preso'); dia.focus();
+  return Promise.resolve();
+}
+// No dia em que alguém da mesma categoria faz anos: aviso pequeno ao abrir a app, uma vez por dia.
+async function avisoAniversario(tent) {
+  if (!S.perfil) return;
+  if (document.querySelector('.lic-ov,.grv-ov,.cf-ov,.aniv-ov') || document.body.classList.contains('cf-preso')) { if ((tent || 0) < 30) setTimeout(() => avisoAniversario((tent || 0) + 1), 2000); return; }
+  const hoje = hojeIso(); const k = 'aniv-' + (S.perfil.matricula || 'x');
+  if (licLS(k) === hoje) return;
+  let r; try { r = await sb.rpc('aniversarios_hoje'); } catch (e) { return; }
+  const lst = (r && !r.error && r.data) || []; if (!lst.length || licLS(k) === hoje) return;
+  if (document.querySelector('.aniv-ov,.lic-ov,.grv-ov,.cf-ov')) { if ((tent || 0) < 30) setTimeout(() => avisoAniversario((tent || 0) + 1), 2000); return; }
+  licLS(k, hoje);
+  const eu = lst.find((x) => x.eu), outros = lst.filter((x) => !x.eu).map((x) => anivNome(x.nome));
+  const junta = (l) => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0];
+  const linhas = [];
+  let titulo;
+  if (eu) {
+    titulo = 'Parabéns, ' + anivNome(eu.nome).split(' ')[0] + '! 🎉';
+    linhas.push(el('p', {textContent: 'Hoje é o teu dia. Toda a equipa te deseja um feliz aniversário! 🎂'}));
+    if (outros.length) linhas.push(el('p', {className: 'nota', textContent: 'Também faz' + (outros.length > 1 ? 'em' : '') + ' anos hoje: ' + junta(outros) + '.'}));
+  } else {
+    titulo = 'Parabéns, ' + junta(outros) + '!';
+    linhas.push(el('p', {textContent: 'Hoje é dia de aniversário ' + (outros.length > 1 ? 'destes colegas' : 'deste colega') + '. Que tenha' + (outros.length > 1 ? 'm' : '') + ' um dia muito feliz! 🎉'}));
+    linhas.push(el('p', {className: 'nota', textContent: 'Não te esqueças de dar os parabéns.'}));
+  }
+  const ov = el('div', {className: 'aniv-ov'}); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Aniversário');
+  const ok = el('button', {type: 'button', className: 'btn pri', textContent: 'OK'});
+  const fechar = () => { ov.remove(); if (!document.querySelector('.lic-ov,.grv-ov')) document.body.classList.remove('cf-preso'); };
+  ok.addEventListener('click', fechar); ov.addEventListener('click', (e) => { if (e.target === ov) fechar(); });
+  ov.append(el('div', {className: 'aniv-cx'}, el('div', {className: 'aniv-bolo', textContent: '🎂'}), el('h2', {textContent: titulo}), ...linhas, ok));
+  document.body.appendChild(ov); document.body.classList.add('cf-preso'); ok.focus();
+}
 function blocoQuemFaz() {
   const dia = el('input', {type: 'date', value: S.qfDia || hojeIso()}); dia.setAttribute('aria-label', 'Dia');
   const txt = el('input', {type: 'search', placeholder: 'Serviço (ex.: 30) ou comboio (ex.: 16820)', value: S.qfTxt || ''}); txt.setAttribute('aria-label', 'Serviço ou comboio'); txt.inputMode = 'numeric';
