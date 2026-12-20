@@ -22,6 +22,9 @@ jobs:
       - name: Procurar segredos no que vai para o browser
         run: bash .github/seguranca/segredos.sh
 
+      - name: Testes de segurança (texto como texto, CSP)
+        run: node --test .github/seguranca/xss.test.mjs
+
       - name: Preparar browser
         run: |
           npm install --no-save --no-audit --no-fund playwright@1 >/dev/null
