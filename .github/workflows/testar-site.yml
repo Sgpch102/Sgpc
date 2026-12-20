@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Procurar segredos no que vai para o browser
+        run: bash .github/seguranca/segredos.sh
+
       - name: Preparar browser
         run: |
           npm install --no-save --no-audit --no-fund playwright@1 >/dev/null
