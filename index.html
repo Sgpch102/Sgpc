@@ -827,6 +827,7 @@ body.cf-preso{overflow:hidden}
 .lic-d{font-size:1.5rem;font-weight:800;margin:10px 0!important}
 .lic-bts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}.lic-bts .btn{flex:1 1 0;min-width:120px;padding:12px}
 .aniv-l{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px;font-size:1.3rem}.aniv-l input{width:76px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:1.2rem;text-align:center}
+.aut-tit{margin-top:6px;border-top:1px solid var(--line);padding-top:8px;font-weight:600}.aut-cx{max-width:360px;text-align:left}.aut-cx h2,.aut-cx>.nota{text-align:center}.aut-q{margin:12px 0 0;font-weight:600;font-size:.95rem}.aut-op{display:flex;gap:8px;margin-top:6px}.aut-op .btn{flex:1;margin-top:0;min-width:0}.aut-op .btn[aria-pressed="true"]{border-color:#22c55e;box-shadow:inset 0 0 0 2px #22c55e;font-weight:700}.aut-cx .lic-bts{justify-content:center;display:flex}
 .aniv-ov{position:fixed;inset:0;z-index:605;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .aniv-cx{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;max-width:320px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .aniv-cx h2{margin:2px 0 8px;font-size:1.15rem}.aniv-cx p{margin:6px 0;line-height:1.4}.aniv-cx .btn{margin-top:10px;min-width:110px}.aniv-bolo{font-size:2.4rem;line-height:1}
@@ -1056,7 +1057,7 @@ html.claro .rot-fer{color:#a00e0e!important}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 20/12z166 · Início dos inspetores com o carrossel dos dias</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 20/12z167 · Escala dos inspetores e autorizações</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -1967,6 +1968,7 @@ async function arrancar() {
   document.querySelector('.bar').hidden = !admin();
   await carregarDados();
   greveAviso();
+  setTimeout(() => pedirAutorizacoes(0), 1500);
   setTimeout(() => { avisoAniversario(0); setTimeout(() => pedirAniversario(0), 1500); }, 2500);
 }
 async function carregarDados() {
@@ -3978,6 +3980,61 @@ function vistaServico(v) {
 const ANIV_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const anivNome = (n) => { const p = String(n || '').trim().split(/\s+/).filter(Boolean); return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : (p[0] || ''); };
 // Pop-up ao entrar a pedir o dia dos anos (até a pessoa o enviar; "Mais tarde" volta a perguntar no dia seguinte).
+// Autorizações: pop-up na primeira entrada e interruptores em ⚙︎ Definições.
+// Guardadas no perfil (servidor) e também no telemóvel, para funcionar enquanto o servidor não tiver as colunas.
+function autLer() {
+  const p = S.perfil || {}; let l = null; try { l = JSON.parse(localStorage.getItem('aut-' + (p.matricula || 'x')) || 'null'); } catch (e) { l = null; }
+  const part = p.aut_partilhar != null ? p.aut_partilhar : l && l.part != null ? l.part : null;
+  const ver = p.aut_ver_outros != null ? p.aut_ver_outros : l && l.ver != null ? l.ver : null;
+  return {part, ver};
+}
+async function autGuardar(part, ver) {
+  const p = S.perfil; if (!p) return {error: null};
+  try { localStorage.setItem('aut-' + (p.matricula || 'x'), JSON.stringify({part, ver})); } catch (e) { /* sem espaço */ }
+  let r; try { r = await sb.rpc('guardar_autorizacoes', {p_partilhar: part, p_ver_outros: ver}); } catch (e) { r = {error: e}; }
+  if (!r || !r.error) { p.aut_partilhar = part; p.aut_ver_outros = ver; }
+  autDefs();
+  return r || {error: null};
+}
+function autDefs() {
+  const a = autLer(), tp = $('d-aut-part'), tv = $('d-aut-ver'); if (!tp || !tv) return;
+  tp.checked = !!a.part; tv.checked = !!a.ver;
+  const t = $('d-tema'); if (t) t.checked = document.documentElement.classList.contains('claro');
+}
+(() => {
+  const muda = async (ev) => { const v = ev.target.checked; $('d-aut-part').checked = v; $('d-aut-ver').checked = v;   // as duas andam juntas
+    const m = $('d-aut-msg'); m.textContent = 'A guardar…'; const r = await autGuardar(v, v); m.textContent = r.error ? 'Guardado neste telemóvel.' : 'Guardado.'; setTimeout(() => { if (m.textContent !== 'A guardar…') m.textContent = ''; }, 2500); };
+  ['d-aut-part', 'd-aut-ver'].forEach((id) => { const x = $(id); if (x) x.addEventListener('change', muda); });
+  const b = $('b-defs'); if (b) b.addEventListener('click', autDefs);
+})();
+function pedirAutorizacoes(tent) {
+  if (!S.perfil) return;
+  const a0 = autLer(); if (a0.part != null && a0.ver != null) return;
+  if (document.querySelector('.lic-ov,.grv-ov,.cf-ov,.aniv-ov') || document.body.classList.contains('cf-preso')) { if ((tent || 0) < 60) setTimeout(() => pedirAutorizacoes((tent || 0) + 1), 2000); return; }
+  const esc = {part: a0.part, ver: a0.ver, tema: document.documentElement.classList.contains('claro') ? 'dia' : 'noite'};
+  const guardar = el('button', {type: 'button', className: 'btn pri', textContent: 'Guardar'});
+  const msg = el('p', {className: 'nota', role: 'status'});
+  const pintas = [];   // autorização e ver os outros andam juntas: quem não deixa ver também não vê
+  const par = (chave, ops) => {
+    const bs = ops.map(([v, txt]) => { const b = el('button', {type: 'button', className: 'btn', textContent: txt}); b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => { esc[chave] = v; if (chave !== 'tema') { esc.part = v; esc.ver = v; } pintas.forEach((f) => f()); if (chave === 'tema') { document.documentElement.classList.toggle('claro', v === 'dia'); try { localStorage.setItem('tema', v); } catch (e) { /* sem espaço */ } } }); return [v, b]; });
+    const pinta = () => { bs.forEach(([v, b]) => { const on = esc[chave] === v; b.classList.toggle('pri', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); guardar.disabled = esc.part == null || esc.ver == null; };
+    pintas.push(pinta); pinta(); const d = el('div', {className: 'aut-op'}, ...bs.map((x) => x[1])); d.pinta = pinta; return d;
+  };
+  const ov = el('div', {className: 'aniv-ov aut-ov'}); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Autorizações');
+  const fechar = () => { ov.remove(); if (!document.querySelector('.lic-ov,.grv-ov')) document.body.classList.remove('cf-preso'); autDefs(); };
+  const cx = el('div', {className: 'aniv-cx aut-cx'}, el('div', {className: 'aniv-bolo', textContent: '🔐'}), el('h2', {textContent: 'As tuas autorizações'}),
+    el('p', {className: 'nota', textContent: 'Escolhe como queres usar a app. Podes mudar sempre em ⚙︎ Definições.'}),
+    el('p', {className: 'aut-q', textContent: 'Dás autorização para os colegas verem as alterações ao teu serviço?'}), par('part', [[true, 'Dou autorização'], [false, 'Não']]),
+    el('p', {className: 'aut-q', textContent: 'Queres o modo noite ou dia?'}), par('tema', [['noite', '🌙 Noite'], ['dia', '☀️ Dia']]),
+    el('p', {className: 'aut-q', textContent: 'Queres ver as alterações dos outros? (só se também deixares ver as tuas)'}), par('ver', [[true, 'Sim'], [false, 'Não']]),
+    msg, el('div', {className: 'lic-bts'}, guardar));
+  guardar.addEventListener('click', async () => {
+    guardar.disabled = true; msg.textContent = 'A guardar…';
+    await autGuardar(esc.part, esc.ver);
+    fechar();
+  });
+  ov.append(cx); document.body.appendChild(ov); document.body.classList.add('cf-preso');
+}
 function pedirAniversario(tent) {
   if (!S.perfil || S.perfil.aniv_dia != null || S.perfil.inspetor) return Promise.resolve();
   if (document.querySelector('.lic-ov,.grv-ov,.cf-ov,.aniv-ov') || document.body.classList.contains('cf-preso')) { if ((tent || 0) < 30) setTimeout(() => pedirAniversario((tent || 0) + 1), 2000); return Promise.resolve(); }
@@ -5660,19 +5717,23 @@ function inspCartao(p, aoClicar) {
 function inspInicio(v) {
   blocoEscala(v, S.perfil.matInsp, false, {dia: inspDia, cartao: inspCartao, detalhe: (p) => inspDetalhe(p.data, () => { S.iniSel = p.data === hojeIso() ? null : p.data; desenhar(); })});
 }
-// Calendário do inspetor: o quadro da escala dele, mês a mês, e o dia escolhido com ALTERAR
+// Calendário do inspetor: igual ao dos maquinistas (meses em carrossel, dia escolhido em baixo), com a escala dos inspetores
 function vistaEscalaInsp(v) {
   const hoje = hojeIso(); const det = el('div', {className: 'pcal-det'});
+  const voltar = el('button', {className: 'btn voltar-b', type: 'button', textContent: '← Voltar ao início'}); voltar.addEventListener('click', () => irPara('inicio'));
+  const grelha = el('div', {className: 'pcal-meses'});
+  const passo = (k) => { const w = grelha.clientWidth; grelha.scrollBy({left: k * w, behavior: 'smooth'}); };
+  const bA = el('button', {className: 'btn', type: 'button', textContent: '‹ Anterior'}); bA.addEventListener('click', () => passo(-1));
+  const bS = el('button', {className: 'btn', type: 'button', textContent: 'Seguinte ›'}); bS.addEventListener('click', () => passo(1));
   const y0 = +hoje.slice(0, 4), m0 = +hoje.slice(5, 7) - 1;
-  let k = S.inspMes || 0;
-  const meses = el('div');
-  const mkMes = () => {
+  let selHoje = null, atual = null;
+  const sel = (iso, cel) => { S.calSel = iso; det.replaceChildren(inspDetalhe(iso, () => desenhar())); grelha.querySelectorAll('.pcl td.on').forEach((x) => x.classList.remove('on')); if (cel) cel.classList.add('on'); };
+  const mkMes = (k) => {
     const ano = y0 + Math.floor((m0 + k) / 12), m = ((m0 + k) % 12 + 12) % 12;
     const t = el('table', {className: 'pcl'}); const b = t.createTBody(); const hd = b.insertRow();
     ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((x) => { const c = hd.insertCell(); c.className = 'wd'; c.textContent = x; });
     const ini = ano + '-' + String(m + 1).padStart(2, '0') + '-01'; const ini0 = somaDias(ini, -new Date(ini + 'T00:00:00Z').getUTCDay());
-    let tr = null; const sel = S.calSel && S.calSel.slice(0, 7) === ini.slice(0, 7) ? S.calSel : ini.slice(0, 7) === hoje.slice(0, 7) ? hoje : ini;
-    const nTurnos = {}; let nSup = 0, nD = 0;
+    let tr = null; const nT = {}; let nSup = 0, nD = 0;
     for (let i = 0; i < 42; i++) {
       if (i % 7 === 0) tr = b.insertRow();
       const iso = somaDias(ini0, i); const fora = iso.slice(0, 7) !== ini.slice(0, 7); const d = inspDia(iso); const td = tr.insertCell();
@@ -5680,25 +5741,35 @@ function vistaEscalaInsp(v) {
       td.className = (iso === hoje && !fora ? 'hoje ' : '') + (fora ? 'fora ' : '') + (d.turno ? 'alt' : '');
       if (d.prev === 'D') td.classList.add(d.turno ? 'folga' : 'desc');
       td.append(el('span', {className: 'n', textContent: String(+iso.slice(8))}), el('span', {className: 'sv cod'}, inspSpan(d)));
-      if (d.turno && d.turno.h) td.append(el('span', {className: 'x hr', textContent: d.turno.h.slice(0, 5)}));
-      if (!fora) { if (d.turno) nTurnos[d.turno.n] = (nTurnos[d.turno.n] || 0) + 1; else if (d.prev === 'D') nD++; else nSup++; }
-      td.addEventListener('click', () => { S.calSel = iso; t.querySelectorAll('td.on').forEach((x) => x.classList.remove('on')); td.classList.add('on'); mostra(iso); det.scrollIntoView({behavior: 'smooth', block: 'start'}); });
-      if (!fora && iso === sel) td.classList.add('on');
+      if (!fora) { if (d.turno) nT[d.turno.n] = (nT[d.turno.n] || 0) + 1; else if (d.prev === 'D') nD++; else nSup++; }
+      td.addEventListener('click', () => { sel(iso, td); det.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+      if (!fora && iso === (S.calSel || hoje)) selHoje = [iso, td];
     }
-    const res = INSP_TURNOS.map((x) => x.n + ': ' + (nTurnos[x.n] || 0)).join(' · ') + ' · SUPRA: ' + nSup + ' · Descanso: ' + nD;
-    meses.replaceChildren(el('section', {className: 'card pmes'}, el('h2', {textContent: MESES[m] + ' ' + ano}), t, el('p', {className: 'nota', textContent: res})));
-    mostra(sel);
+    const res = INSP_TURNOS.map((x) => x.n + ' ' + (nT[x.n] || 0)).join(' · ') + ' · SUPRA ' + nSup + ' · Descanso ' + nD;
+    const sec = el('section', {className: 'card pmes'}, el('h2', {textContent: MESES[m] + ' ' + ano}), t, el('p', {className: 'nota', textContent: res}));
+    if (k === 0) atual = sec;
+    return sec;
   };
-  const mostra = (iso) => det.replaceChildren(inspDetalhe(iso, () => { S.inspMes = k; mkMes(); }));
-  const bA = el('button', {className: 'btn', type: 'button', textContent: '‹ Anterior'}); bA.addEventListener('click', () => { k--; S.inspMes = k; S.calSel = null; mkMes(); });
-  const bS = el('button', {className: 'btn', type: 'button', textContent: 'Seguinte ›'}); bS.addEventListener('click', () => { k++; S.inspMes = k; S.calSel = null; mkMes(); });
-  const bH = el('button', {className: 'btn voltar-b', type: 'button', textContent: 'Hoje'}); bH.addEventListener('click', () => { k = 0; S.inspMes = 0; S.calSel = hoje; mkMes(); });
-  v.append(el('section', {className: 'card'}, el('h2', {textContent: 'A minha escala · ' + (S.perfil.nomeInsp || S.perfil.nome)}),
-    el('p', {className: 'nota', textContent: 'S = SUPRA (de segunda a sexta), D = descanso (fim de semana). Toca num dia e em ALTERAR para escolheres o teu serviço: Manhã (07:00–15:00), Tarde (15:00–23:00), Gestão ou Acompanhamento.'})));
-  v.append(el('div', {className: 'pcal-nav'}, bA, bH, bS), meses, el('section', {className: 'card pcal-dc'}, det));
-  mkMes();
+  let kMin = -12, kMax = 12; for (let k = kMin; k <= kMax; k++) grelha.append(mkMes(k));
+  let ocupado = false;
+  grelha.addEventListener('scroll', () => {
+    if (ocupado) return; const w = grelha.clientWidth;
+    if (grelha.scrollLeft + w > grelha.scrollWidth - 2 * w) { ocupado = true; for (let i = 0; i < 6; i++) grelha.append(mkMes(++kMax)); ocupado = false; }
+    else if (grelha.scrollLeft < w) {
+      ocupado = true; const sw = grelha.scrollWidth, sl = grelha.scrollLeft; const fr = document.createDocumentFragment();
+      for (let i = 0; i < 6; i++) fr.prepend(mkMes(--kMin));
+      grelha.style.scrollSnapType = 'none'; grelha.prepend(fr); grelha.scrollLeft = sl + grelha.scrollWidth - sw;
+      requestAnimationFrame(() => { grelha.style.scrollSnapType = ''; ocupado = false; });
+    }
+  }, {passive: true});
+  v.append(el('div', {className: 'pcal-nav'}, bA, voltar, bS), grelha, el('section', {className: 'card pcal-dc'}, det));
+  // abre no mês do dia escolhido (ou de hoje)
+  const alvo = () => (selHoje && selHoje[1].closest('section')) || atual;
+  let mexeu = false; ['touchstart', 'pointerdown', 'wheel'].forEach((ev) => grelha.addEventListener(ev, () => { mexeu = true; }, {passive: true}));
+  const irAtual = () => { const a = alvo(); if (!a || mexeu || !grelha.isConnected) return; ocupado = true; grelha.style.scrollSnapType = 'none'; grelha.scrollLeft = a.offsetLeft - grelha.offsetLeft; requestAnimationFrame(() => { grelha.style.scrollSnapType = ''; ocupado = false; }); };
+  ocupado = true; requestAnimationFrame(irAtual); [150, 450, 1000].forEach((t) => setTimeout(irAtual, t));
+  if (selHoje) sel(...selHoje); else det.replaceChildren(el('p', {className: 'nota', textContent: 'Escolhe um dia.'}));
 }
-
 // ===== Ordenado do inspetor (tabela de valores Inspetor Chefe / Inspetor de Tração, AE SMAQ/CP 2026) =====
 // Valores tirados da tabela que o Gustavo enviou (18/12/2026). Ainda sem a escala dos inspetores: os dias e as horas do mês escrevem-se à mão.
 // Prémio de condução PC = (PCF + (km + min. condução)/520) × RH, com PCF 2,1 para inspetor e inspetor chefe; refeição 10,45 €, deslocação 8,30 €,
@@ -5798,8 +5869,11 @@ function vistaAgente(v) {
   if (insp() && ['relatorio', 'dia', 'grelha'].includes(k)) { vistaControlo(v, k); return; }
   if (insp() && k === 'ordenado') { vistaOrdenadoInsp(v); return; }   // inspetor: o Ordenado é sempre o dele, mesmo com um maquinista escolhido
   if (insp() && !['servico', 'entradas', 'comboio', 'atrasos', 'material'].includes(k)) {
-    if (k === 'inicio' && !inspPessoa()) inspInicio(v);   // inspetor: o Início começa como o dos maquinistas, com a escala dele
-    v.append(blocoInspetor(k));
+    const caixaInsp = blocoInspetor(k);
+    if (k === 'inicio' && !inspPessoa()) {   // inspetor: o Início começa como o dos maquinistas, com a escala dele; logo a seguir, a caixa para procurar o colaborador
+      inspInicio(v); const dias = v.querySelector('.pdet-carr'); const sec = dias && dias.closest('section');
+      if (sec) sec.after(caixaInsp); else v.append(caixaInsp);
+    } else v.append(caixaInsp);
     if (!inspPessoa()) { if (k === 'inicio') vistaEquipa(v); else if (k === 'calendario') vistaEscalaInsp(v); else if (k === 'ordenado') vistaOrdenadoInsp(v); else v.append(el('section', {className: 'card'}, el('p', {className: 'lead', textContent: 'Escolhe um nome na lista acima para veres este menu com os dados dessa pessoa.'}))); return; }
   }
   if (k === 'calendario') { vistaCalendario(v); return; }
