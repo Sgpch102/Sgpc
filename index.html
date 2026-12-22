@@ -1184,7 +1184,11 @@ const H102 = (() => {
       else if (r.rot === 'D') { tipo = 'Descanso'; cod = 'D'; }
       else { tipo = 'Escalado'; cod = r.rot; rotef = r.rot; }
       const dig = /^\d+$/.test(rotef);
-      if (pts.length && tipo === 'Fim do serviço da véspera' && dig) {
+      // fim da véspera + serviço de hoje já alterado (ROT. 74^ com PT próprio): o PT do H102 substitui a rotação base, não se soma
+      const proprio = tipo === 'Fim do serviço da véspera' && /PT \d\[.*ROT\. \w+\^+\s*PT \d\[/.test(txt);
+      if (proprio) {
+        servico = tira(txt); partes = ptparts(txt);
+      } else if (pts.length && tipo === 'Fim do serviço da véspera' && dig) {
         const h = service(rotef, diaIso); const parte = tira(txt);
         servico = parte + ' ; ROT. ' + rotef + ': ' + h.map((x) => x.servico).join(' ; ');
         partes = pts.length > 1 ? ptparts(txt) : ptparts(parte).concat(h.filter((x) => x.ap_hora).map((x) => ({ini: x.ap_hora, fim: x.ret_hora, loc: x.ap_local, texto: x.servico})));
@@ -1199,7 +1203,10 @@ const H102 = (() => {
         }
       }
       let ap = '', ret = ''; const hor = pts.map(([a, b]) => a + '–' + b);
-      if (!pts.length || tipo === 'Fim do serviço da véspera') {
+      if (proprio) {
+        const cods = (servico.slice(servico.lastIndexOf('^ PT ')).match(/\b[A-Z]{3}\b/g) || []);
+        if (cods.length) ret = cods[cods.length - 1];
+      } else if (!pts.length || tipo === 'Fim do serviço da véspera') {
         if (dig && r.escala === 'M20' && tipo !== 'Ausência') {
           const hh = service(rotef, diaIso);
           if (hh.length && !pts.length) { const f = hh.find((x) => x.ap_hora); ap = f ? f.ap_local : ''; ret = hh[hh.length - 1].ret_local; }
