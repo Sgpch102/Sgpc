@@ -235,6 +235,14 @@ html.claro .mat-u{color:#1d4ed8}html.claro .mat-li{color:#b45309}html.claro .mat
 .pnota-txt{font-size:.85rem;color:var(--fg);border:1px solid #6B7280;border-radius:8px;padding:6px 8px;margin:4px 0;white-space:pre-wrap;word-break:break-word}
 .psemana{margin-top:10px}
 .pcl td.nt .n::before{content:'📝';font-size:.5rem;margin-right:1px}
+/* lápis do serviço e o que a pessoa escreveu */
+.plapis{float:right;display:grid;place-items:center;width:40px;height:40px;margin:-4px -4px 2px 8px;padding:0;background:none;border:1px solid #6B7280;border-radius:10px;color:#facc15;cursor:pointer}.plapis[hidden]{display:none}
+.plapis svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.com-lapis{min-height:38px}.pserv[hidden],.pdet>.nota[hidden]{display:none}.pserv-meu{white-space:pre-wrap}
+.pnota-ed label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--fg)}
+.pnota-ed textarea{min-height:64px;max-height:45vh;font-weight:600;line-height:1.4}
+#vista .pcl td .nt-t{display:block;font-size:.56rem;font-weight:700;line-height:1.15;margin:2px 2px 0;color:#facc15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#vista .pcl td.hoje .nt-t,html.claro #vista .pcl td.hoje .nt-t{color:#111!important}
 
 /* ao serviço */
 .ptrens{font-family:var(--mono);font-size:.72rem;color:var(--mut);margin-top:4px;word-break:break-word}
@@ -538,6 +546,7 @@ html.claro #vista[data-v="calendario"] .pcl td:not(.wd):not(:empty){background:#
 html.claro #vista[data-v="calendario"] .pcl td.on{background:#dcdce3}
 html.claro #vista[data-v="calendario"] .pcl td:not(.wd){border:1px solid #25292f}
 html.claro #vista[data-v="calendario"] .pcl td .sv{color:#15171b}
+html.claro .plapis{border-color:#818896;color:#15171b}html.claro #vista .pcl td:not(.hoje) .nt-t{color:#7a4d00}
 html.claro .pnotas{border:1px solid #818896;color:#25292f}
 html.claro .pnota-ed textarea{background:#f9f9f9;border:1px solid #818896}
 html.claro .pnota-txt{border:1px solid #818896}
@@ -1001,7 +1010,7 @@ html.claro .rot-fer{color:#a00e0e!important}
 <li><b>Serviços e escala:</b> datas, serviços, horários, comboios, locais de apresentação e retirada, descansos, trocas, dormidas fora e ausências, tirados dos mapas de serviço (H102) e das alterações que fazes.</li>
 <li><b>Horas e cálculos:</b> tempo de serviço, condução, reserva e estimativas de vencimento, calculados pela app.</li>
 <li><b>Telemóvel (opcional):</b> só se o escreveres em ⚙︎ ou no teu perfil. Aparece aos colegas na pesquisa "Quem faz?" e no teu perfil, para combinarem trocas.</li>
-<li><b>Notas do dia:</b> lembretes escritos por ti.</li>
+<li><b>Notas do dia:</b> lembretes e alterações ao texto do serviço, escritos por ti.</li>
 <li><b>Perfil (opcional):</b> a tua foto e o texto "sobre mim", só se os puseres.</li>
 <li><b>Perfil:</b> as denúncias e bloqueios que fizeres.</li>
 <li><b>Registo de entradas:</b> data e hora da entrada e do último uso, por segurança.</li>
@@ -1102,7 +1111,7 @@ html.claro .rot-fer{color:#a00e0e!important}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 22/12z184 · Título do depósito com "do Porto", "do Barreiro", "do Entroncamento" e "da Régua"</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 22/12z185 · Lápis no serviço: editar, escrever e ver no calendário</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -2742,6 +2751,27 @@ function resumoDia(p) {
 // detalhe completo do dia (entrada, serviço com horas dos comboios, saída)
 // o mesmo dia há um ano (limite do servidor: current_date - 1 year)
 const haUmAno = () => { const h = hojeIso(); return (+h.slice(0, 4) - 1) + h.slice(4); };
+// serviço do dia tal como vem do mapa ou da escala, sem as horas dos comboios (serve para saber se mudou)
+function servicoBase(p) {
+  if (p.real) return String(p.real.servico || '').replace(/PT \d\[[^\]]*\]\s*=\s*/g, '').replace(/\^\s*/g, ' ; ');
+  return (p.partes || []).map((x) => x.servico || '').join('\n');
+}
+// o mesmo serviço como aparece no ecrã, para a pessoa editar
+function servicoTexto(p) {
+  if (p.real) { const t = servicoBase(p); return t ? H102.anotar(t, p.real.ap_local || 'COB') : ''; }
+  return (p.partes || []).map((x) => (x.ap_hora ? (x.ap_local || 'COB') + ' ' + x.ap_hora : 'Continua da véspera') + ' · ' + H102.anotar(x.servico, x.ap_local || 'COB') + ' · ' + (x.ret_hora ? (x.ret_local || '') + ' ' + x.ret_hora : 'passa da meia-noite')).join('\n');
+}
+// o texto escrito vale para a rotação em que foi escrito: se a pessoa trocar ou alterar o dia, aparece o serviço novo
+const rotChave = (p) => p.sit ? 'sit:' + p.sit : p.alterado ? 'rot:' + p.pos : '';
+const servicoMeu = (p) => { const m = S.srv && S.srv.get(p.data); return m && m.rot === rotChave(p) ? m : null; };
+// o que a pessoa escreveu nesse dia, em poucas palavras, para a quadrícula do calendário: a nota ou, sem nota, o que acrescentou ao serviço
+function escritoCurto(p) {
+  const nota = S.notas && S.notas.get(p.data); if (nota) return nota.replace(/\s+/g, ' ');
+  const m = servicoMeu(p); if (!m) return '';
+  const pal = (t) => t.split(/[\s;·]+|-(?=\S)/).filter(Boolean);
+  const tinha = new Set(pal(H102.anotar(m.de, (p.real && p.real.ap_local) || 'COB') + ' ' + m.de + ' ' + servicoTexto(p)));
+  return pal(m.texto).filter((x) => !tinha.has(x)).join(' ') || 'editado';
+}
 function detalheDia(p, grande) {
   const box = el('div', {className: 'pdet'});
   const doH102 = p.real && !ehPrevEscala(p.real);
@@ -2764,34 +2794,56 @@ function detalheDia(p, grande) {
   if (bTro) bTro.addEventListener('click', () => abrirLista('troca'));
   const minha = p.mat === S.perfil.matricula && !insp();
   const notaTxt = minha && S.notas ? S.notas.get(p.data) : null;
+  const meu = minha ? servicoMeu(p) : null;   // serviço reescrito pela própria pessoa (lápis)
   const ed = el('div', {className: 'pnota-ed', hidden: true});
-  // na caixa do Início o tamanho é fixo; só cresce quando se abre ALTERAR ou NOTAS
+  // na caixa do Início o tamanho é fixo; só cresce quando se abre ALTERAR ou o lápis
   const soltar = () => { const c = box.closest('.pdet-caixa'); if (c) c.classList.toggle('livre', !lista.hidden || !ed.hidden); };
-  const bNot = minha ? el('button', {type: 'button', className: 'pnotas', textContent: 'NOTAS'}) : '';
-  if (bNot) bNot.addEventListener('click', () => {
-    if (!ed.childNodes.length) {
-      const ta = el('textarea', {rows: 3, maxLength: 2000, placeholder: 'Escreve aqui o que aconteceu neste dia…'}); ta.value = notaTxt || '';
-      const msg = el('span', {className: 'nota'});
-      const bG = el('button', {type: 'button', className: 'btn pri', textContent: 'Guardar'});
-      const bX = el('button', {type: 'button', className: 'btn', textContent: 'Apagar'});
-      const gravar = async (txt) => {
-        msg.textContent = 'A guardar…';
-        const r = txt ? await sb.from('notas_dia').upsert({matricula: S.perfil.matricula, data: p.data, texto: txt, atualizado_em: new Date().toISOString()}) : await sb.from('notas_dia').delete().eq('matricula', S.perfil.matricula).eq('data', p.data);
-        if (r.error) { msg.textContent = 'Não foi possível guardar.'; return; }
-        if (!S.notas) S.notas = new Map();
-        if (txt) S.notas.set(p.data, txt); else S.notas.delete(p.data);
-        desenhar();
-      };
-      bG.addEventListener('click', () => gravar(ta.value.trim()));
-      bX.addEventListener('click', () => gravar(''));
-      ed.append(ta, el('div', {className: 'pnota-b'}, bG, notaTxt ? bX : '', msg));
-    }
-    ed.hidden = !ed.hidden; bNot.textContent = ed.hidden ? 'NOTAS' : 'FECHAR NOTAS'; soltar();
-  });
+  // lápis, ao lado do serviço: a pessoa corrige o texto do serviço e escreve o que quiser. Só ela vê, e não mexe nas horas nem no H102.
+  const bLap = minha ? el('button', {type: 'button', className: 'plapis', title: 'Editar o serviço'}) : '';
+  const corpo = [];   // o que dá lugar ao editor enquanto se escreve
+  if (bLap) {
+    bLap.setAttribute('aria-label', 'Editar o serviço e escrever'); bLap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5"/></svg>';
+    const mostrarEd = (on) => { ed.hidden = !on; corpo.forEach((x) => { x.hidden = on; }); soltar(); };
+    bLap.addEventListener('click', () => {
+      if (!ed.childNodes.length) {
+        const orig = servicoTexto(p);
+        const campo = (rotulo, valor, dica, max) => { const t = el('textarea', {maxLength: max, placeholder: dica, value: valor}); const cresce = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }; t.addEventListener('input', cresce); t.cresce = cresce; ed.append(el('label', {}, el('span', {textContent: rotulo}), t)); return t; };
+        const tS = campo('Serviço', meu ? meu.texto : orig, 'Escreve aqui o serviço…', 4000);
+        const tN = campo('Nota (aparece no calendário)', notaTxt || '', 'Escreve aqui o que quiseres sobre este dia…', 2000);
+        const msg = el('span', {className: 'nota'});
+        const bG = el('button', {type: 'button', className: 'btn pri', textContent: 'Guardar'});
+        const bC = el('button', {type: 'button', className: 'btn', textContent: 'Cancelar'});
+        const bO = el('button', {type: 'button', className: 'btn', textContent: 'Repor o original'});
+        bO.addEventListener('click', () => { tS.value = orig; tS.cresce(); });
+        bC.addEventListener('click', () => { mostrarEd(false); ed.replaceChildren(); });
+        bG.addEventListener('click', async () => {
+          const sv = tS.value.trim(), nota = tN.value.trim();
+          const mudou = sv && sv !== orig.trim();
+          const guardado = S.srv && S.srv.get(p.data);
+          // texto escrito para outra rotação (antes de uma troca): não se perde por se escrever só uma nota
+          const outro = !mudou && !meu && guardado ? guardado : null;
+          const novo = mudou ? {texto: sv, de: meu && sv === meu.texto ? meu.de : servicoBase(p), rot: rotChave(p)} : outro;
+          bG.disabled = bC.disabled = bO.disabled = true; msg.textContent = 'A guardar…';
+          const deMim = {matricula: S.perfil.matricula, data: p.data};
+          let r;
+          try {
+            r = nota || novo ? await sb.from('notas_dia').upsert({...deMim, texto: nota || null, servico: novo ? novo.texto : null, servico_de: novo ? novo.de : null, servico_rot: novo ? novo.rot : null, atualizado_em: new Date().toISOString()})
+              : await sb.from('notas_dia').delete().eq('matricula', deMim.matricula).eq('data', p.data);
+          } catch (e) { r = {error: e}; }
+          if (r.error) { bG.disabled = bC.disabled = bO.disabled = false; msg.textContent = 'Não foi possível guardar. O que escreveste continua aqui, tenta outra vez.'; return; }
+          if (nota) S.notas.set(p.data, nota); else S.notas.delete(p.data);
+          if (novo) S.srv.set(p.data, novo); else S.srv.delete(p.data);
+          S.calSel = p.data; S.iniSel = p.data; desenhar();
+        });
+        ed.append(el('div', {className: 'pnota-b'}, bG, bC, orig ? bO : '', msg), el('div', {className: 'nota', textContent: 'Só tu vês o que escreves aqui. As horas e o ordenado não mudam.'}));
+      }
+      mostrarEd(true); ed.querySelectorAll('textarea').forEach((t) => t.cresce());
+    });
+  }
   box.append(el('div', {className: 'pdet-top'}, el('b', {textContent: fmtDia(p.data) + (p.dt === 'F' ? ' · feriado' : '')}),
     el('span', {className: 'nota'}, 'rotação ', rotNos(p), p.com ? ' · trocado com ' + p.com : ''),
     el('span', {className: 'pfonte-w'}, el('span', {className: 'pbtns'}, bTro, bAlt))));
-  box.append(lista, ed);
+  box.append(lista);
   if (notaTxt) box.append(el('div', {className: 'pnota-txt', textContent: '📝 ' + notaTxt}));
   if (minha && p.alterado && !p.com && !p.sit && /^\d+$/.test(String(p.pos))) {
     const era = el('div', {className: 'nota pera'}); box.append(era);
@@ -2799,9 +2851,14 @@ function detalheDia(p, grande) {
   }
   if (p.alterado && p.h102) box.append(el('div', {className: 'nota', textContent: 'No H102 aparece: ' + (resumoDia({real: p.h102}) || p.h102.codigo || '—') + '. Fica a tua alteração.'}));
   if (S.avisoTroca && S.avisoTroca.data === p.data) { box.append(el('div', {className: 'paviso', textContent: S.avisoTroca.txt})); }
-  box.append(el('div', {className: grande ? 'pdet-h' : 'pdet-hs'}, comHoras(resumoDia(p))));
-  if (p.real) {
-    const txt = String(p.real.servico || '').replace(/PT \d\[[^\]]*\]\s*=\s*/g, '').replace(/\^\s*/g, ' ; ');
+  box.append(el('div', {className: grande ? 'pdet-h' : 'pdet-hs'}, comHoras(resumoDia(p))), ed);
+  if (meu) {
+    corpo.push(el('div', {className: 'pserv pserv-meu'}, comHoras(meu.texto)), el('div', {className: 'nota', textContent: 'Serviço escrito por ti.'}));
+    if (meu.de !== servicoBase(p)) corpo.push(el('div', {className: 'nota', textContent: 'O serviço mudou no mapa: ' + (servicoTexto(p) || 'sem serviço') + '. Fica o que escreveste.'}));
+    box.append(...corpo, blocoMaterial(meu.texto, p.data));
+    if (p.real ? num(p.real.dormida_fora) : p.rep) box.append(el('div', {className: 'prep', textContent: p.real ? 'Repouso fora' : 'REPOUSO F/S'}));
+  } else if (p.real) {
+    const txt = servicoBase(p);
     if (txt) box.append(el('div', {className: 'pserv'}, comHoras(H102.anotar(txt, p.real.ap_local || 'COB'))));
     if (txt || p.real.comboios) box.append(blocoMaterial(txt + ' ' + (p.real.comboios || ''), p.data));
     if (p.real.observacoes) box.append(el('div', {className: 'nota', textContent: p.real.observacoes}));
@@ -2814,6 +2871,13 @@ function detalheDia(p, grande) {
     }
     box.append(blocoMaterial((p.partes || []).map((x) => x.servico || '').join(' - '), p.data));
     if (p.rep) box.append(el('div', {className: 'prep', textContent: 'REPOUSO F/S'}));
+  }
+  if (bLap) {
+    // o lápis fica no canto do quadro do serviço; sem serviço (descanso, baixa…), ao lado do que o dia diz
+    if (!corpo.length) corpo.push(...box.querySelectorAll('.pserv'));
+    const alvo = corpo[0] || box.querySelector('.pdet-h,.pdet-hs');
+    alvo.classList.add('com-lapis'); alvo.prepend(bLap);
+    if (!corpo.length) corpo.push(bLap);
   }
   const cbs = comboiosDoDia(p);
   if (cbs.length && Math.abs(difDias(p.data, hojeIso())) <= 1) box.append(blocoAtrasos(cbs, p.data));
@@ -4391,8 +4455,8 @@ function comHoras(t) {
   return f;
 }
 async function lerTrocas() {
-  S.troca = new Map(); S.notas = new Map();
-  try { const {data: nt, error: en} = await sb.from('notas_dia').select('data,texto'); if (!en && nt) nt.forEach((x) => S.notas.set(x.data, x.texto)); } catch (e) { /* sem notas */ }
+  S.troca = new Map(); S.notas = new Map(); S.srv = new Map();
+  try { const {data: nt, error: en} = await sb.from('notas_dia').select('data,texto,servico,servico_de,servico_rot'); if (!en && nt) nt.forEach((x) => { if (x.texto) S.notas.set(x.data, x.texto); if (x.servico) S.srv.set(x.data, {texto: x.servico, de: x.servico_de || '', rot: x.servico_rot || ''}); }); } catch (e) { /* sem notas */ }
   try { const {data: tp, error: et} = await sb.from('escala_alteracoes').select('data,posicao,com_nome,situacao'); if (!et && tp) tp.forEach((x) => S.troca.set(x.data, {pos: x.posicao == null ? null : +x.posicao, com: x.com_nome || null, sit: x.situacao || null})); } catch (e) { /* tabela ainda não criada */ }
   if (!escCoimbra()) { const lim = haUmAno(); await Promise.all([...S.troca.entries()].filter(([d, t]) => t.pos != null && d >= lim).map(([d, t]) => servicoDaPos(t.pos, d))); }
 }
@@ -4502,13 +4566,14 @@ function vistaCalendario(v) {
       const iso = somaDias(ini0, i); const d = +iso.slice(8); const fora = iso.slice(0, 7) !== ini.slice(0, 7);
       const p = diaPrevisto(mat, iso, base); const td = tr.insertCell();
       const curto = p.sit ? p.sit.replace(/^TE - /, '').slice(0, 5) : p.real ? (categoria(p.real) === 'Serviço' || categoria(p.real) === 'PBS' ? (String(p.real.horario || '').slice(0, 5) || p.real.codigo) : (p.real.tipo === 'Descanso' ? 'D' : String(p.real.codigo || '').slice(0, 5))) : p.tipo === 'Descanso' ? 'D' : p.tipo === 'SUPRA' ? 'SUP' : p.ini ? p.ini.ap_hora : '…';
-      td.style.setProperty('--c', semAzul(corDia(p))); td.className = (iso === hoje && !fora ? 'hoje ' : '') + (fora ? 'fora ' : '') + (p.real ? 'real' : p.alterado ? 'alt' : ''); if (S.notas && S.notas.has(iso)) td.classList.add('nt'); if (ehDescanso(p)) td.classList.add('desc'); else if (eraFolga(p) || ehFeriado(iso, minhaCat())) td.classList.add('folga');
+      td.style.setProperty('--c', semAzul(corDia(p))); td.className = (iso === hoje && !fora ? 'hoje ' : '') + (fora ? 'fora ' : '') + (p.real ? 'real' : p.alterado ? 'alt' : ''); const escrito = escritoCurto(p); if (escrito) td.classList.add('nt'); if (ehDescanso(p)) td.classList.add('desc'); else if (eraFolga(p) || ehFeriado(iso, minhaCat())) td.classList.add('folga');
       const hs = p.sit ? [] : (String(resumoDia(p) || '').match(/\b\d{2}:\d{2}\b/g) || []);
       const efH = p.real ? (String(p.real.rot_efetiva || '').match(/^\d+$/) || String(p.real.codigo || '').match(/\d+/) || [''])[0] : '';
       const nserv = p.sit ? '' : p.real ? efH : (p.pos != null && /^\d+$/.test(String(p.pos)) ? String(p.pos) : '');
       const nant = !p.sit && p.posPrev != null && nserv && String(p.posPrev) !== nserv ? String(p.posPrev) : '';
       td.append(el('span', {className: 'n', textContent: String(d)}), el('span', {className: 'sv cod'}, rotNos(p)));
       { const rp = siglaRepouso(p); if (rp) td.append(el('span', {className: 'prep-s', textContent: rp})); }
+      if (escrito) { td.append(el('span', {className: 'nt-t', textContent: escrito.slice(0, 40)})); td.title = escrito; }
       if (false) {
         const rt = rotTroca(p); if (rt.mudou && !p.sit) td.append(el('span', {className: 'sv tr'}, rotSpan(rt.antes), '-', rotSpan(rt.depois))); else if (nserv) td.append(el('span', {className: 'sv', textContent: 'S' + nserv}));
         td.append(el('span', {className: 'x hr', textContent: hs[0]}));
