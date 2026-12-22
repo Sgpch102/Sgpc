@@ -279,10 +279,10 @@ html.claro .mat-u{color:#1d4ed8}html.claro .mat-li{color:#b45309}html.claro .mat
 .dock-ic{display:block;width:60px;height:60px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .12s}.dock-ic svg{display:block;width:100%;height:100%}.dock-b:active .dock-ic{transform:scale(.9)}
 .dock-l{font-size:.66rem;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.5)}.dock-b.on .dock-l{color:#4ade80}
 html.claro .dock{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08)}html.claro .dock-b{color:#111}html.claro .dock-l{text-shadow:none}html.claro .dock-b.on .dock-l{color:#149944}
-body.com-dock{padding-bottom:calc(116px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(100px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}/* Ferroviário aberto: a barra de baixo, o Voltar e a casinha continuam visíveis por cima da página */body.fer-pg-aberta .dock{z-index:72}body.fer-pg-aberta .voltar-fab,body.fer-pg-aberta .casa-fab{z-index:73}body.fer-pg-aberta .casa-fab{bottom:calc(101px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));left:calc(120px + env(safe-area-inset-left))}body.fer-pg-aberta.teclado .casa-fab{bottom:calc(var(--kb, 0px) + 51px)}body.com-dock .fer-pg{padding-bottom:calc(148px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}body.com-dock.teclado .fer-pg{padding-bottom:calc(var(--kb, 0px) + 96px)}
+body.com-dock{padding-bottom:calc(152px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(100px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}/* Ferroviário aberto: a barra de baixo, o Voltar e a casinha continuam visíveis por cima da página */body.fer-pg-aberta .dock{z-index:72}body.fer-pg-aberta .voltar-fab,body.fer-pg-aberta .casa-fab{z-index:73}body.com-dock .fer-pg{padding-bottom:calc(148px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}body.com-dock.teclado .fer-pg{padding-bottom:calc(var(--kb, 0px) + 96px)}
 body.com-dock .fer-b,body.com-dock .fer-dica{display:none!important}body.com-dock .fer-p{bottom:calc(92px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));height:min(560px,calc(100vh - 140px))}
 .voltar-fab:active{transform:scale(.96)}.voltar-fab[hidden]{display:none}
-.casa-fab{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(146px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));z-index:60;width:42px;height:34px;padding:6px 10px;border-radius:8px;border:2px solid #d1d5db;background:#fff;color:#111;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.casa-fab{position:fixed;left:calc(112px + env(safe-area-inset-left));bottom:calc(101px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));z-index:60;width:42px;height:34px;padding:6px 10px;border-radius:8px;border:2px solid #d1d5db;background:#fff;color:#111;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .casa-fab svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .casa-fab[hidden]{display:none}
 /* "Trabalhaste hoje?" no Início, nos dias de folga */
@@ -318,7 +318,7 @@ html.claro .rot-n{color:#15803d!important}html.claro .rot-d{color:#a00e0e!import
 .ptrab-b.sim{border-color:#22c55e}.ptrab-b.nao{border-color:#ef4444}
 .ptrab-b.sim.on{background:#22c55e;color:#111}
 .ptrab .plista{margin-top:10px}.casa-fab:active{transform:scale(.94)}
-body.teclado .casa-fab{bottom:calc(var(--kb, 0px) + 100px)}
+body.teclado .casa-fab{bottom:calc(var(--kb, 0px) + 51px)}
 .voltar-b{background:#fff!important;color:#111!important;border-color:#d1d5db!important;font-weight:700;font-size:1rem;padding:10px 16px}
 html.claro .psv-t .psv-ts,html.claro .psv-tr{color:#a16207}html.claro .psv-t .psv-tn{color:#149944}
 .psv-res{display:flex;flex-direction:column;max-height:300px;overflow-y:auto}.psv-res:empty{display:none}
@@ -894,6 +894,17 @@ html.claro #vista .carr>:is(.psv-q,.psv).agora.carr-c{box-shadow:inset 0 0 0 2px
 html.claro .carr-pts i{background:#9ca3af}
 html.claro .carr-pts i.on{background:#374151}
 @media (prefers-reduced-motion:reduce){.carr>*{transition:none}}
+/* cartões altos (Serviço, Repousos): espaço para a borda de cima não ficar cortada, e sem reflexo (via-se o telefone repetido por baixo) */
+.carr.pfaixa{padding-top:26px!important;padding-bottom:22px!important}.carr.pfaixa>*{-webkit-box-reflect:unset}
+/* grelha Todos A-Z: as linhas não tocam umas nas outras quando a coluna do meio cresce */
+.carr.psv-grelha{row-gap:14px}.carr.psv-grelha>*{-webkit-box-reflect:unset}
+/* Voltar e casinha lado a lado, por cima da barra de baixo; o dia escolhido no calendário fica acima deles */
+.pcal-det,.psv-det{scroll-margin-top:12px;scroll-margin-bottom:170px}
+/* espaço guardado enquanto a caixa carrega, para o resto não descer */
+.pquadro:empty{min-height:148px}.plig:empty{min-height:190px}.pom-tira:empty{min-height:134px}.pom-g:empty{min-height:70vh}.pord-meus:empty{display:none}
+.pqfaz:not(.ponde) .pqf>.btn{flex:1 0 auto}
+/* computador: a casinha ao lado das Definições (por baixo ficava cortada pela barra dos menus) */
+@media (min-width:700px){#ecra-app .topo{padding-right:122px;min-height:56px}#ecra-app .defs{flex-direction:row-reverse;align-items:center}}
 /* Quadro grande do dia em carrossel: os dias vizinhos espreitam dos lados (mais pequenos e esbatidos, com a rotação) e há reflexo por baixo */
 .pdet-carr{position:relative;padding:0 30px 20px;margin-bottom:0}
 .pdet-carr>.pdet-caixa{position:relative;z-index:1;margin-bottom:0;border-radius:10px;-webkit-box-reflect:below 3px linear-gradient(to bottom,transparent calc(100% - 26px),rgba(0,0,0,.28))}
@@ -1064,7 +1075,7 @@ html.claro .rot-fer{color:#a00e0e!important}
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 22/12z177 · Serviço: borda verde em quem está ao serviço</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 22/12z178 · Inspetores: menu Repousos do depósito; páginas sem saltos e sem coisas umas em cima das outras</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -2032,21 +2043,21 @@ function montarMenu() {
     m.hidden = false; S.vista = 'agentes'; S.pessoa = S.perfil.matricula; S.vistaAg = S.vistaAg || 'inicio';
     const semRep = SEM_REPOUSOS_CAT(minhaCat());   // depósitos sem repousos fora: sem o menu Repousos
     if (semRep && (S.vistaAg === 'entradas' || S.vistaAg === 'repousos')) S.vistaAg = 'inicio';
-    const tirar = insp() ? ['entradas', 'repousos', 'descansos'] : gestor() ? ['entradas', 'repousos'] : [];   // conta de gestão: sem Repousos nem Os meus repousos   // inspetor: sem Repousos, Os meus repousos e Descansos
+    const tirar = insp() ? ['repousos', 'descansos'] : gestor() ? ['entradas', 'repousos'] : [];   // conta de gestão: sem Repousos nem Os meus repousos   // inspetor: tem os Repousos do depósito (22/12); sem Os meus repousos e Descansos
     if (tirar.includes(S.vistaAg)) S.vistaAg = 'inicio';
     const menus = insp() ? MENUS_AG.slice(0, 1).concat([['relatorio', 'Relatório'], ['dia', 'Quem faz o quê'], ['grelha', 'Grelha']], MENUS_AG.slice(1)) : MENUS_AG;
     for (const [id, nome] of menus) {
       if (semRep && (id === 'entradas' || id === 'repousos')) continue;
       if (tirar.includes(id)) continue;
       const b = el('button', {className: 'btn', textContent: nome, type: 'button'}); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === S.vistaAg));
-      b.addEventListener('click', () => { S.vistaAg = id; S.iniSel = null; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); });
+      b.addEventListener('click', () => { S.vistaAg = id; S.iniSel = null; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); irTopo(); });
       m.append(b);
       if (id === 'inicio' && geralAg()) m.append(caixaDeposito());
     }
     if (S.vistaAg === 'historico' && !veHistorico()) S.vistaAg = 'inicio';
     if (veHistorico()) for (const [id, nome] of geralAg() ? [['historico', 'Histórico de acessos'], ['categorias', 'Categorias']] : [['historico', 'Histórico de acessos']]) {
       const b = el('button', {className: 'btn adm', textContent: nome, type: 'button'}); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === S.vistaAg));
-      b.addEventListener('click', () => { S.vistaAg = id; S.iniSel = null; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); });
+      b.addEventListener('click', () => { S.vistaAg = id; S.iniSel = null; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); irTopo(); });
       m.append(b);
     }
     if (typeof aeBotao === 'function') aeBotao(m, true);   // aba "Escalas e AE" (só contas autorizadas no servidor)
@@ -2058,7 +2069,7 @@ function montarMenu() {
     if (id === 'historico' && !S.perfil.admin) continue;
     const b = el('button', {className: 'btn' + (soAdmin ? ' adm' : ''), textContent: nome, type: 'button'});
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === S.vista)); b.dataset.v = id;
-    b.addEventListener('click', () => { S.vista = id; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); });
+    b.addEventListener('click', () => { S.vista = id; m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); irTopo(); });
     m.append(b);
   }
   if (typeof aeBotao === 'function') aeBotao(m, false);   // aba "Escalas e AE" (só contas autorizadas no servidor)
@@ -2193,6 +2204,8 @@ function carrAtualizar(c) {
       esc = c._grelha ? carrDaCol(c, Math.min(1, c._cols.length - 1)) : c.firstElementChild;   // a grelha Todos A-Z abre na 2.ª coluna; as listas (Noite, Manhã, Repousos) no primeiro
     }
     if (esc) { const fa = c.getBoundingClientRect(), cr = esc.getBoundingClientRect(); c.scrollLeft += (cr.left + cr.width / 2) - (fa.left + fa.width / 2); }
+    carrDesenhar(c);   // logo com os pontinhos, para o que está por baixo não descer depois
+    return;
   }
   carrPedir(c);
 }
@@ -2204,7 +2217,12 @@ function carrAtualizar(c) {
     document.querySelectorAll('.carr-pts').forEach((p) => { const c = p.previousElementSibling; if (!c || !c.classList.contains('carr')) p.remove(); });
   };
   const pedir = () => { if (!pendente) { pendente = true; requestAnimationFrame(varrer); } };
-  new MutationObserver((ms) => { if (ms.some((m) => !(m.target.closest && m.target.closest('.carr-pts')))) pedir(); }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
+  // página ou caixa principal refeita: monta os carrosséis antes de aparecer (senão o que está por baixo descia logo a seguir)
+  const principal = (t) => t.id === 'vista' || (t.parentElement && t.parentElement.id === 'vista');
+  new MutationObserver((ms) => {
+    const l = ms.filter((m) => !(m.target.closest && m.target.closest('.carr-pts')));
+    if (l.some((m) => m.type === 'childList' && principal(m.target))) varrer(); else if (l.length) pedir();
+  }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
   addEventListener('resize', pedir);
   document.addEventListener('DOMContentLoaded', pedir); pedir();
 })();
@@ -3529,7 +3547,7 @@ function botaoApps(m) {
   b.setAttribute('aria-selected', String((admin() ? S.vista : S.vistaAg) === APPS[0]));
   b.addEventListener('click', () => {
     if (admin()) S.vista = APPS[0]; else S.vistaAg = APPS[0];
-    m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); window.scrollTo({top: 0, behavior: 'smooth'});
+    m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); irTopo();
   });
   return b;
 }
@@ -3561,7 +3579,7 @@ function botaoCafe(m) {
   b.setAttribute('aria-selected', String((admin() ? S.vista : S.vistaAg) === CAFE[0]));
   b.addEventListener('click', () => {
     if (admin()) S.vista = CAFE[0]; else S.vistaAg = CAFE[0];
-    m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); window.scrollTo({top: 0, behavior: 'smooth'});
+    m.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); sincBarra(); desenhar(); irTopo();
   });
   return b;
 }
@@ -3719,12 +3737,16 @@ $('l-sobre').addEventListener('click', () => {
   if (ab && !c.childElementCount) c.append(sobreConteudo(false));
   c.hidden = !ab; $('l-sobre').setAttribute('aria-expanded', String(ab));
 });
+// página nova: começa logo no topo (sem deslizar por cima do que ainda está a aparecer)
+function irTopo() { window.scrollTo({top: 0, behavior: 'instant'}); }
+// enquanto carrega outro dia, a caixa mantém a altura que tinha: a página não encolhe nem salta para cima
+function segurarAltura(caixa) { const h = caixa.offsetHeight; if (h) caixa.style.minHeight = h + 'px'; return () => { caixa.style.minHeight = ''; }; }
 function irPara(id, manterDia) {
   if (!manterDia) S.iniSel = null;   // ao mudar de menu, "Os meus dias" volta a abrir no dia de hoje
-  if (admin()) { S.vista = id === 'inicio' ? 'agentes' : id; montarMenu(); desenhar(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if (admin()) { S.vista = id === 'inicio' ? 'agentes' : id; montarMenu(); desenhar(); irTopo(); return; }
   S.vistaAg = id;
   document.querySelectorAll('#menu button').forEach((x) => x.setAttribute('aria-selected', String(x.textContent === (MENUS_AG.concat([CAFE, APPS, ['relatorio', 'Relatório'], ['dia', 'Quem faz o quê'], ['grelha', 'Grelha']]).find((m) => m[0] === id) || [])[1])));
-  sincBarra(); desenhar(); window.scrollTo({top: 0, behavior: 'smooth'});
+  sincBarra(); desenhar(); irTopo();
 }
 // Entradas e repousos: quem entra e sai num dia, por hora, e quem fica a repousar fora
 // nome que abre a página da pessoa: serviço desse dia em cima e o calendário dela em baixo
@@ -3755,8 +3777,9 @@ function vistaEntradas(v) {
   const fim = (x) => { const m = hm(x.sai); return m == null ? 9999 : (m === 0 ? 1440 : m); };
   const carregar = async () => {
     const d = dia.value || hojeIso(); S.enDia = d;
+    const soltar = segurarAltura(caixa);
     caixa.replaceChildren(el('p', {className: 'nota', textContent: 'A carregar…'}));
-    const r = await rpcDiaCat(d);
+    const r = await rpcDiaCat(d); soltar();
     if (r.error) { caixa.replaceChildren(el('section', {className: 'card'}, el('p', {className: 'nota', textContent: outraCat() ? 'Não foi possível carregar agora. Tenta outra vez daqui a pouco.' : 'Não foi possível carregar. Confirma que o trocas.sql foi corrido no Supabase.'}))); return; }
     const rf = linhasDoDia(r.data, d).filter((x) => x.fora);
     const grupos = new Map();
@@ -3860,7 +3883,7 @@ function calPessoa(cal, detD, mat, dia0, catN) {
       const cc = String(k.cod).replace(/^S(?=\d)/, '').replace(/^SUP$/, 'S');
       td.append(el('span', {className: 'n', textContent: String(dd)}), el('span', {className: 'sv cod'}, /^(D|S|\d+)$/.test(cc) ? rotSpan(cc) : cc));
       { const rp = y && num(y.dormida_fora) ? String(y.ret_local || '').trim().toUpperCase() : (k.ps && k.ps.some((z) => z.rep_f) ? String(([...k.ps].reverse().find((z) => z.rep_f && z.ret_local) || [...k.ps].reverse().find((z) => z.ret_local) || {}).ret_local || '').toUpperCase() : ''); if (rp) td.append(el('span', {className: 'prep-s', textContent: rp})); }
-      td.addEventListener('click', () => { mostra(y, iso, td); detD.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+      td.addEventListener('click', () => { mostra(y, iso, td); detD.scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
       if (iso === dia0) { selTd = null; setTimeout(() => mostra(y, iso, td), 0); }
     }
     cal.replaceChildren(el('div', {className: 'pcal-nav'}, bA, el('h2', {textContent: MESES[mes] + ' ' + ano, style: 'margin:0'}), bS), t);
@@ -3963,8 +3986,9 @@ function vistaServico(v) {
   const trens = (t) => Array.from(new Set(String(t || '').match(/\b\d{3,6}\b/g) || [])).join(', ');
   const carregar = async () => {
     const d = dia.value || hojeIso(); S.svDia = d; S.svHoje = d === hojeIso() ? d : null;
+    const soltar = segurarAltura(caixa);
     caixa.replaceChildren(el('section', {className: 'card'}, el('p', {className: 'nota', textContent: 'A carregar…'})));
-    const [r, rt] = await Promise.all([rpcDiaCat(d), sb.rpc('trocas_do_dia', {p_data: d, p_cat: catVer()})]);
+    const [r, rt] = await Promise.all([rpcDiaCat(d), sb.rpc('trocas_do_dia', {p_data: d, p_cat: catVer()})]); soltar();
     if (r.error) { caixa.replaceChildren(el('section', {className: 'card'}, el('p', {className: 'nota', textContent: outraCat() ? 'Não foi possível carregar agora. Tenta outra vez daqui a pouco.' : 'Não foi possível carregar. Confirma que o trocas.sql foi corrido no Supabase.'}))); return; }
     // trocas do dia: "45-60" (fazia o 45, faz o 60), "D-14" (estava de descanso, faz o 14), "14-D"
     const TR = new Map(); if (!rt.error) for (const t of rt.data || []) TR.set(t.matricula, t);
@@ -4436,7 +4460,7 @@ function vistaCalendario(v) {
         td.append(el('span', {className: 'x hr', textContent: hs[0]}));
         if (hs.length > 1) td.append(el('span', {className: 'x2 hr', textContent: hs[hs.length - 1]}));
       } else void curto;
-      td.addEventListener('click', () => { sel(p, td); det.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+      td.addEventListener('click', () => { sel(p, td); det.scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
       if (!fora && iso === (S.calSel || hoje)) selHoje = [p, td];
     }
     const sec = el('section', {className: 'card pmes'}, el('h2', {textContent: MESES[m] + ' ' + ano}), t);
@@ -5841,7 +5865,7 @@ function vistaEscalaInsp(v) {
       if (d.prev === 'D') td.classList.add(d.turno ? 'folga' : 'desc');
       td.append(el('span', {className: 'n', textContent: String(+iso.slice(8))}), el('span', {className: 'sv cod'}, inspSpan(d)));
       if (!fora) { if (d.turno) nT[d.turno.n] = (nT[d.turno.n] || 0) + 1; else if (d.prev === 'D') nD++; else nSup++; }
-      td.addEventListener('click', () => { sel(iso, td); det.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+      td.addEventListener('click', () => { sel(iso, td); det.scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
       if (!fora && iso === (S.calSel || hoje)) selHoje = [iso, td];
     }
     const res = INSP_TURNOS.map((x) => x.n + ' ' + (nT[x.n] || 0)).join(' · ') + ' · SUPRA ' + nSup + ' · Descanso ' + nD;
