@@ -17,6 +17,6 @@ if [ -f app/sgpc.apk ] && command -v unzip >/dev/null; then
   rm -rf "$t"
 fi
 # a chave do Supabase na página tem de ser a publishable
-grep -Eq "SUPABASE_KEY = 'sb_publishable_" index.html || { echo "A SUPABASE_KEY de index.html não é uma chave publishable"; achou=1; }
+grep -Eq "SUPABASE_KEY = 'sb_publishable_" index.html js/*.js 2>/dev/null || { echo "A SUPABASE_KEY da página não é uma chave publishable"; achou=1; }
 [ $achou -eq 0 ] && echo "OK: nenhum segredo no que vai para o browser."
 exit $achou
