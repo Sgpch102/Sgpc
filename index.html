@@ -297,6 +297,7 @@ body.com-dock .fer-b,body.com-dock .fer-dica{display:none!important}body.com-doc
 .pdet .pbtns .plink{font-size:.8rem;padding:4px 10px;border:1.5px solid #ef4444!important;border-radius:7px}
 /* rotações em todo o site: número a vermelho, D a vermelho, S a azul, serviço recebido num dia de D ou S a cinzento */
 .rot-n{color:#4ade80!important;font-weight:700}.rot-d{color:#ef4444!important;font-weight:700}.rot-s{color:#3b82f6!important;font-weight:700}.rot-g{color:#9CA3AF!important;font-weight:700}
+.rot-a{color:#fbbf24!important;font-weight:700}.rot-a.trab{color:#c4b5fd!important}html.claro .rot-a{color:#b45309!important}html.claro .rot-a.trab{color:#6d28d9!important}
 html.claro .rot-n{color:#15803d!important}html.claro .rot-d{color:#a00e0e!important}html.claro .rot-s{color:#1d4ed8!important}html.claro .rot-g{color:#6b7280!important}
 .pdet-caixa :is(.rot-n,.rot-g,.rot-d,.rot-s,.rot-fer){font-size:1.25em}
 .pdia-r{font-family:var(--mono);font-size:1.05rem;margin-top:4px;line-height:1.1;text-align:center}
@@ -978,6 +979,9 @@ html.claro .rot-fer{color:#a00e0e!important}
 #vista[data-v="calendario"] .pcl td .sv.rg3>:last-child{display:block}
 #vista[data-v="calendario"] .pcl td .sv .rot-n{color:#111!important}#vista[data-v="calendario"] .pcl td .sv .rot-g{color:#4b5563!important}#vista[data-v="calendario"] .pcl td .sv .rot-s{color:#1d4ed8!important}
 #vista[data-v="calendario"] .pcl td .sv :is(.rot-d,.rot-fer),html.claro #vista[data-v="calendario"] .pcl td .sv :is(.rot-d,.rot-fer),#vista[data-v="calendario"] .pcl td .prep-s,html.claro #vista[data-v="calendario"] .pcl td .prep-s{color:#c81e1e!important}
+#vista[data-v="calendario"] .pcl td .sv .rot-a{color:#b45309!important}#vista[data-v="calendario"] .pcl td .sv .rot-a.trab{color:#6d28d9!important}#vista[data-v="calendario"] .pcl td.hoje .sv .rot-a{color:#111!important}
+#vista[data-v="calendario"] .leg-sit{display:flex;flex-wrap:wrap;gap:2px 14px;margin:8px 0 0}#vista[data-v="calendario"] .leg-sit b{color:#111}
+#vista .psemana .pdia .pdia-r .rot-a{font-weight:800!important}#vista .psemana .pdia.hoje .pdia-r .rot-a{color:#111!important}html.claro #vista .psemana .pdia.hoje .pdia-r .rot-a{color:#fff!important}
 #vista[data-v="calendario"] .pcl td:not(.hoje) .nt-t{color:#7a4d00}
 html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v="calendario"] .pcl td.hoje .sv.cod{color:#111!important}
 @media (max-width:360px){#vista[data-v="calendario"] .pcl td .sv.rg1{font-size:1.25rem}#vista[data-v="calendario"] .pcl td .sv.rg2{font-size:.95rem}#vista[data-v="calendario"] .pcl td .sv.rg3{font-size:1rem}}
@@ -1130,7 +1134,7 @@ html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v=
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 23/12z189 · Calendário: linhas finas entre os dias e letra um pouco mais pequena</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 23/12z190 · Calendário: linhas finas entre os dias e letra um pouco mais pequena</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -2725,6 +2729,26 @@ const eraFolga = (p) => ehDescanso(p) || !!(p.real && num(p.real.folga_trabalhad
 // rotação da escala e a que ficou (ex.: D-58); os D vão a vermelho
 // dias que vêm da escala prevista (ex.: PSBM-GERAL de São Bento) e não do mapa H102 verdadeiro
 const ehPrevEscala = (r) => /^Previsto pela escala/i.test(String((r && r.observacoes) || ''));
+// dia que não é rotação (baixa, formação, serviço especial…): a primeira letra da situação. Quando duas começam pela mesma letra,
+// a mais comum fica só com a letra e as outras levam uma segunda, minúscula. D é sempre descanso e S é sempre supra.
+const SIGLAS_SIT = {'Descanso': 'D', 'Supra': 'S', 'SUPRA': 'S', 'Ausência': 'A', 'Atestado': 'At', 'A.Família': 'Af', 'Baixa': 'B', 'Cláusula': 'C', 'C.Trabalhadores': 'Ct', 'Compensações': 'Co', 'Compensação': 'Co',
+  'D.Sangue': 'Ds', 'Dispensa eleitoral': 'De', 'Exames médicos': 'E', 'Feriado': 'F', 'Férias': 'Fé', 'Formação': 'Fo', 'Funções de formador': 'Ff', 'Greve': 'G', 'Licença': 'L', 'Licença do ano anterior': 'La',
+  'Licença parental': 'Lp', 'Licença de casamento': 'Lc', 'Manobra': 'M', 'Óbito de familiar': 'O', 'Outras ausências': 'Oa', 'Processo disciplinar': 'P', 'Reserva': 'R', 'Sindicato': 'Si', 'Seguro - Acidente de trabalho': 'Sg',
+  'Serviço especial': 'Se', 'Serviço dispensado': 'Sd', 'TE - Exames': 'Te', 'TE - Sem retribuição': 'Ts', 'Tolerancia de ponto': 'T'};
+function siglaSit(nome) {
+  const t = String(nome || '').trim(); if (SIGLAS_SIT[t]) return SIGLAS_SIT[t];
+  const k = t.toLowerCase(); const igual = Object.keys(SIGLAS_SIT).find((x) => x.toLowerCase() === k); if (igual) return SIGLAS_SIT[igual];
+  // motivo do H102 que não está na lista: iniciais das duas primeiras palavras (ou as duas primeiras letras)
+  const ps = t.split(/[^A-Za-zÀ-ÿ]+/).filter((x) => x.length > 2);
+  return ps.length ? ps[0][0].toUpperCase() + (ps[1] ? ps[1][0] : ps[0][1]).toLowerCase() : 'A';
+}
+// a situação do dia, por extenso, quando não é rotação, descanso nem supra ('' nos outros dias)
+function situacaoDia(p) {
+  if (p.sit) return /^(Descanso|Supra)$/.test(p.sit) ? '' : p.sit;
+  if (!p.real) return '';
+  const t = String(p.real.tipo || '');
+  return t === 'Ausência' ? p.real.motivo || 'Ausência' : t.startsWith('Feriado') ? 'Feriado' : '';
+}
 function rotTroca(p) {
   // o que estava previsto (antes) e o que a pessoa faz (depois): número da rotação, D (descanso) ou S (supra)
   const svPrev = p.posPrev != null && escCoimbra() ? H102.service(String(p.posPrev), p.data) : [];
@@ -2740,8 +2764,12 @@ function rotTroca(p) {
   let antes = (p.real && String(p.real.rot_escala) === 'D') || hD || svPrev.some((x) => x.servico === 'Descanso') ? 'D'
     : (p.real && /SUPRA/i.test(String(p.real.rot_escala || ''))) || hS || svPrev.some((x) => x.servico === 'SUPRA') ? 'S'
     : p.posPrev != null ? String(p.posPrev) : '';
+  const sit = situacaoDia(p);
+  if (sit) return {antes, depois: '', mudou: false, sit, sigla: siglaSit(sit)};
   let depois;
-  if (p.sit) depois = p.sit === 'Descanso' ? 'D' : '';
+  if (p.sit) depois = siglaSit(p.sit);
+  // rotações com letra do H102 (E1, L3, C6): o código inteiro, não só o número
+  else if (p.real && /^Rotação [A-Z]/.test(String(p.real.tipo || ''))) depois = String(p.real.codigo || p.real.rot_efetiva || '').replace(/\^/g, '');
   else if (p.real) depois = realD && !/troc|alter/i.test(String(p.real.tipo || '')) ? 'D' : realS || (!/\d/.test(String(p.real.codigo || '')) && /SUPRA/i.test(rr)) ? 'S'
     : ((String(p.real.rot_efetiva || '').match(/^\d+$/) || String(p.real.codigo || '').match(/\d+/) || [''])[0]);
   else depois = p.tipo === 'Descanso' ? 'D' : p.tipo === 'SUPRA' ? 'S' : p.pos != null ? String(p.pos) : '';
@@ -2754,6 +2782,8 @@ const rotSpan = (t, recebido) => el('span', {className: t === 'D' ? 'rot-d' : t 
 function rotNos(p) {
   const r = rotTroca(p); const f = document.createDocumentFragment();
   const deFolga = r.antes === 'D' || r.antes === 'S';
+  // não trabalhou na rotação: a letra da situação; se o dia era descanso, D, traço e a letra (ex.: D-B)
+  if (r.sit) { if (r.antes === 'D') f.append(rotSpan('D'), '-'); f.append(el('span', {className: 'rot-a' + (SIT_TRAB.includes(r.sit) ? ' trab' : ''), textContent: r.sigla, title: r.sit})); return f; }
   if (r.mudou) f.append(rotSpan(r.antes), '-', rotSpan(r.depois, deFolga)); else if (r.depois || r.antes) f.append(rotSpan(r.depois || r.antes));
   // feriado: os números das rotações ficam a vermelho, como no PB, e oscilam
   if (p.data && !ehDescanso(p) && ehFeriado(p.data, minhaCat())) f.querySelectorAll('.rot-n,.rot-g').forEach((x) => { x.className = 'rot-fer'; });
@@ -2866,7 +2896,7 @@ function detalheDia(p, grande) {
     });
   }
   box.append(el('div', {className: 'pdet-top'}, el('b', {textContent: fmtDia(p.data) + (p.dt === 'F' ? ' · feriado' : '')}),
-    el('span', {className: 'nota'}, 'rotação ', rotNos(p), p.com ? ' · trocado com ' + p.com : ''),
+    el('span', {className: 'nota'}, ...(situacaoDia(p) ? [rotNos(p), rotTroca(p).antes && rotTroca(p).antes !== 'D' ? ' · era ' + (rotTroca(p).antes === 'S' ? 'supra' : 'rotação ' + rotTroca(p).antes) : ''] : ['rotação ', rotNos(p)]), p.com ? ' · trocado com ' + p.com : ''),
     el('span', {className: 'pfonte-w'}, el('span', {className: 'pbtns'}, bTro, bAlt))));
   box.append(lista);
   if (notaTxt) box.append(el('div', {className: 'pnota-txt', textContent: '📝 ' + notaTxt}));
@@ -3991,7 +4021,7 @@ function calPessoa(cal, detD, mat, dia0, catN) {
       if (!y) return {cod: '…', hs: []};
       if (y.estado && /supra/i.test(y.estado)) return {cod: 'SUP', hs: []};
       if (!y.estado && /SUPRA/i.test([y.codigo, y.horario, y.servico].join(' ')) && !/\d{1,2}:\d{2}/.test(String(y.horario || ''))) return {cod: 'SUP', hs: []};
-      if (y.estado) return {cod: y.estado === 'Descanso' ? 'D' : y.estado === 'Ausência' ? 'AUS' : y.estado === 'Feriado' ? 'FER' : y.estado.slice(0, 4), hs: [], cor: y.estado === 'Descanso' ? '#6b6b6b' : '#22c55e'};
+      if (y.estado) return {cod: siglaSit(y.estado), hs: [], cor: y.estado === 'Descanso' ? '#6b6b6b' : '#22c55e'};
       if (y.fonte === 'H102' && y.horario) return {cod: y.efetiva ? 'S' + y.efetiva : 'Serv.', hs: String(y.horario).match(/\d{1,2}:\d{2}/g) || []};
       if (y.efetiva && !usaEscala) return {cod: 'S' + y.efetiva, hs: String(y.horario || '').match(/\d{1,2}:\d{2}/g) || []};
       if (y.efetiva) {
@@ -4024,7 +4054,7 @@ function calPessoa(cal, detD, mat, dia0, catN) {
       const td = tr.insertCell(); td.className = (iso === hoje ? 'hoje' : '') + (k.cod === 'D' ? ' desc' : ''); td.style.setProperty('--c', k.cor || '#D1D5DB');
       // como no resto do site: só o número (verde), D (vermelho) ou S de supra (azul), sem horas
       const cc = String(k.cod).replace(/^S(?=\d)/, '').replace(/^SUP$/, 'S');
-      td.append(el('span', {className: 'n', textContent: String(dd)}), el('span', {className: 'sv cod'}, /^(D|S|\d+)$/.test(cc) ? rotSpan(cc) : cc));
+      td.append(el('span', {className: 'n', textContent: String(dd)}), el('span', {className: 'sv cod'}, ...(/^(D|S|\d+)$/.test(cc) ? [rotSpan(cc)] : y && y.estado ? [...(String(y.origem || '') === 'D' ? [rotSpan('D'), '-'] : []), el('span', {className: 'rot-a' + (SIT_TRAB.includes(y.estado) ? ' trab' : ''), textContent: cc, title: y.estado})] : [cc])));
       { const rp = y && num(y.dormida_fora) ? String(y.ret_local || '').trim().toUpperCase() : (k.ps && k.ps.some((z) => z.rep_f) ? String(([...k.ps].reverse().find((z) => z.rep_f && z.ret_local) || [...k.ps].reverse().find((z) => z.ret_local) || {}).ret_local || '').toUpperCase() : ''); if (rp) td.append(el('span', {className: 'prep-s', textContent: rp})); }
       td.addEventListener('click', () => { mostra(y, iso, td); detD.scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
       if (iso === dia0) { selTd = null; setTimeout(() => mostra(y, iso, td), 0); }
@@ -4584,7 +4614,7 @@ function vistaCalendario(v) {
     ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((x) => { const c = h.insertCell(); c.className = 'wd'; c.textContent = x; }); const ini = ano + '-' + String(m + 1).padStart(2, '0') + '-01';
     const off = new Date(ini + 'T00:00:00Z').getUTCDay(); const nd = new Date(Date.UTC(ano, m + 1, 0)).getUTCDate();
     // grelha uniforme: 6 semanas, com os dias dos meses ao lado a cinzento
-    const ini0 = somaDias(ini, -off); let tr = null; void nd;
+    const ini0 = somaDias(ini, -off); let tr = null; void nd; const sits = new Map();
     for (let i = 0; i < 42; i++) {
       if (i % 7 === 0) tr = b.insertRow();
       const iso = somaDias(ini0, i); const d = +iso.slice(8); const fora = iso.slice(0, 7) !== ini.slice(0, 7);
@@ -4596,6 +4626,7 @@ function vistaCalendario(v) {
       const nserv = p.sit ? '' : p.real ? efH : (p.pos != null && /^\d+$/.test(String(p.pos)) ? String(p.pos) : '');
       const nant = !p.sit && p.posPrev != null && nserv && String(p.posPrev) !== nserv ? String(p.posPrev) : '';
       td.append(el('span', {className: 'n', textContent: String(d)}), rotCal(rotNos(p)));
+      { const st = fora ? '' : situacaoDia(p); if (st) sits.set(siglaSit(st), st); }
       { const rp = siglaRepouso(p); if (rp) td.append(el('span', {className: 'prep-s', textContent: rp})); }
       if (escrito) { td.append(el('span', {className: 'nt-t', textContent: escrito.slice(0, 40)})); td.title = escrito; }
       if (false) {
@@ -4606,7 +4637,7 @@ function vistaCalendario(v) {
       td.addEventListener('click', () => { sel(p, td); det.scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
       if (!fora && iso === (S.calSel || hoje)) selHoje = [p, td];
     }
-    const sec = el('section', {className: 'card pmes'}, el('h2', {textContent: MESES[m] + ' ' + ano}), t);
+    const sec = el('section', {className: 'card pmes'}, el('h2', {textContent: MESES[m] + ' ' + ano}), t, sits.size ? el('p', {className: 'nota leg-sit'}, ...[...sits].map(([s, n]) => el('span', {}, el('b', {textContent: s}), ' ' + n))) : '');
     if (k === 0) atual = sec;
     return sec;
   };
