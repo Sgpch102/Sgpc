@@ -126,7 +126,7 @@ tbody tr:hover td{background:rgba(209,213,219,.05)}
 .card.phoje{border:2px solid #ef4444}.psemana .pdia{border-color:#ef4444;border-width:2px;border-top-width:4px;border-top-color:var(--c)}.pfonte-w{margin-left:auto;display:flex;align-items:center;gap:4px}.pfonte-w .pfonte{margin-left:0}
 .prot-l{display:flex;gap:8px;align-items:stretch;padding:4px 2px}.prot-q{width:64px;flex:0 0 64px;text-align:center;font-family:var(--mono);font-size:1.1rem;padding:8px 4px}.prot-res{flex:1;min-width:0}.prot-ok-l{display:flex;align-items:center;gap:8px}.prot-ok-l>.popc{flex:1;min-width:0}.prot-ok{flex:0 0 52px;height:52px;border-radius:12px;border:0;background:#16a34a;color:#fff;font-size:1.6rem;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}.prot-ok:active{transform:scale(.94)}.prot-ok:disabled{opacity:.5}.prot-res .popc{border-bottom:0;flex-direction:column;gap:2px}
 input.prot-q,html.claro input.prot-q{border:2px solid #dc2626!important;background:#fff!important;color:#111!important;border-radius:10px}.prot-q::placeholder{color:#888}
-.prot-mais{margin-top:8px}.prot-mais-t{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--fg);padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.prot-mais-t::-webkit-details-marker{display:none}.prot-mais-t::after{content:'▾';font-size:1rem;transition:transform .15s}.prot-mais[open]>.prot-mais-t{margin-bottom:6px}.prot-mais[open]>.prot-mais-t::after{transform:rotate(180deg)}.prot-caixa{height:calc(4 * 38px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px}.prot-caixa .popc{height:38px;min-height:0;box-sizing:border-box;align-items:center;padding:0 10px;white-space:nowrap}.prot-caixa .plista-t{display:none}.prot-caixa.curta{height:auto}.popc.anular b{color:#f87171}
+.prot-mais{margin-top:8px}.prot-mais-t{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--fg);padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.prot-mais-t::-webkit-details-marker{display:none}.prot-mais-t::after{content:'▾';font-size:1rem;transition:transform .15s}.prot-mais[open]>.prot-mais-t{margin-bottom:6px}.prot-mais[open]>.prot-mais-t::after{transform:rotate(180deg)}.prot-caixa{height:calc(4 * 38px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px}.prot-caixa .popc{height:38px;min-height:0;box-sizing:border-box;align-items:center;padding:0 10px;white-space:nowrap}.prot-caixa .plista-t{display:none}.popc.anular b{color:#f87171}
 .plista{max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:6px;margin:6px 0;background:var(--bg2)}
 .popc{display:flex;justify-content:space-between;gap:8px;width:100%;font:inherit;font-size:.85rem;text-align:left;color:var(--fg);background:none;border:0;border-bottom:1px solid var(--line);padding:9px 6px;cursor:pointer}.popc span{font-family:var(--mono);font-size:.78rem;color:var(--mut)}.popc.on{background:rgba(209,213,219,.14)}.popc:disabled{opacity:.5}
 .plista-t{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:10px 6px 4px}.popc.aus b{color:#86efac;font-weight:500}
@@ -1130,7 +1130,7 @@ html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v=
     <div class="topo cafe">
       <div><div class="sub" id="sub-cat">CP · TRACÇÃO DE COIMBRA · SGPC</div><div class="aviso-of">Plataforma não oficial, apoiada apenas em dados do H102. Qualquer alteração é alheia a esta plataforma.</div></div>
       <div class="quem"><button class="btn online" id="b-online" type="button" hidden title="Quem está ligado agora">● 0 online</button><span id="quem"></span><button class="btn" id="b-carregar" hidden>Carregar mapas</button><button class="btn pri b-h102" id="b-material" type="button" hidden>Material</button><input type="file" id="f-carregar" accept=".pdf,application/pdf,.json,application/json" multiple hidden></div>
-      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 23/12z188 · Calendário: linhas finas entre os dias e letra um pouco mais pequena</span></div></div>
+      <div class="menu-w"><button class="btn defs-b" id="b-menu" type="button" aria-label="Menus" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="menu" id="menu" aria-label="Menus"></nav></div><div class="defs"><button class="btn defs-b" id="b-defs" type="button" aria-label="Definições" aria-expanded="false" aria-controls="defs-menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn defs-b casa-b" id="b-casa" type="button" aria-label="Ir para o Início" title="Início"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></button><div class="defs-menu" id="defs-menu" hidden><label class="nota" for="d-tel">O meu telemóvel (aparece no "Quem faz?" e no teu perfil)</label><div class="ptroca-l"><input id="d-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9xx xxx xxx"><button class="btn pri" id="b-tel" type="button">Guardar</button></div><span class="nota" id="d-tel-msg"></span><label class="sw-l" for="d-tema"><span>☀️ Modo dia (fundo branco)</span><input type="checkbox" id="d-tema" role="switch"><i class="sw"></i></label><span class="nota aut-tit">Autorizações</span><label class="sw-l" for="d-aut-part"><span>🔓 Os colegas podem ver as alterações ao meu serviço</span><input type="checkbox" id="d-aut-part" role="switch"><i class="sw"></i></label><label class="sw-l" for="d-aut-ver"><span>👀 Quero ver as alterações dos outros</span><input type="checkbox" id="d-aut-ver" role="switch"><i class="sw"></i></label><span class="nota" id="d-aut-msg"></span><button class="btn" id="b-perfil" type="button">👤 O meu perfil</button><button class="btn" id="b-sobre" type="button">Sobre e privacidade</button><button class="btn" id="b-pass" type="button">Mudar password</button><button class="btn" id="b-sair" type="button">Sair</button><span class="nota" id="versao" style="text-align:center;font-size:.66rem">versão 23/12z189 · Calendário: linhas finas entre os dias e letra um pouco mais pequena</span></div></div>
     </div>
     <nav class="menu-barra" id="menu-barra" aria-label="Menus"></nav>
     <div class="card" id="lista-online" hidden></div>
@@ -4518,7 +4518,7 @@ function encherLista(lista, p, modo) {
   fimSit.append(el('div', {className: 'plista-t', textContent: 'Situações (o teu serviço fica solto)'}));
   for (const sit of [...SIT_TRAB, ...SIT_AUS]) {
     const b = el('button', {type: 'button', className: 'popc' + (p.sit === sit ? ' on' : '') + (SIT_TRAB.includes(sit) ? '' : ' aus')}, el('b', {textContent: sit}));
-    b.addEventListener('click', () => { if (p.sit === sit) { lista.hidden = true; return; } guardar({p_situacao: sit}, () => 'Marcado: ' + sit + '. O teu serviço fica solto, não trocou com ninguém.'); });
+    b.addEventListener('click', () => { if (p.sit === sit) { lista.hidden = true; return; } guardar({p_situacao: sit}, () => 'Marcado: ' + sit + '. ' + (p.com ? p.com + ' mantém o serviço que recebeu na troca; o teu fica solto.' : 'O teu serviço fica solto, não trocou com ninguém.')); });
     fimSit.append(b);
   }
   lista.append(el('div', {className: 'plista-t', textContent: modo === 'troca' ? 'Trocar com o colega que tem o serviço' : 'Alterar (dado pela chefia, não troca com ninguém)'}));
@@ -4549,7 +4549,7 @@ function encherLista(lista, p, modo) {
   q.addEventListener('input', pintar); pintar();
   lista.append(el('div', {className: 'prot-l'}, q, res), msg);
   {
-    // outras opções: primeiro anular a troca ou alteração desse dia (só se houver uma); no ALTERAR também as situações (baixa, exames, formação…)
+    // outras opções: primeiro anular a troca ou alteração desse dia (só se houver uma); depois as situações (baixa, serviço especial, formação…), no ALTERAR e na TROCA
     const caixa = el('div', {className: 'prot-caixa'});
     if (S.troca && S.troca.has(p.data)) {
       const bA = el('button', {type: 'button', className: 'popc anular'}, el('b', {textContent: 'Cancelar troca'}));
@@ -4562,8 +4562,7 @@ function encherLista(lista, p, modo) {
       });
       caixa.append(bA);
     }
-    if (modo !== 'troca') caixa.append(fimSit);
-    else caixa.classList.add('curta');
+    caixa.append(fimSit);   // também na TROCA: serviço especial, baixa, etc. não são rotação, o dia passa a ser isso e não troca com ninguém
     if (caixa.childNodes.length) lista.append(el('details', {className: 'prot-mais'}, el('summary', {className: 'prot-mais-t', textContent: 'Outras opções'}), caixa));   // fechada: só abre quando se toca
   }
 }
@@ -5439,11 +5438,25 @@ function vistaOrdenado(v, meus) {
   const mediaCond = trabH.length ? trabH.reduce((s, r) => s + num(r.conducao_min), 0) / trabH.length : 200;
   const porData = new Map(); meus.forEach((r) => { if (!porData.has(r.data)) porData.set(r.data, r); });
   const base = baseEscala(mat);
+  // baixa (marcada no calendário ou no H102): em que dia da baixa vai. Os 3 primeiros dias não se recebem (decisão do Gustavo, 23/12/2026).
+  // Os descansos pelo meio contam como dias da mesma baixa, para ela não recomeçar do 1.º dia
+  const ehBaixa = (d) => { const t = mat === S.perfil.matricula && S.troca && S.troca.get(d); if (t) return t.sit === 'Baixa'; const r = porData.get(d); return !!r && r.tipo === 'Ausência' && r.motivo === 'Baixa'; };
+  const diaDaBaixa = (d) => {
+    let n = 1, folgas = 0;
+    for (let i = 1; n <= 3 && folgas < 7; i++) {
+      const a = somaDias(d, -i);
+      if (ehBaixa(a)) { n += folgas + 1; folgas = 0; continue; }
+      const x = diaOrd(a); if (!x || x.txt !== 'Descanso') break;
+      folgas += 1;
+    }
+    return n;
+  };
   // um dia de trabalho, sempre no mesmo formato. O H102 manda, menos nos dias alterados à mão; sem H102 vale o que está no calendário (alterado ou previsto)
   const diaOrd = (d) => {
     // dia de greve (marcado no calendário): não se trabalha nem se recebe o dia, vale mais do que o H102
     const tg = mat === S.perfil.matricula && S.troca && S.troca.get(d);
     if (tg && tg.sit === 'Greve') return {data: d, fonte: 'Alterado', trab: false, greve: true, txt: 'Greve'};
+    if (ehBaixa(d)) { const n = diaDaBaixa(d); return {data: d, fonte: tg ? 'Alterado' : 'H102', trab: false, baixa: n <= 3, txt: 'Baixa' + (n <= 3 ? ' · ' + n + '.º dia, não pago' : '')}; }
     let r = porData.get(d);
     // dia alterado à mão: vale o que a pessoa pôs, nunca o H102 por cima (regra do Gustavo)
     if (mat === S.perfil.matricula && S.troca && S.troca.has(d)) { const p = base && diaPrevisto(mat, d, base); r = p && !p.sit && p.real && p.real !== p.h102 ? p.real : null; }
@@ -5519,10 +5532,12 @@ function vistaOrdenado(v, meus) {
     let D = 0, pbs = 0, pbsFer = 0, pbsExtra = 0, nN = 0, nDD = 0, rep = 0, rep18 = 0, refExtra = 0, minServ = 0, minCond = 0, premio = 0, hExtra = 0;
     let atrMin = 0, atrNt = 0, atrCond = 0, atrDias = 0, atrLidos = 0;   // atrasos dos comboios (IP)
     const diasGreve = [];   // dias de greve: o dia não se recebe
+    const diasBaixa = [];   // os 3 primeiros dias de cada baixa: não se recebem
     const fontes = {H102: 0, Alterado: 0, Previsto: 0};
     ds.forEach((x, i) => {
       if (!x) return; fontes[x.fonte] += 1;
       if (x.greve) diasGreve.push(x.data);
+      if (x.baixa) diasBaixa.push(x.data);
       if (!x.trab) return;
       if (x.conta) D += 1;
       minServ += x.min; minCond += x.cond;
@@ -5544,6 +5559,7 @@ function vistaOrdenado(v, meus) {
       ['Subsídio de escala (18,5%)', Math.round(base0 * 18.5) / 100, true],
       // greve: perde-se a retribuição do dia (8 h × valor-hora), descontada no mês seguinte, como as variáveis
       diasGreve.length ? ['Greve (' + diasGreve.length + ' × 8 h × ' + eur(R) + ')', -diasGreve.length * 8 * R, true, false, false, false, 'greve'] : null,
+      diasBaixa.length ? ['Baixa (' + diasBaixa.length + ' × 8 h × ' + eur(R) + ')', -diasBaixa.length * 8 * R, true, false, false, false, 'baixa'] : null,
       ['Deslocação/itinerância (' + D + ' dias × ' + eur(P.deslocacao) + ')', D * P.deslocacao, true, false, true],
       REV ? ['Prémio de produtividade (' + D + ' dias × ' + eur(P.premioProd) + ')', premio, true, false, true] : ['Prémio de condução (' + D + ' dias, ' + pt(minCond / 60) + ' h a conduzir)', premio, true, false, true],
       ['Horas além das 9 h por dia (' + pt(hExtra) + ' h × ' + eur(R * 1.25) + ')', hExtra * R * 1.25, true, true, true],
@@ -5596,7 +5612,7 @@ function vistaOrdenado(v, meus) {
     const quota = fixo * P.sindicato / 100;
     const liquido = bruto - ss - irs.v - quota;
     const previsto = fontes.Previsto + fontes.Alterado > 0;
-    return {kPago, kT, D, hExtra, pbs, rep, nN, nDD, minServ, minCond, itens, subs, bruto, sujeito, ss, irs, quota, liquido, fontes, previsto, ds, greve: {dias: diasGreve, dia: 8 * R}, atr: {min: atrMin, nt: atrNt, cond: atrCond, dias: atrDias, lidos: atrLidos}};
+    return {kPago, kT, D, hExtra, pbs, rep, nN, nDD, minServ, minCond, itens, subs, bruto, sujeito, ss, irs, quota, liquido, fontes, previsto, ds, greve: {dias: diasGreve, dia: 8 * R}, baixa: {dias: diasBaixa, dia: 8 * R}, atr: {min: atrMin, nt: atrNt, cond: atrCond, dias: atrDias, lidos: atrLidos}};
   };
   // ---------- desenho ----------
   const pagos = []; for (let k = mesMais(kIni, 1); k <= mesMais(kFim, 1); k = mesMais(k, 1)) pagos.push(k);
@@ -5652,12 +5668,17 @@ function vistaOrdenado(v, meus) {
         ...[[x.D, 'dias'], [pt(x.minServ / 60), 'h serviço'], REV ? [pt(x.hExtra), 'h além 9 h'] : [pt(x.minCond / 60), 'h condução'], [pt(x.nN + x.nDD), 'h noturnas'], [x.pbs, 'PBS'], [x.rep, 'repousos']]
           .map(([n, l]) => el('div', {}, el('b', {textContent: String(n)}), el('span', {textContent: l})))),
       el('div', {className: 'pom-bl'}, el('div', {className: 'pom-bt', textContent: 'Abonos'}),
-        ...x.itens.filter((i) => i[6] !== 'greve' && Math.abs(i[1]) > 0.004).map((i) => linhaV(i[0], eur(i[1]))),
-        linhaV(x.greve.dias.length ? 'Total dos abonos' : 'Bruto', eur(x.bruto + x.greve.dias.length * x.greve.dia), 'pord-sep')),
+        ...x.itens.filter((i) => i[6] !== 'greve' && i[6] !== 'baixa' && Math.abs(i[1]) > 0.004).map((i) => linhaV(i[0], eur(i[1]))),
+        linhaV(x.greve.dias.length || x.baixa.dias.length ? 'Total dos abonos' : 'Bruto', eur(x.bruto + (x.greve.dias.length + x.baixa.dias.length) * x.greve.dia), 'pord-sep')),
       // aba Greve: cada dia de greve de mês do trabalho não se recebe (8 h × valor-hora), sai do bruto
       x.greve.dias.length ? el('div', {className: 'pom-bl'}, el('div', {className: 'pom-bt', textContent: 'Greve'}),
         ...x.greve.dias.map((d) => linhaV(fmtDia(d) + ' · dia não pago (8 h × ' + eur(x.greve.dia / 8) + ')', '−' + eur(x.greve.dia))),
         linhaV('Descontado por greve (' + x.greve.dias.length + ' dia' + (x.greve.dias.length > 1 ? 's' : '') + ')', '−' + eur(x.greve.dias.length * x.greve.dia), 'pord-sep'),
+        x.baixa.dias.length ? '' : linhaV('Bruto', eur(x.bruto), 'pord-sep')) : '',
+      // baixa: os 3 primeiros dias de cada uma saem do bruto, como a greve
+      x.baixa.dias.length ? el('div', {className: 'pom-bl'}, el('div', {className: 'pom-bt', textContent: 'Baixa'}),
+        ...x.baixa.dias.map((d) => linhaV(fmtDia(d) + ' · dia não pago (8 h × ' + eur(x.baixa.dia / 8) + ')', '−' + eur(x.baixa.dia))),
+        linhaV('Descontado por baixa (' + x.baixa.dias.length + ' dia' + (x.baixa.dias.length > 1 ? 's' : '') + ')', '−' + eur(x.baixa.dias.length * x.baixa.dia), 'pord-sep'),
         linhaV('Bruto', eur(x.bruto), 'pord-sep')) : '',
       el('div', {className: 'pom-bl'}, el('div', {className: 'pom-bt', textContent: 'Descontos'}),
         linhaV('Segurança Social (' + pt(P.ss) + '% de ' + eur(x.sujeito) + ')', '−' + eur(x.ss)),
@@ -5669,7 +5690,7 @@ function vistaOrdenado(v, meus) {
         linhaV('Líquido', eur(x.liquido), 'pord-sep pom-fim')),
       bDias, dias,
       x.kT >= ATR_INICIO.slice(0, 7) ? el('p', {className: 'nota', textContent: 'Atrasos dos comboios (IP): ' + (x.atr.lidos ? x.atr.lidos + ' dias com atrasos lidos' + (x.atr.dias ? ', ' + x.atr.dias + ' com tempo a mais' : ', nenhum com tempo a mais') : 'ainda sem atrasos lidos neste mês') + '. A IP não guarda histórico: só contam os dias desde ' + fmtDia(ATR_INICIO) + '. Conta o atraso do último comboio de cada parte do serviço como tempo além do horário (trabalho suplementar, +75%), o noturno nesse tempo e os minutos a mais a conduzir no prémio. É uma estimativa: o que vale é o registo da empresa.'}) : '',
-      el('p', {className: 'nota', textContent: 'Dias de greve (marcados no calendário) contam 0: não há prémio, deslocação, transporte nem refeição e desconta-se o dia (8 h × valor-hora), no recibo do mês seguinte, como as variáveis. Não entram: acertos, outras faltas, descansos trabalhados futuros. Subsídio de Natal em novembro; de férias no mês antes do teu turno e as médias outra vez no mês das férias (o turno roda 5>1>8>4>9>6>2>7>3>10 de ano para ano); suplementar em dezembro; prémio anual em fevereiro (menos de 200 dias: 0 €; 200 a 220: 560 €; mais de 220: 630 €). IRS pelas tabelas de retenção de 2026 (Continente, Despacho 233-A/2026): descansos trabalhados e horas a mais retêm a metade da taxa efetiva do mês; subsídios retêm à parte, pela tabela sobre o próprio valor; em novembro de 2026 a retenção é metade. Segurança Social 11%.'}));
+      el('p', {className: 'nota', textContent: 'Dias de greve (marcados no calendário) contam 0: não há prémio, deslocação, transporte nem refeição e desconta-se o dia (8 h × valor-hora), no recibo do mês seguinte, como as variáveis. Baixa: os 3 primeiros dias de cada baixa descontam-se da mesma forma; do 4.º dia em diante mantém-se o vencimento fixo e só não há prémios e abonos desses dias. Não entram: acertos, outras faltas, descansos trabalhados futuros. Subsídio de Natal em novembro; de férias no mês antes do teu turno e as médias outra vez no mês das férias (o turno roda 5>1>8>4>9>6>2>7>3>10 de ano para ano); suplementar em dezembro; prémio anual em fevereiro (menos de 200 dias: 0 €; 200 a 220: 560 €; mais de 220: 630 €). IRS pelas tabelas de retenção de 2026 (Continente, Despacho 233-A/2026): descansos trabalhados e horas a mais retêm a metade da taxa efetiva do mês; subsídios retêm à parte, pela tabela sobre o próprio valor; em novembro de 2026 a retenção é metade. Segurança Social 11%.'}));
   };
   // campos das definições (iguais para todos)
   const campos = REV ? [['deslocacao', 'Deslocação por dia'], ['ajuda18', 'Repouso fora até 18 h'], ['ajuda30', 'Repouso fora mais de 18 h'], ['premioProd', 'Prémio de produtividade por dia (revisão 6,20 · bilheteira 7,50)']]
