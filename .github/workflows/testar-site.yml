@@ -18,6 +18,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Lista de ficheiros e versão
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          # no main compara com a versão que estava publicada; nos outros ramos, com o ponto em que saíram do main
+          if [ "$GITHUB_REF" = refs/heads/main ]; then base=$ANTES; else base=$(git merge-base origin/main HEAD); fi
+          bash .github/vigilante/ficheiros.sh "$base"
+
+      - name: Nomes que não existem
+        run: |
+          npm install --no-save --no-audit --no-fund eslint@9 globals@16 >/dev/null
+          node .github/vigilante/nomes.cjs
 
       - name: Preparar browser
         run: |

@@ -38,7 +38,7 @@ jobs:
             online=$(curl -fsSL -H 'Cache-Control: no-cache' "https://h102.pt/?v=$(date +%s)" | grep -o 'versão [^ <]*' | head -1 | cut -d' ' -f2 || true)
             echo "Tentativa $i: online '$online', esperada '$esperada'"
             if [ "$online" = "$esperada" ]; then
-              for f in privacidade.html termos.html sw.js manifest.webmanifest icones/icon-180.png icones/icon-192.png icones/icon-512.png imagens/comboio.jpg; do
+              for f in css/app.css $(grep -oE "'js/[a-z0-9-]+\.js'" index.html | tr -d "'") privacidade.html termos.html sw.js manifest.webmanifest icones/icon-180.png icones/icon-192.png icones/icon-512.png imagens/comboio.jpg; do
                 curl -fsS -o /dev/null "https://h102.pt/$f?v=$(date +%s)" || { echo "Falta $f no site"; echo "erro=Falta o ficheiro $f no site" >> "$GITHUB_OUTPUT"; exit 1; }
               done
               echo "Tudo certo."
