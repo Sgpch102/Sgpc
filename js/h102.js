@@ -131,10 +131,11 @@ const H102 = (() => {
       if (x.servico.startsWith('PT')) x.ap_local = inicio(x);
       x.dormida_fora = trab && fora(x.ret_local) ? 1 : 0;   // acaba fora: dorme fora nessa noite
       x.inicio_fora = trab && fora(x.ap_local) ? 1 : 0;     // começa fora: dormiu fora na noite anterior
-      // às 00:00 ainda vinha em viagem da véspera: a dormida é onde acaba esse primeiro período (em casa não conta)
-      if (x.inicio_fora && /^PT \d\[00:00/.test(x.servico) && x.partes.length) {
-        const fim = (tira(x.partes[0].texto).match(/\b[A-Z]{3}\b/g) || []).pop();
-        if (fim && (!fora(fim) || x.partes.length === 1)) x.inicio_fora = 0; else if (fim) x.ap_local = fim;
+      // às 00:00 ainda vinha em serviço da véspera: a dormida é onde acaba esse primeiro período (em casa não conta)
+      if (trab && /^PT \d\[00:00/.test(x.servico) && x.partes.length) {
+        const p1 = tira(x.partes[0].texto);
+        const fim = (p1.match(/\b[A-Z]{3}\b/g) || []).pop() || (/^RG(16|36)830\b/.test(p1) ? 'FFO' : '');   // 16830 e 36830 acabam na Figueira da Foz
+        if (fim && fora(fim) && x.partes.length > 1) { x.inicio_fora = 1; x.ap_local = fim; } else if (fim) x.inicio_fora = 0;
       }
     }
     return rows;
