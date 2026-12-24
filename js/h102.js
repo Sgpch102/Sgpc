@@ -78,7 +78,8 @@ const H102 = (() => {
       else { tipo = 'Escalado'; cod = r.rot; rotef = r.rot; }
       const dig = /^\d+$/.test(rotef);
       // fim da véspera + serviço de hoje já alterado (ROT. 74^ com PT próprio): o PT do H102 substitui a rotação base, não se soma
-      const proprio = tipo === 'Fim do serviço da véspera' && /PT \d\[.*ROT\. \w+\^+\s*PT \d\[/.test(txt);
+      // só fim da véspera ("<-59" com PT, sem outra rotação): também só conta o PT do H102, a rotação base não se junta
+      const proprio = tipo === 'Fim do serviço da véspera' && (/PT \d\[.*ROT\. \w+\^+\s*PT \d\[/.test(txt) || (pts.length > 0 && !cod.includes(' / ')));
       if (proprio) {
         servico = tira(txt); partes = ptparts(txt);
       } else if (pts.length && tipo === 'Fim do serviço da véspera' && dig) {
@@ -97,7 +98,7 @@ const H102 = (() => {
       }
       let ap = '', ret = ''; const hor = pts.map(([a, b]) => a + '–' + b);
       if (proprio) {
-        const cods = (servico.slice(servico.lastIndexOf('^ PT ')).match(/\b[A-Z]{3}\b/g) || []);
+        const cods = (servico.slice(Math.max(0, servico.lastIndexOf('^ PT '))).match(/\b[A-Z]{3}\b/g) || []);
         if (cods.length) ret = cods[cods.length - 1];
       } else if (!pts.length || tipo === 'Fim do serviço da véspera') {
         if (dig && r.escala === 'M20' && tipo !== 'Ausência') {
