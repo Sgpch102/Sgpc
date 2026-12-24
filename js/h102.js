@@ -131,6 +131,11 @@ const H102 = (() => {
       if (x.servico.startsWith('PT')) x.ap_local = inicio(x);
       x.dormida_fora = trab && fora(x.ret_local) ? 1 : 0;   // acaba fora: dorme fora nessa noite
       x.inicio_fora = trab && fora(x.ap_local) ? 1 : 0;     // começa fora: dormiu fora na noite anterior
+      // às 00:00 ainda vinha em viagem da véspera: a dormida é onde acaba esse primeiro período (em casa não conta)
+      if (x.inicio_fora && /^PT \d\[00:00/.test(x.servico) && x.partes.length) {
+        const fim = (tira(x.partes[0].texto).match(/\b[A-Z]{3}\b/g) || []).pop();
+        if (fim && (!fora(fim) || x.partes.length === 1)) x.inicio_fora = 0; else if (fim) x.ap_local = fim;
+      }
     }
     return rows;
   }
