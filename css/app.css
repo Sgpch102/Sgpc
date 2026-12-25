@@ -260,7 +260,7 @@ html.claro .mat-u{color:#1d4ed8}html.claro .mat-li{color:#b45309}html.claro .mat
 .dock-ic{display:block;width:60px;height:60px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .12s}.dock-ic svg{display:block;width:100%;height:100%}.dock-b:active .dock-ic{transform:scale(.9)}
 .dock-l{font-size:.66rem;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.5)}.dock-b.on .dock-l{color:#4ade80}
 html.claro .dock{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08)}html.claro .dock-b{color:#111}html.claro .dock-l{text-shadow:none}html.claro .dock-b.on .dock-l{color:#149944}
-body.com-dock{padding-bottom:calc(152px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(100px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}/* Ferroviário aberto: a barra de baixo, o Voltar e a casinha continuam visíveis por cima da página */body.fer-pg-aberta .dock{z-index:72}body.fer-pg-aberta .voltar-fab,body.fer-pg-aberta .casa-fab{z-index:73}body.com-dock .fer-pg{padding-bottom:calc(148px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}body.com-dock.teclado .fer-pg{padding-bottom:calc(var(--kb, 0px) + 96px)}
+body.com-dock{padding-bottom:calc(152px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(100px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}/* Ferroviário aberto: a barra de baixo, o Voltar e a casinha continuam visíveis por cima da página */body.fer-pg-aberta .dock{z-index:72}body.fer-pg-aberta .voltar-fab,body.fer-pg-aberta .casa-fab{z-index:73}body.com-dock .fer-pg{padding-bottom:calc(148px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}body.com-dock.teclado .fer-pg{padding-bottom:calc(var(--kb, 0px) + 10px)}
 body.com-dock .fer-b,body.com-dock .fer-dica{display:none!important}body.com-dock .fer-p{bottom:calc(92px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));height:min(560px,calc(100vh - 140px))}
 .voltar-fab:active{transform:scale(.96)}.voltar-fab[hidden]{display:none}
 .casa-fab{position:fixed;left:calc(112px + env(safe-area-inset-left));bottom:calc(101px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));z-index:60;width:42px;height:34px;padding:6px 10px;border-radius:8px;border:2px solid #d1d5db;background:#fff;color:#111;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -295,7 +295,6 @@ html.claro .rot-n{color:#15803d!important}html.claro .rot-d{color:#a00e0e!import
 /* a linha do Nº tem sempre a mesma altura, para o menu não mexer a cada algarismo */
 .prot-l{align-items:center;min-height:80px;box-sizing:border-box}.prot-q{height:52px;box-sizing:border-box}.prot-res .popc{flex-direction:column;justify-content:center;gap:1px;height:72px;padding:2px 6px;line-height:1.25;border-bottom:0}.prot-res .popc b{white-space:nowrap}.prot-msg{min-height:1.4em}
 .pdet-caixa.livre,.pdet-caixa.cresce{height:auto;overflow:visible}.pdet-caixa.rola{overflow-y:auto;scrollbar-width:none}.pdet-caixa.rola::-webkit-scrollbar{display:none}.casa-fab:active{transform:scale(.94)}
-body.teclado .casa-fab{bottom:calc(var(--kb, 0px) + 51px)}
 .voltar-b{background:#fff!important;color:#111!important;border-color:#d1d5db!important;font-weight:700;font-size:1rem;padding:10px 16px}
 html.claro .psv-t .psv-ts,html.claro .psv-tr{color:#a16207}html.claro .psv-t .psv-tn{color:#149944}
 .psv-res{display:flex;flex-direction:column;max-height:300px;overflow-y:auto}.psv-res:empty{display:none}
@@ -625,11 +624,8 @@ html.claro .pq-sel .pq-g .pq-l{border:0!important;border-bottom:1px solid #c9c9c
 .pq-lab{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0;margin-top:8px}.pq-lab .pq-dia{box-sizing:border-box;min-width:0;max-width:100%}.pq-lab small{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:#9CA3AF}.pq-lab .pq-dia{width:100%}
 /* iPhone: os campos de dia e hora não saem do cartão */
 .pq-lab input[type=date],.pq-lab input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;box-sizing:border-box;min-height:38px}
-/* com o teclado aberto: barra de baixo mais pequena, encostada por cima do teclado */
-body.teclado .dock{bottom:calc(var(--kb, 0px) + 4px);padding:5px 6px 4px;border-radius:20px;transition:none}
-body.teclado .dock-ic{width:30px;height:30px;border-radius:8px;box-shadow:none}
-body.teclado .dock-l{display:none}
-body.teclado .voltar-fab{bottom:calc(var(--kb, 0px) + 50px)}
+/* com o teclado aberto: a barra de baixo, os tracinhos, o Voltar e a casinha saem da frente (nas pesquisas ficam a seta e a casinha) */
+body.teclado :is(.dock,.menu-w.flutua),body.teclado:not(.a-procurar) :is(.voltar-fab,.casa-fab){visibility:hidden}
 .pq-lst{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:60vh;overflow-y:auto;overscroll-behavior:contain}
 .pq-lst .pq-cab{position:sticky;top:0;z-index:1;background:var(--bg2)}
 .sobre-d summary{cursor:pointer;list-style:none}.sobre-d summary::-webkit-details-marker{display:none}.sobre-d summary h2{display:inline;margin:0}.sobre-d summary::after{content:" ▾";color:var(--mut)}.sobre-d[open] summary::after{content:" ▴"}.sobre p,.sobre li{line-height:1.45}.sobre h3{font-size:.95rem;margin:14px 0 4px}.sobre ul{padding-left:18px;margin:6px 0}.sobre li{margin:4px 0}.sobre-aviso{border-left:3px solid var(--am);padding-left:10px}.sobre a{color:inherit}.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}#l-sobre-c{margin-top:12px;text-align:left}#l-sobre-c .card{padding:12px}
@@ -840,6 +836,7 @@ body.a-procurar :is(.dock,.menu-w.flutua,.fer-b,.fer-dica){visibility:hidden}
 /* ficam só a seta para trás e a casinha, numa linha logo acima do teclado (a lista acaba antes delas) */
 body.a-procurar .voltar-fab{bottom:calc(var(--kb, 0px) + 6px);width:48px;padding:0;font-size:0}body.a-procurar .voltar-fab::before{content:"←";font-size:1.3rem;line-height:1}
 body.a-procurar .casa-fab{bottom:calc(var(--kb, 0px) + 7px);left:calc(72px + env(safe-area-inset-left))}
+body.a-procurar :is(.voltar-fab,.casa-fab){transition:none}
 body.a-procurar #vista{padding-bottom:75vh}
 body.a-procurar #vista>:has(input[type=search]:focus)~*,body.a-procurar .pq-sel:has(input[type=search]:focus)~*,body.a-procurar #vista section :has(.pq-sel input[type=search]:focus)~*{visibility:hidden}
 body.a-procurar .pqf:has(input[type=search]:focus) input[type=date]{display:none}
