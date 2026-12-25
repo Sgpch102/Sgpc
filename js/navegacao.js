@@ -162,26 +162,32 @@ function montarDock() {
 })();
 // o ícone do calendário mostra sempre o dia de hoje (também com a app aberta de um dia para o outro)
 setInterval(() => { if ($('dock')) montarDock(); }, 60000);
-// teclado do telemóvel: a barra de baixo acompanha o teclado (o iPhone encolhe só a área visível)
+// teclado do telemóvel: enquanto se escreve, a barra de baixo, os tracinhos, o Voltar e a casinha saem da frente.
+// (Não dá para os colar ao teclado: a página mexe-se primeiro e eles só vão atrás, por isso pareciam dançar.)
 (() => {
   const vv = window.visualViewport; if (!vv) return;
   let raf = 0;
+  // o iPhone e o Chrome encolhem só a área visível; outros Android encolhem a página toda. Nos dois casos a altura
+  // à vista fica bem menor do que a maior já vista com esta largura (a largura muda ao rodar o telemóvel)
+  const maior = {};
+  const alturaVista = () => vv.height * (vv.scale || 1);   // sem contar com a ampliação com os dedos
+  const aEscrever = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable) && !['button', 'checkbox', 'radio'].includes(a.type); };
   const ajustar = () => {
     raf = 0;
-    const tapa = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
-    const a = document.activeElement;
-    const escrever = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable) && !['button', 'checkbox', 'radio'].includes(a.type);
-    const aberto = tapa > 120 || (escrever && window.innerHeight - vv.height > 120);
+    const h = alturaVista(), w = window.innerWidth; maior[w] = Math.max(maior[w] || 0, h);
+    const aberto = aEscrever() && maior[w] - h > 120;
     document.body.classList.toggle('teclado', aberto);
-    document.documentElement.style.setProperty('--kb', (aberto ? tapa : 0) + 'px');
+    document.documentElement.style.setProperty('--kb', (aberto ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)) : 0) + 'px');
   };
   const pedir = () => { if (!raf) raf = requestAnimationFrame(ajustar); };
-  vv.addEventListener('resize', pedir); vv.addEventListener('scroll', pedir);
+  vv.addEventListener('resize', pedir); vv.addEventListener('scroll', pedir); addEventListener('resize', pedir);
   document.addEventListener('focusin', () => setTimeout(pedir, 50)); document.addEventListener('focusout', () => setTimeout(pedir, 150));
+  pedir();   // guarda já a altura sem teclado
   // ao escrever, o campo fica ao centro da parte visível (entre a barra de cima e o teclado), com um só movimento:
   // centra logo ao tocar, já a contar com o teclado (altura da última vez), para o telemóvel não ter de mexer na página;
-  // quando o teclado acaba de abrir só corrige se ficou mesmo fora do centro (a primeira vez, sem altura guardada)
-  let alvo = null, tCampo = 0, baseH = 0;
+  // quando o teclado acaba de abrir corrige no máximo uma vez, e só se ficou mesmo fora do centro (a primeira vez, sem
+  // altura guardada). Mais do que uma vez não: o telemóvel também mexe na página e os dois ficavam a puxar por ela sem parar
+  let alvo = null, tCampo = 0, baseH = 0, acertado = false;
   const lerKb = () => { try { return +localStorage.getItem('kb-h') || 0; } catch (e) { return 0; } };
   const tecladoAberto = () => document.body.classList.contains('teclado') || (baseH && baseH - vv.height > 120);
   // pesquisa com lista de nomes (Serviço, Procurar colaborador, colegas, estações): o campo sobe para o topo, as barras
@@ -207,13 +213,15 @@ setInterval(() => { if ($('dock')) montarDock(); }, 60000);
     if (Math.abs(r.top - alvoY) <= (prever || listaAtual ? 8 : 60)) return;
     window.scrollBy({top: r.top - alvoY, behavior: suave ? 'smooth' : 'instant'});
   };
+  const acertar = () => { if (!acertado && tecladoAberto()) { acertado = true; centrar(false, !listaAtual); } medirLista(); };
+  document.addEventListener('touchmove', () => { acertado = true; }, {passive: true});   // quem desliza com o dedo é que manda
   document.addEventListener('focusin', (e) => {
     const a = e.target; if (!a || !(a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') || ['button', 'checkbox', 'radio', 'date', 'time'].includes(a.type)) return;
     if (!matchMedia('(pointer: coarse)').matches) return;   // só no telemóvel (com teclado no ecrã)
     clearTimeout(tCampo); const ja = tecladoAberto(); if (!ja) baseH = vv.height;
-    alvo = a; clearTimeout(tFim); const l = listaDe(a); if (l !== listaAtual) { fimProcura(); listaAtual = l; } document.body.classList.toggle('a-procurar', !!l);
+    alvo = a; acertado = false; clearTimeout(tFim); const l = listaDe(a); if (l !== listaAtual) { fimProcura(); listaAtual = l; } document.body.classList.toggle('a-procurar', !!l);
     centrar(!ja, ja && !l); medirLista();
-    tCampo = setTimeout(() => { if (tecladoAberto()) centrar(false, !listaAtual); medirLista(); }, 900);
+    tCampo = setTimeout(acertar, 900);
   });
   document.addEventListener('focusout', () => { setTimeout(() => { if (!tecladoAberto()) baseH = 0; }, 400); });
   vv.addEventListener('resize', () => {
@@ -221,7 +229,7 @@ setInterval(() => { if ($('dock')) montarDock(); }, 60000);
     clearTimeout(tCampo);
     tCampo = setTimeout(() => {
       if (baseH && baseH - vv.height > 120) { try { localStorage.setItem('kb-h', String(Math.round(baseH - vv.height))); } catch (e) { /* nada */ } }
-      centrar(false, !listaAtual); medirLista();
+      acertar();
     }, 300);
   });
 })();
