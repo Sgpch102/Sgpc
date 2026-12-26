@@ -163,19 +163,56 @@ function saidaEscrita(p, meu) {
   if ((v && u.hora === v.hora && u.loc === v.loc && f.cod === trabalhoFinal(v.resto).cod) || /Resv|Reserva/i.test(u.resto)) return null;
   return {loc: u.loc, hora: horaMin(minHora(u.hora) + MARGEM_SAIDA + f.min), contas: true};
 }
-// horas do dia no cartão: entrada e saída, com a saída certa quando o serviço passa a meia-noite ou foi reescrito
-function horasDoCartao(p, nova) {
-  const t = resumoDia(p);
-  if (p.real) {
-    if (!/\d{1,2}:\d{2}\s*$/.test(t)) return t;
-    if (nova) return t.replace(/\d{1,2}:\d{2}\s*$/, nova.hora);
-    if (!/[–-]\s*24:00\s*$/.test(t)) return t;
-    // o mapa corta o serviço às 24:00: o fim está no mapa do dia seguinte ou na escala
-    const am = S.dados.find((r) => r.matricula === p.mat && r.data === somaDias(p.data, 1)), m = am && /^00:00[–-](\d{1,2}:\d{2})/.exec(String(am.horario || ''));
-    const f = m ? m[1] : (/^\d+$/.test(String(p.real.rot_efetiva || '')) && (H102.saida(p.real.rot_efetiva, p.data) || {}).hora);
-    return f ? t.replace(/24:00\s*$/, f) : t;
+// o dia do H102 partido como a escala: o fim da véspera (cont) e o serviço do dia, cada um com local e hora de entrada e de saída.
+// O mapa só traz "00:00–02:04 + 13:36–20:36" e repete a rotação base ("; ROT. 42: …") quando o serviço foi alterado: conta cada parte uma vez.
+function partesReais(p) {
+  const r = p.real, pares = [...String(r.horario || '').matchAll(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/g)].map((m) => ({ini: m[1].padStart(5, '0'), fim: m[2].padStart(5, '0')}));
+  if (!pares.length) return [];
+  const [pt, ...rot] = String(r.servico || '').split(/\s*;\s*ROT\. \w+:\s*/), temPT = /PT \d+\[/.test(pt);
+  const limpo = (t) => t.replace(/^[\s;^]+|[\s;^]+$/g, '');
+  const txts = (temPT ? pt.split(/PT \d+\[[^\]]*\]\s*=\s*/).slice(1) : pt.split(/\s+;\s+/)).concat(rot.flatMap((t) => t.split(/\s+;\s+/))).map(limpo);
+  const certo = txts.length === pares.length && txts.every(Boolean);
+  const fimM = (x) => minHora(x.fim) <= minHora(x.ini) ? minHora(x.fim) + 1440 : minHora(x.fim);
+  const l = [];
+  pares.forEach((x, i) => { if (!l.some((y) => minHora(x.ini) < fimM(y) && minHora(y.ini) < fimM(x))) l.push({...x, txt: certo ? txts[i] : ''}); });
+  l.sort((x, y) => minHora(x.ini) - minHora(y.ini));
+  const ontem = S.dados.find((y) => y.matricula === p.mat && y.data === somaDias(p.data, -1));
+  const cont = l[0].ini === '00:00' && (l.length > 1 || !r.ap_local || /^Fim/.test(String(r.tipo || '')) || /[–-]\s*(24:00|00:00)\s*$/.test(String((ontem && ontem.horario) || '')));
+  const rotN = /^\d+$/.test(String(r.rot_efetiva || '')) ? String(r.rot_efetiva) : '';
+  const ultLoc = (t) => (t.match(/\b[A-Z]{3}\b/g) || []).filter((x) => x !== 'ROT').pop() || (/RG[13]6830\b/.test(t) ? 'FFO' : '');   // 16830 e 36830 acabam na Figueira da Foz
+  l.forEach((x, i) => {
+    x.cont = cont && !i; x.ap = x.cont ? '' : i ? l[i - 1].ret : r.ap_local || '';
+    // depois do fim da véspera começa onde dormiu; se acabou em casa (ou perto), começa em Coimbra. Nos outros depósitos vale o local do mapa
+    if (cont && i === 1) x.ap = !x.ap || !escCoimbra() ? r.ap_local || x.ap : SEM_REPOUSO.has(x.ap) ? 'COB' : x.ap;
+    const t = x.cont && rotN && H102.service(rotN, p.data).find((y) => !y.ap_hora && y.ret_hora);
+    x.ret = i === l.length - 1 ? r.ret_local || ultLoc(x.txt) : ultLoc(x.txt) || (t ? t.ret_local : '');
+  });
+  // de onde vinha o comboio da véspera, para as horas dele: o mapa às vezes traz esse local como o de início do dia
+  if (cont && r.ap_local && r.ap_local !== l[0].ret) l[0].de = r.ap_local;
+  const u = l[l.length - 1];
+  if (u.fim === '24:00' || (u.fim === '00:00' && u.ini !== '00:00')) {   // o mapa corta às 24:00: o fim está no mapa do dia seguinte ou na escala
+    const am = S.dados.find((y) => y.matricula === p.mat && y.data === somaDias(p.data, 1)), q = am ? partesReais({real: am, data: am.data, mat: p.mat})[0] : null;
+    const s = rotN ? H102.saida(rotN, p.data) : null;
+    if (q && q.cont) { u.passou = true; u.fim = q.fim; u.ret = q.ret || (s && s.loc) || u.ret; } else if (s && s.passou) { u.passou = true; u.fim = s.hora; u.ret = s.loc; }
   }
-  return nova && t.includes('→') ? t.replace(/→.*$/, '→ ' + (nova.loc + ' ' + nova.hora).trim()) : t;
+  return l;
+}
+// uma parte do serviço por extenso: entrada, comboios com horas e saída (a que passa a meia-noite diz isso, como na escala)
+const partesTexto = (p) => p.real ? partesReais(p).map((x) => ({ent: x.cont ? 'Continua da véspera' : (x.ap + ' ' + x.ini).trim(), txt: x.txt && H102.anotar(x.txt, x.ap || x.de || 'COB'), sai: x.passou ? 'passa da meia-noite' : (x.ret + ' ' + x.fim).trim()}))
+  : (p.partes || []).map((x) => ({ent: x.ap_hora ? (x.ap_local || 'COB') + ' ' + x.ap_hora : 'Continua da véspera', txt: H102.anotar(x.servico, x.ap_local || 'COB'), sai: x.ret_hora ? (x.ret_local || '') + ' ' + x.ret_hora : 'passa da meia-noite'}));
+const quadroParte = (x) => el('div', {className: 'pserv'}, el('b', {}, comHoras(x.ent + ' · ')), comHoras(x.txt), el('b', {}, comHoras(' · ' + x.sai)));
+// horas do dia no cartão, sempre "COB 13:36 → COB 20:36": a entrada do serviço do dia (o fim da véspera vem por baixo) e a saída certa,
+// também quando passa a meia-noite ou foi reescrito. Com dois serviços no mesmo dia (a 59) aparecem os dois
+function horasDoCartao(p, nova) {
+  let t = resumoDia(p); const de = (loc, h) => ((loc || '') + ' ' + h).trim();
+  if (p.real && /^\d{1,2}:\d{2}/.test(t)) {
+    const l = partesReais(p), hoje = l.filter((x) => !x.cont); if (!l.length) return t;
+    t = hoje.length ? hoje.map((x) => de(x.ap, x.ini) + ' → ' + de(x.ret, x.fim)).join(' + ') : '→ ' + de(l[0].ret, l[0].fim);
+  } else if (!p.real && !p.sit) {
+    const hoje = (p.partes || []).filter((x) => x.ap_hora);
+    if (hoje.length > 1 && p.fim) t = hoje.map((x, i) => de(x.ap_local, x.ap_hora) + ' → ' + (i === hoje.length - 1 ? de(p.fim.loc, p.fim.hora) : de(x.ret_local, x.ret_hora))).join(' + ');
+  }
+  return nova && t.includes('→') ? t.replace(/→[^→]*$/, '→ ' + de(nova.loc, nova.hora)) : t;
 }
 // detalhe completo do dia (entrada, serviço com horas dos comboios, saída)
 // o mesmo dia há um ano (limite do servidor: current_date - 1 year)
@@ -187,8 +224,9 @@ function servicoBase(p) {
 }
 // o mesmo serviço como aparece no ecrã, para a pessoa editar
 function servicoTexto(p) {
-  if (p.real) { const t = servicoBase(p); return t ? H102.anotar(t, p.real.ap_local || 'COB') : ''; }
-  return (p.partes || []).map((x) => (x.ap_hora ? (x.ap_local || 'COB') + ' ' + x.ap_hora : 'Continua da véspera') + ' · ' + H102.anotar(x.servico, x.ap_local || 'COB') + ' · ' + (x.ret_hora ? (x.ret_local || '') + ' ' + x.ret_hora : 'passa da meia-noite')).join('\n');
+  const l = partesTexto(p);
+  if (p.real && !(l.length && l.every((x) => x.txt))) { const t = servicoBase(p); return t ? H102.anotar(t, p.real.ap_local || 'COB') : ''; }
+  return l.map((x) => x.ent + ' · ' + x.txt + ' · ' + x.sai).join('\n');
 }
 // o texto escrito vale para a rotação em que foi escrito: se a pessoa trocar ou alterar o dia, aparece o serviço novo
 const rotChave = (p) => p.sit ? 'sit:' + p.sit : p.alterado ? 'rot:' + p.pos : '';
@@ -276,7 +314,7 @@ function detalheDia(p, grande) {
     const era = el('div', {className: 'nota pera'}); box.append(era);
     quemTemRotacao(+p.pos, p.data).then((t) => { era.textContent = t ? 'Serviço ' + p.pos + ' era de ' + t + '.' : ''; });
   }
-  if (p.alterado && p.h102) box.append(el('div', {className: 'nota', textContent: 'No H102 aparece: ' + (resumoDia({real: p.h102}) || p.h102.codigo || '—') + '. Fica a tua alteração.'}));
+  if (p.alterado && p.h102) box.append(el('div', {className: 'nota', textContent: 'No H102 aparece: ' + (horasDoCartao({data: p.data, mat: p.mat, real: p.h102}) || p.h102.codigo || '—') + '. Fica a tua alteração.'}));
   if (S.avisoTroca && S.avisoTroca.data === p.data) { box.append(el('div', {className: 'paviso', textContent: S.avisoTroca.txt})); }
   const nova = meu ? saidaEscrita(p, meu) : null;
   box.append(el('div', {className: grande ? 'pdet-h' : 'pdet-hs'}, comHoras(horasDoCartao(p, nova))), ed);
@@ -289,16 +327,14 @@ function detalheDia(p, grande) {
     if (p.real ? num(p.real.dormida_fora) : p.rep) box.append(el('div', {className: 'prep', textContent: p.real ? 'Repouso fora' : 'REPOUSO F/S'}));
   } else if (p.real) {
     const txt = servicoBase(p);
-    if (txt) box.append(el('div', {className: 'pserv'}, comHoras(H102.anotar(txt, p.real.ap_local || 'COB'))));
+    const l = txt ? partesTexto(p) : [];
+    if (l.length && l.every((x) => x.txt)) box.append(...l.map(quadroParte));
+    else if (txt) box.append(el('div', {className: 'pserv'}, comHoras(H102.anotar(txt, p.real.ap_local || 'COB'))));
     if (txt || p.real.comboios) box.append(blocoMaterial(txt + ' ' + (p.real.comboios || ''), p.data));
     if (p.real.observacoes) box.append(el('div', {className: 'nota', textContent: p.real.observacoes}));
     if (num(p.real.dormida_fora)) box.append(el('div', {className: 'prep', textContent: 'Repouso fora'}));
   } else {
-    for (const x of p.partes) {
-      const ent = x.ap_hora ? (x.ap_local || 'COB') + ' ' + x.ap_hora : 'Continua da véspera';
-      const sai = x.ret_hora ? (x.ret_local || '') + ' ' + x.ret_hora : 'passa da meia-noite';
-      box.append(el('div', {className: 'pserv'}, el('b', {}, comHoras(ent + ' · ')), comHoras(H102.anotar(x.servico, x.ap_local || 'COB')), el('b', {}, comHoras(' · ' + sai))));
-    }
+    box.append(...partesTexto(p).map(quadroParte));
     box.append(blocoMaterial((p.partes || []).map((x) => x.servico || '').join(' - '), p.data));
     if (p.rep) box.append(el('div', {className: 'prep', textContent: 'REPOUSO F/S'}));
   }
