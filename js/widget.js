@@ -47,10 +47,11 @@ function widgetDia(iso, y, usaEscala) {
     const ps = H102.service(String(y.efetiva), iso).filter((z) => z.servico);
     if (ps.some((z) => z.servico === 'Descanso')) return {...base, t: 'folga', titulo: 'Folga', rot};
     if (ps.some((z) => z.servico === 'SUPRA')) return {...base, t: 'supra', titulo: 'SUPRA', rot};
-    const a = ps.find((z) => z.ap_hora); const f = [...ps].reverse().find((z) => z.ret_hora);
+    const a = ps.find((z) => z.ap_hora); const f = H102.saida(y.efetiva, iso);
     const lp = ps.flatMap((z) => [z.ap_hora ? (z.ap_local || 'COB') + ' ' + z.ap_hora + ' entrada' : 'continua da véspera'].concat(widgetPartir(H102.anotar(z.servico, z.ap_local || 'COB')), z.ret_hora ? [(z.ret_local || '') + ' ' + z.ret_hora + ' saída'] : []));
-    if (!a) return {...base, t: 'servico', titulo: String(y.efetiva), rot, horas: f ? 'até ' + f.ret_hora : '', sai: f ? ((f.ret_local || '') + ' ' + f.ret_hora).trim() : '', linhas: lp};
-    de = a.ap_local || 'COB'; ent = a.ap_hora; para = f ? (f.ret_local || '') : ''; sai = f ? f.ret_hora : '';
+    if (f && f.passou) lp.push((f.loc + ' ' + f.hora + ' saída').trim());
+    if (!a) return {...base, t: 'servico', titulo: String(y.efetiva), rot, horas: f ? 'até ' + f.hora : '', sai: f ? (f.loc + ' ' + f.hora).trim() : '', linhas: lp};
+    de = a.ap_local || 'COB'; ent = a.ap_hora; para = f ? f.loc : ''; sai = f ? f.hora : '';
     if (ps.some((z) => z.rep_f)) rep = String(para).toUpperCase();
     linhas = lp;
   } else return base;

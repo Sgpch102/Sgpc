@@ -251,5 +251,12 @@ const H102 = (() => {
     }
     return {min, n, ok};
   }
-  return {lerPdf, construir, dtype, service: serviceVer, serviceCb: service, anotar, ST, emComboio};
+  // onde e a que horas acaba o serviço de uma posição. Quando passa a meia-noite, a escala guarda o fim no dia seguinte
+  // da rotação seguinte (ex.: a 43 acaba às 00:12 na FFO, escrito na 44): vai buscá-lo aí
+  function saida(os, d) {
+    const l = serviceVer(String(os), d).filter((x) => x.servico && x.servico !== 'Descanso' && x.servico !== 'SUPRA'); const u = l[l.length - 1]; if (!u) return null;
+    const f = u.ret_hora ? u : serviceVer(String(+os % Object.keys(ESCALA).length + 1), somaDia(d, 1)).find((x) => !x.ap_hora && x.ret_hora);
+    return f ? {loc: f.ret_local || '', hora: f.ret_hora, passou: f !== u} : null;
+  }
+  return {lerPdf, construir, dtype, service: serviceVer, serviceCb: service, saida, anotar, ST, emComboio};
 })();
