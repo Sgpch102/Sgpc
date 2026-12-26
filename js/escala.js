@@ -42,7 +42,7 @@ function diaPrevisto(mat, d, base) {
   const tipo = sv.includes('Descanso') ? 'Descanso' : sv.includes('SUPRA') ? 'SUPRA' : partes.length ? 'Serviço' : '—';
   const tr = partes.filter((x) => x.servico !== 'Descanso' && x.servico !== 'SUPRA');
   const ini = tr.find((x) => x.ap_hora) || null;
-  const fim = [...tr].reverse().find((x) => x.ret_hora || x.ret_local) || null;
+  const fim = tr.length ? H102.saida(pos, d) : null;
   const rep = tr.some((x) => x.rep_f);
   return {data: d, mat, pos, posPrev, h102, com: tq ? tq.com : null, alterado: !!troca, tipo, partes: tr, ini, fim, rep, real, dt: H102.dtype(d)};
 }
@@ -122,7 +122,47 @@ function resumoDia(p) {
   if (p.sit) return p.sit;
   if (p.real) { const c = categoria(p.real); const hz = String(p.real.horario || ''); if (!/\d{1,2}:\d{2}/.test(hz) && /SUPRA/i.test(hz + ' ' + String(p.real.servico || ''))) return 'SUPRA'; return c === 'Serviço' || c === 'PBS' ? (p.real.horario || p.real.codigo) : (p.real.motivo || p.real.tipo); }
   if (p.tipo !== 'Serviço') return p.tipo === 'SUPRA' ? 'SUPRA (a indicar)' : p.tipo;
-  return (p.ini ? p.ini.ap_local + ' ' + p.ini.ap_hora : '') + ' → ' + (p.fim ? (p.fim.ret_local || '') + ' ' + (p.fim.ret_hora || '+1 dia') : '');
+  return (p.ini ? p.ini.ap_local + ' ' + p.ini.ap_hora : '') + ' → ' + (p.fim ? (p.fim.loc + ' ' + p.fim.hora).trim() : '');
+}
+// último comboio de um texto de serviço e a hora a que acaba. Vale a hora escrita ao lado ("16830 FFO [23:03–00:02]", "16830 FFO às 23:00");
+// sem hora, a do horário. PR, RB, ET e RG não são viagem.
+function ultimoComboio(txt) {
+  let loc = 'COB', u = null; const H = '(\\d{1,2}[:h]\\d{2})';
+  for (const m of String(txt || '').matchAll(new RegExp('\\b(PR|RB|ET|RG)?(\\d{3,6})(?![\\d:])(?:\\s?s/s)?(?:\\s+([A-Z]{3})\\b)?(?:\\s*(?:às|as)?\\s*\\[?' + H + '(?:\\s*[–-]\\s*' + H + ')?\\]?)?', 'g'))) {
+    if (m[1]) continue;
+    let h = m[5] || m[4];
+    if (!h && COMBOIOS[m[2]]) { const j = m[3] ? /–(\d\d:\d\d)/.exec(H102.anotar(m[2] + ' ' + m[3], loc)) : null; const f = j || m[3] ? null : janelaComboio(m[2]); h = j ? j[1] : f ? horaMin(f.fim) : null; }
+    if (m[3]) loc = m[3];
+    if (h) u = {loc: m[3] || '', hora: h.replace('h', ':').padStart(5, '0'), resto: String(txt).slice(m.index + m[0].length)};
+  }
+  return u;
+}
+const horaMin = (n) => String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+// saída escrita no fim do serviço ("… · COB 21:34"), que é também como a escala a mostra
+const RE_SAIDA = /·\s*(?:sa[ií]da\s*)?([A-Z]{3})?\s*(\d{1,2}[:h]\d{2})\s*$/;
+const MARGEM_SAIDA = 15;   // minutos entre a chegada do último comboio e a saída (pedido do Gustavo, 26/12)
+// serviço reescrito com o lápis: a saída que passou a ter, ou null se continua a ser a do mapa ou da escala.
+// Vale a saída que a pessoa escreveu; se só mudou o último comboio, é a chegada dele mais 15 min (com reserva no fim, fica a que estava)
+function saidaEscrita(p, meu) {
+  const orig = servicoTexto(p), a = RE_SAIDA.exec(meu.texto), b = RE_SAIDA.exec(orig);
+  if (a && (!b || a[2] !== b[2] || (a[1] || '') !== (b[1] || ''))) return {loc: a[1] || '', hora: a[2].replace('h', ':').padStart(5, '0')};
+  const u = ultimoComboio(meu.texto), v = ultimoComboio(orig);
+  if (!u || (v && u.hora === v.hora && u.loc === v.loc) || /Resv|Reserva/i.test(u.resto)) return null;
+  return {loc: u.loc, hora: horaMin(minHora(u.hora) + MARGEM_SAIDA), contas: true};
+}
+// horas do dia no cartão: entrada e saída, com a saída certa quando o serviço passa a meia-noite ou foi reescrito
+function horasDoCartao(p, nova) {
+  const t = resumoDia(p);
+  if (p.real) {
+    if (!/\d{1,2}:\d{2}\s*$/.test(t)) return t;
+    if (nova) return t.replace(/\d{1,2}:\d{2}\s*$/, nova.hora);
+    if (!/[–-]\s*24:00\s*$/.test(t)) return t;
+    // o mapa corta o serviço às 24:00: o fim está no mapa do dia seguinte ou na escala
+    const am = S.dados.find((r) => r.matricula === p.mat && r.data === somaDias(p.data, 1)), m = am && /^00:00[–-](\d{1,2}:\d{2})/.exec(String(am.horario || ''));
+    const f = m ? m[1] : (/^\d+$/.test(String(p.real.rot_efetiva || '')) && (H102.saida(p.real.rot_efetiva, p.data) || {}).hora);
+    return f ? t.replace(/24:00\s*$/, f) : t;
+  }
+  return nova && t.includes('→') ? t.replace(/→.*$/, '→ ' + (nova.loc + ' ' + nova.hora).trim()) : t;
 }
 // detalhe completo do dia (entrada, serviço com horas dos comboios, saída)
 // o mesmo dia há um ano (limite do servidor: current_date - 1 year)
@@ -209,7 +249,7 @@ function detalheDia(p, grande) {
           if (novo) S.srv.set(p.data, novo); else S.srv.delete(p.data);
           S.calSel = p.data; S.iniSel = p.data; desenhar();
         });
-        ed.append(el('div', {className: 'pnota-b'}, bG, bC, orig ? bO : '', msg), el('div', {className: 'nota', textContent: 'Só tu vês o que escreves aqui. As horas e o ordenado não mudam.'}));
+        ed.append(el('div', {className: 'pnota-b'}, bG, bC, orig ? bO : '', msg), el('div', {className: 'nota', textContent: 'Só tu vês o que escreves aqui. Se mudares o último comboio, a saída passa a ser a chegada dele mais 15 min. O ordenado não muda.'}));
       }
       mostrarEd(true); ed.querySelectorAll('textarea').forEach((t) => t.cresce());
     });
@@ -225,9 +265,12 @@ function detalheDia(p, grande) {
   }
   if (p.alterado && p.h102) box.append(el('div', {className: 'nota', textContent: 'No H102 aparece: ' + (resumoDia({real: p.h102}) || p.h102.codigo || '—') + '. Fica a tua alteração.'}));
   if (S.avisoTroca && S.avisoTroca.data === p.data) { box.append(el('div', {className: 'paviso', textContent: S.avisoTroca.txt})); }
-  box.append(el('div', {className: grande ? 'pdet-h' : 'pdet-hs'}, comHoras(resumoDia(p))), ed);
+  const nova = meu ? saidaEscrita(p, meu) : null;
+  box.append(el('div', {className: grande ? 'pdet-h' : 'pdet-hs'}, comHoras(horasDoCartao(p, nova))), ed);
   if (meu) {
-    corpo.push(el('div', {className: 'pserv pserv-meu'}, comHoras(meu.texto)), el('div', {className: 'nota', textContent: 'Serviço escrito por ti.'}));
+    // saída recalculada: o fim antigo que ficou no texto dá lugar ao novo
+    const txt = nova && nova.contas ? meu.texto.replace(/·\s*(passa da meia-noite|[A-Z]{3}\s+\d{1,2}:\d{2})\s*$/, '· ' + (nova.loc + ' ' + nova.hora).trim()) : meu.texto;
+    corpo.push(el('div', {className: 'pserv pserv-meu'}, comHoras(txt)), el('div', {className: 'nota', textContent: 'Serviço escrito por ti.'}));
     if (meu.de !== servicoBase(p)) corpo.push(el('div', {className: 'nota', textContent: 'O serviço mudou no mapa: ' + (servicoTexto(p) || 'sem serviço') + '. Fica o que escreveste.'}));
     box.append(...corpo, blocoMaterial(meu.texto, p.data));
     if (p.real ? num(p.real.dormida_fora) : p.rep) box.append(el('div', {className: 'prep', textContent: p.real ? 'Repouso fora' : 'REPOUSO F/S'}));

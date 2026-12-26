@@ -18,7 +18,7 @@ function vistaEntradas(v) {
   const dia = el('input', {type: 'date', value: S.enDia || hojeIso()}); dia.setAttribute('aria-label', 'Dia');
   const caixa = el('div');
   v.append(el('section', {className: 'card'}, el('h2', {textContent: 'Repousos'}), escolhaCat(() => { v.replaceChildren(); vistaEntradas(v); }), el('div', {className: 'pqf'}, dia)), caixa);
-  const fim = (x) => { const m = minHora(x.sai); return m == null ? 9999 : (m === 0 ? 1440 : m); };
+  const fim = (x) => { const m = minHora(x.sai); return m == null ? 9999 : m <= x.m ? m + 1440 : m; };
   const carregar = async () => {
     const d = dia.value || hojeIso(); S.enDia = d;
     const soltar = segurarAltura(caixa);
@@ -52,9 +52,9 @@ function linhasDoDia(dados, d) {
         oque = txt ? [H102.anotar(txt, x.ap_local || 'COB')] : (x.comboios ? [String(x.comboios)] : []);
       } else {
         const tr = H102.service(String(x.posicao), d).filter((y) => y.servico && y.servico !== 'Descanso' && y.servico !== 'SUPRA');
-        const a = tr.find((y) => y.ap_hora); const f = [...tr].reverse().find((y) => y.ret_hora || y.ret_local);
+        const a = tr.find((y) => y.ap_hora); const f = H102.saida(x.posicao, d);
         if (!a) continue;
-        ent = a.ap_hora; de = a.ap_local || 'COB'; sai = f ? f.ret_hora : null; para = f ? (f.ret_local || '') : ''; fora = tr.some((y) => y.rep_f);
+        ent = a.ap_hora; de = a.ap_local || 'COB'; sai = f ? f.hora : null; para = f ? f.loc : ''; fora = tr.some((y) => y.rep_f);
         oque = tr.map(textoParte);
       }
       ls.push({nome: x.nome, mat: x.matricula, pos: x.posicao, fonte: x.fonte, ent, sai, de, para, oque, fora, tel: x.telefone, m: minHora(ent)});
@@ -66,7 +66,7 @@ const servicoLimpo = (t) => String(t || '').replace(/PT \d\[[^\]]*\]\s*=\s*/g, '
 // uma parte do serviço da escala: "COB 07:30 · 6451 … · LEI 13:14"
 const textoParte = (y) => (y.ap_hora ? (y.ap_local || 'COB') + ' ' + y.ap_hora + ' · ' : '') + H102.anotar(y.servico, y.ap_local || 'COB') + (y.ret_hora ? ' · ' + (y.ret_local || '') + ' ' + y.ret_hora : '');
 // entrada e saída de uma posição da escala: "COB 07:30 → LEI 13:14", ou '' se nesse dia não trabalha
-const horasPosicao = (i, d) => { const hs = H102.service(String(i), d).filter((x) => x.servico && x.servico !== 'Descanso' && x.servico !== 'SUPRA'); const a = hs.find((x) => x.ap_hora); const f = [...hs].reverse().find((x) => x.ret_hora); return a ? (a.ap_local || 'COB') + ' ' + a.ap_hora + (f ? ' → ' + (f.ret_local || '') + ' ' + f.ret_hora : '') : ''; };
+const horasPosicao = (i, d) => { const hs = H102.service(String(i), d).filter((x) => x.servico && x.servico !== 'Descanso' && x.servico !== 'SUPRA'); const a = hs.find((x) => x.ap_hora); const f = H102.saida(i, d); return a ? (a.ap_local || 'COB') + ' ' + a.ap_hora + (f ? ' → ' + f.loc + ' ' + f.hora : '') : ''; };
 // posições da escala de Coimbra (maquinistas) que levam este comboio, para os dias ainda sem H102; em Coimbra não é preciso
 function posicoesCoimbra(comboio, d) {
   if (catVer() === 'maq-coimbra') return [];
@@ -116,8 +116,8 @@ function calPessoa(cal, detD, mat, dia0, catN) {
         const ps = H102.service(String(y.efetiva), iso).filter((z) => z.servico);
         if (ps.some((z) => z.servico === 'Descanso')) return {cod: 'D', hs: [], cor: '#6b6b6b'};
         if (ps.some((z) => z.servico === 'SUPRA')) return {cod: 'SUP', hs: [], cor: '#eab308'};
-        const a = ps.find((z) => z.ap_hora); const f = [...ps].reverse().find((z) => z.ret_hora);
-        return {cod: 'S' + y.efetiva, hs: [a && a.ap_hora, f && f.ret_hora].filter(Boolean), ps};
+        const a = ps.find((z) => z.ap_hora); const f = H102.saida(y.efetiva, iso);
+        return {cod: 'S' + y.efetiva, hs: [a && a.ap_hora, f && f.hora].filter(Boolean), ps};
       }
       return {cod: '—', hs: []};
     };
