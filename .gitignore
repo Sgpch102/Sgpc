@@ -1,0 +1,18 @@
+# Segredos e ficheiros locais: nunca vão para o Git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+credentials*.json
+service-account*.json
+*password*.txt
+*passwords*
+__pycache__/
+*.pyc
+node_modules/
+
+# o APK publicado (app/sgpc.apk) fica no Git de propósito
