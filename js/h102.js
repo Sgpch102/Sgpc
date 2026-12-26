@@ -159,10 +159,21 @@ const H102 = (() => {
     return first ? s[0][1] : null;
   }
   const last = (n) => { const s = stops(n); return s ? s[s.length - 1][1] : null; };
+  // estação onde se apanha o comboio, com o serviço a começar às S (minutos)
+  function apanha(n, S) {
+    const s = stops(n); if (!s) return null;
+    const p = s.find(([, t]) => S === null || t >= S - 5) || s[0];
+    return code(p[0]);
+  }
   function parte(p) {
     let toks = p.texto.split('-').map((t) => t.trim()).filter((t) => !/^(PR|RB|ET|RG)?[23]\d{4}\b/.test(t));
     let loc = p.loc || 'COB'; let S = tm(p.ini), E = tm(p.fim);
     if (E === null && S !== null) E = 1440; if (S === null && E !== null) S = 0;
+    // o 1.º comboio acaba onde se julgava começar (ex.: "PR5402-5402 COB"): a pessoa começa fora, na estação onde o apanha
+    // (às 00:00 já vinha em serviço da véspera e não se sabe onde o apanhou: fica como estava)
+    const i1 = toks.findIndex((t) => /^((PR|RB)?\d{3,5}(?!\d)|t[aá]xi)/i.test(t));
+    const m1 = i1 < 0 ? null : toks.slice(i1, i1 + 3).filter((t) => t !== '(TR)').join('-').match(/^(?:(?:PR|RB)(\d{3,5})-)?(\d{3,5})\s*([A-Z]{3})/);
+    if (m1 && S !== 0 && m1[3] === loc && (!m1[1] || m1[1] === m1[2])) loc = apanha(m1[2], S) || loc;
     let cond = 0, ok = true, firstEv = null, lastArr = null, iF = null, iL = null;
     toks.forEach((t, i) => {
       let m = t.match(/^(PR|RB)(\d{3,5})$/);
@@ -176,7 +187,7 @@ const H102 = (() => {
         else { if (a < d) a += 1440; if (S !== null && E !== null && a - d > (((E - S) % 1440 + 1440) % 1440 || 1440)) ok = false; else if (!ss) cond += a - d; lastArr = a; }
         iL = i; if (X) loc = X; return;
       }
-      m = t.match(/^Taxi s\/s ([A-Z]{3})/); if (m) loc = m[1];
+      m = t.match(/^t[aá]xi s\/s ([A-Z]{3})/i); if (m) loc = m[1];
     });
     let res = 0, resOk = true;
     const pre = iF !== null ? toks.slice(0, iF) : toks;
