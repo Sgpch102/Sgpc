@@ -176,9 +176,12 @@ const H102 = (() => {
     return code(p[0]);
   }
   function parte(p) {
-    let toks = p.texto.split('-').map((t) => t.trim()).filter((t) => !/^(PR|RB|ET|RG)?[23]\d{4}\b/.test(t));
+    const todos = p.texto.split('-').map((t) => t.trim()).filter(Boolean);
+    let toks = todos.filter((t) => !/^(PR|RB|ET|RG)?[23]\d{4}\b/.test(t));
     let loc = p.loc || 'COB'; let S = tm(p.ini), E = tm(p.fim);
     if (E === null && S !== null) E = 1440; if (S === null && E !== null) S = 0;
+    // só reserva, sem comboios: conta o horário todo, menos 50 min de refeição se houver (TR)
+    if (S !== null && todos.some((t) => t !== '(TR)') && todos.every((t) => /^(\(TR\)|Resv\.?|Reserva)$/.test(t))) return [0, true, Math.max(0, E - S + (E <= S ? 1440 : 0) - (todos.includes('(TR)') ? 50 : 0)), true];
     // o 1.º comboio acaba onde se julgava começar (ex.: "PR5402-5402 COB"): a pessoa começa fora, na estação onde o apanha
     // (às 00:00 já vinha em serviço da véspera e não se sabe onde o apanhou: fica como estava)
     const i1 = toks.findIndex((t) => /^((PR|RB)?\d{3,5}(?!\d)|t[aá]xi)/i.test(t));
