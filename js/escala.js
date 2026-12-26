@@ -140,15 +140,28 @@ function ultimoComboio(txt) {
 const horaMin = (n) => String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
 // saída escrita no fim do serviço ("… · COB 21:34"), que é também como a escala a mostra
 const RE_SAIDA = /·\s*(?:sa[ií]da\s*)?([A-Z]{3})?\s*(\d{1,2}[:h]\d{2})\s*$/;
-const MARGEM_SAIDA = 15;   // minutos entre a chegada do último comboio e a saída (pedido do Gustavo, 26/12)
+// tempos do AE (cl. 23.ª) e da IGT 3, que o concretiza: 15 min de retirada; resguardo 15 e preparação 30 min por unidade
+// (UTE 2240, a de Coimbra; UTD 600, UDD 450 e 9630 são iguais). A escala soma-os à retirada: a RG de Coimbra acaba 30 min depois de chegar.
+const MARGEM_SAIDA = 15, MIN_RESGUARDO = 15, MIN_PREPARA = 30, MIN_REFEICAO = 50;
+// o que falta fazer depois do último comboio: resguardo (RG), preparação (PR) e refeição (TR); "Mult" ou "Dupla" são 2 unidades, "Tripla" 3
+function trabalhoFinal(resto) {
+  let min = 0; const cod = [];
+  for (const m of String(resto || '').matchAll(/\b(?:(RG|PR)\s?\d{3,6}|(resguardo)|(prepara(?:ção|r)?)(?![a-zà-ÿ]))(?:\s+(Mult|Dupla|Tripla))?|\((TR)\)/gi)) {
+    const um = /tripla/i.test(m[4] || '') ? 3 : m[4] ? 2 : 1, rg = m[2] || /rg/i.test(m[1] || '');
+    min += m[5] ? MIN_REFEICAO : (rg ? MIN_RESGUARDO : MIN_PREPARA) * um; cod.push(m[5] ? 'TR' : (rg ? 'RG' : 'PR') + um);
+  }
+  return {min, cod: cod.join('-')};
+}
 // serviço reescrito com o lápis: a saída que passou a ter, ou null se continua a ser a do mapa ou da escala.
-// Vale a saída que a pessoa escreveu; se só mudou o último comboio, é a chegada dele mais 15 min (com reserva no fim, fica a que estava)
+// Vale a saída que a pessoa escreveu; se só mudou o último comboio ou o que faz depois dele, é a chegada mais os tempos do AE
+// (com reserva no fim, fica a que estava)
 function saidaEscrita(p, meu) {
   const orig = servicoTexto(p), a = RE_SAIDA.exec(meu.texto), b = RE_SAIDA.exec(orig);
   if (a && (!b || a[2] !== b[2] || (a[1] || '') !== (b[1] || ''))) return {loc: a[1] || '', hora: a[2].replace('h', ':').padStart(5, '0')};
-  const u = ultimoComboio(meu.texto), v = ultimoComboio(orig);
-  if (!u || (v && u.hora === v.hora && u.loc === v.loc) || /Resv|Reserva/i.test(u.resto)) return null;
-  return {loc: u.loc, hora: horaMin(minHora(u.hora) + MARGEM_SAIDA), contas: true};
+  const u = ultimoComboio(meu.texto), v = ultimoComboio(orig); if (!u) return null;
+  const f = trabalhoFinal(u.resto);
+  if ((v && u.hora === v.hora && u.loc === v.loc && f.cod === trabalhoFinal(v.resto).cod) || /Resv|Reserva/i.test(u.resto)) return null;
+  return {loc: u.loc, hora: horaMin(minHora(u.hora) + MARGEM_SAIDA + f.min), contas: true};
 }
 // horas do dia no cartão: entrada e saída, com a saída certa quando o serviço passa a meia-noite ou foi reescrito
 function horasDoCartao(p, nova) {
@@ -249,7 +262,7 @@ function detalheDia(p, grande) {
           if (novo) S.srv.set(p.data, novo); else S.srv.delete(p.data);
           S.calSel = p.data; S.iniSel = p.data; desenhar();
         });
-        ed.append(el('div', {className: 'pnota-b'}, bG, bC, orig ? bO : '', msg), el('div', {className: 'nota', textContent: 'Só tu vês o que escreves aqui. Se mudares o último comboio, a saída passa a ser a chegada dele mais 15 min. O ordenado não muda.'}));
+        ed.append(el('div', {className: 'pnota-b'}, bG, bC, orig ? bO : '', msg), el('div', {className: 'nota', textContent: 'Só tu vês o que escreves aqui. Se mudares o último comboio, a saída passa a ser a chegada dele mais 15 min, e mais o tempo do AE se houver resguardo ou prepara. O ordenado não muda.'}));
       }
       mostrarEd(true); ed.querySelectorAll('textarea').forEach((t) => t.cresce());
     });
