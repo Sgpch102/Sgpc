@@ -21,7 +21,7 @@ ul{padding-left:20px}li{margin:4px 0}.sobre-aviso{border-left:3px solid #f59e0b;
 </section>
 
 <details open class="card sobre-d" id="sobre-privacidade"><summary><h2>Política de Privacidade</h2></summary>
-<p class="nota">Última atualização: 17 de dezembro de 2026 (cópia no telemóvel para usar sem ligação)</p>
+<p class="nota">Última atualização: 26 de dezembro de 2026 (o Ferroviário passa a usar o Claude)</p>
 <h3>1. Quem é o responsável</h3>
 <p>O responsável pelo tratamento dos dados é o <b>Ferroviário</b>, Coimbra, Portugal, contactável em <a href="mailto:gustavo.carvalhomd@gmail.com">gustavo.carvalhomd@gmail.com</a>. A app é um projeto pessoal, não de uma empresa. Todas as questões sobre dados vão para este email.</p>
 <h3>2. Que dados guardamos</h3>
@@ -53,7 +53,8 @@ ul{padding-left:20px}li{margin:4px 0}.sobre-aviso{border-left:3px solid #f59e0b;
 <p>Para a app funcionar, alguns dados passam por serviços que os tratam por nossa conta:</p>
 <ul>
 <li><b>Supabase</b>: base de dados, contas, login e fotos (numa pasta privada, só acessível a quem tem conta), em servidores na União Europeia.</li>
-<li><b>Groq</b> (Groq, Inc., Estados Unidos): gera as respostas do Ferroviário. Recebe só o texto da pergunta e excertos dos regulamentos, sem o teu nome nem a tua matrícula, e não guarda as perguntas.</li>
+<li><b>Anthropic</b> (Anthropic, PBC, Estados Unidos): gera as respostas do Ferroviário com o Claude. Recebe só o texto da conversa com o Ferroviário e excertos dos regulamentos, sem o teu nome nem a tua matrícula, e apaga-os no prazo de 30 dias, salvo obrigação legal ou uso abusivo.</li>
+<li><b>Groq</b> (Groq, Inc., Estados Unidos): prepara a pesquisa nos regulamentos, passa a voz a texto e responde quando o Claude não está disponível. Recebe só o texto da conversa, a gravação da pergunta falada e excertos dos regulamentos, sem o teu nome nem a tua matrícula, e não guarda as perguntas.</li>
 <li><b>GitHub Pages</b> e <b>jsDelivr</b>: alojam a página e bibliotecas de código. Podem registar o endereço IP, como qualquer site.</li>
 <li><b>OpenStreetMap</b>: mapas e procura de nomes de estações. Recebe só o nome do local procurado.</li>
 </ul>
@@ -68,7 +69,7 @@ ul{padding-left:20px}li{margin:4px 0}.sobre-aviso{border-left:3px solid #f59e0b;
 <ul>
 <li><b>Conta, serviços, horas, notas e perfil:</b> enquanto a conta existir, ou até os apagares. Ao apagar a conta, tudo é apagado no momento, incluindo fotos, publicações, comentários e gostos.</li>
 <li><b>Registo de entradas e contagem de perguntas:</b> no máximo 12 meses.</li>
-<li><b>Perguntas ao Ferroviário:</b> a app não as guarda depois da resposta. A Groq está configurada para não as guardar (retenção zero).</li>
+<li><b>Perguntas ao Ferroviário:</b> a app não as guarda depois da resposta. A Anthropic apaga-as no prazo de 30 dias. A Groq está configurada para não as guardar (retenção zero).</li>
 <li><b>Cópias de segurança:</b> substituídas automaticamente em poucos dias.</li>
 </ul>
 <h3>7. Os teus direitos</h3>
@@ -97,7 +98,7 @@ ul{padding-left:20px}li{margin:4px 0}.sobre-aviso{border-left:3px solid #f59e0b;
 </details>
 
 <details open class="card sobre-d" id="sobre-ia"><summary><h2>Aviso sobre o assistente Ferroviário</h2></summary>
-<p>O Ferroviário usa inteligência artificial (Groq) para responder a partir dos regulamentos carregados na app. Pode enganar-se ou estar desatualizado.</p>
+<p>O Ferroviário usa inteligência artificial (Claude, da Anthropic, e Groq) para responder a partir dos regulamentos carregados na app. Pode enganar-se ou estar desatualizado.</p>
 <p class="sobre-aviso"><b>Não uses as respostas para decisões de segurança da circulação.</b> Confirma sempre no regulamento em vigor e segue as ordens do Posto de Comando / regulador.</p>
 <p>Não escrevas dados pessoais (teus ou de colegas) nas perguntas.</p>
 </details>
