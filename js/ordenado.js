@@ -128,15 +128,20 @@ function vistaOrdenado(v, meus) {
     }
     return n;
   };
+  // folga trabalhada num dia alterado à mão: era descanso na escala e a pessoa passou a trabalhar. Conta como o descanso trabalhado do H102.
+  // Formação e exames não contam: no H102 também não são folga trabalhada
+  const SIT_PBS = ['Supra', 'Serviço especial', 'Reserva', 'Manobra'];
+  // fora de Coimbra p.real é o serviço da rotação escolhida, visto noutra pessoa: a folga trabalhada dela não conta
+  const folgaAlterada = (p) => (p.alterado && !p.sit || SIT_PBS.includes(p.sit)) && !ehDescanso(p) && eraFolga({...p, real: null});
   // um dia de trabalho, sempre no mesmo formato. O H102 manda, menos nos dias alterados à mão; sem H102 vale o que está no calendário (alterado ou previsto)
   const diaOrd = (d) => {
     // dia de greve (marcado no calendário): não se trabalha nem se recebe o dia, vale mais do que o H102
     const tg = mat === S.perfil.matricula && S.troca && S.troca.get(d);
     if (tg && tg.sit === 'Greve') return {data: d, fonte: 'Alterado', trab: false, greve: true, txt: 'Greve'};
     if (ehBaixa(d)) { const n = diaDaBaixa(d); return {data: d, fonte: tg ? 'Alterado' : 'H102', trab: false, baixa: n <= 3, txt: 'Baixa' + (n <= 3 ? ' · ' + n + '.º dia, não pago' : '')}; }
-    let r = porData.get(d);
+    let r = porData.get(d), pbsAlt = false;
     // dia alterado à mão: vale o que a pessoa pôs, nunca o H102 por cima (regra do Gustavo)
-    if (mat === S.perfil.matricula && S.troca && S.troca.has(d)) { const p = base && diaPrevisto(mat, d, base); r = p && !p.sit && p.real && p.real !== p.h102 ? p.real : null; }
+    if (mat === S.perfil.matricula && S.troca && S.troca.has(d)) { const p = base && diaPrevisto(mat, d, base); r = p && !p.sit && p.real && p.real !== p.h102 ? p.real : null; pbsAlt = !!p && folgaAlterada(p); }
     if (r) {
       // o H102 às vezes repete o mesmo troço no horário (ex.: "00:00–00:12 + 12:56–20:34 + 00:00–00:12 + 12:56–20:34"): conta cada troço uma vez
       const vistos = new Set();
@@ -162,15 +167,15 @@ function vistaOrdenado(v, meus) {
           atr = {min: mAtr, nt: nAtr, cond: Math.round(e.cond), det: e.det};
         }
       }
-      return {data: d, fonte: 'H102', trab: true, conta, min: min, minBruto: min, cond: num(r.conducao_min), nt, pbs: !!num(r.folga_trabalhada) && !(continua && pares.length === 1 && min <= 120), fora: !!num(r.dormida_fora), ini: toMin(pares[0][1]), fim: ult === '24:00' || ult === '00:00' ? 1440 : toMin(ult), txt: r.horario, atr};
+      return {data: d, fonte: 'H102', trab: true, conta, min: min, minBruto: min, cond: num(r.conducao_min), nt, pbs: (mat === S.perfil.matricula && S.troca && S.troca.has(d) ? pbsAlt : !!num(r.folga_trabalhada)) && !(continua && pares.length === 1 && min <= 120), fora: !!num(r.dormida_fora), ini: toMin(pares[0][1]), fim: ult === '24:00' || ult === '00:00' ? 1440 : toMin(ult), txt: r.horario, atr};
     }
     if (!base) return null;
     const p = diaPrevisto(mat, d, base); if (!p) return null;
     const tf = turnoDoAno(turnoBase, +d.slice(0, 4)); const fr = tf && FER_TURNOS[tf];
     if (fr && !p.alterado && !p.sit && d.slice(5) >= fr[0] && d.slice(5) <= fr[1]) return {data: d, fonte: 'Previsto', trab: false, txt: 'Férias (' + tf + '.º turno)'};
     const fonte = p.alterado || p.sit ? 'Alterado' : 'Previsto';
-    if (p.sit) return SIT_TRAB.includes(p.sit) ? {data: d, fonte, trab: true, conta: true, min: 480, minBruto: 480, cond: p.sit === 'Supra' ? mediaCond : 0, nt: 0, pbs: false, fora: false, ini: null, fim: null, txt: p.sit} : {data: d, fonte, trab: false, txt: 'Ausência'};
-    if (p.tipo === 'SUPRA') return {data: d, fonte, trab: true, conta: true, min: 480, minBruto: 480, cond: mediaCond, nt: 0, pbs: false, fora: false, ini: null, fim: null, txt: 'SUPRA'};
+    if (p.sit) return SIT_TRAB.includes(p.sit) ? {data: d, fonte, trab: true, conta: true, min: 480, minBruto: 480, cond: p.sit === 'Supra' ? mediaCond : 0, nt: 0, pbs: pbsAlt, fora: false, ini: null, fim: null, txt: p.sit} : {data: d, fonte, trab: false, txt: 'Ausência'};
+    if (p.tipo === 'SUPRA') return {data: d, fonte, trab: true, conta: true, min: 480, minBruto: 480, cond: mediaCond, nt: 0, pbs: pbsAlt, fora: false, ini: null, fim: null, txt: 'SUPRA'};
     const ps = p.partes.filter((x) => x.ap_hora);
     if (!ps.length) return {data: d, fonte, trab: false, txt: p.tipo === 'Descanso' ? 'Descanso' : '—'};
     let min = 0, nt = 0, cond = 0;
@@ -191,7 +196,7 @@ function vistaOrdenado(v, meus) {
         atr = {min: mAtr, nt: nAtr, cond: Math.round(e.cond), det: e.det};
       }
     }
-    return {data: d, fonte, trab: true, conta: true, min, minBruto: min, cond, nt, pbs: false, fora: !!p.rep, ini: toMin(ps[0].ap_hora), fim: ult ? toMin(ult.ret_hora) : null, txt: resumoDia(p), pos: p.pos, atr};
+    return {data: d, fonte, trab: true, conta: true, min, minBruto: min, cond, nt, pbs: pbsAlt, fora: !!p.rep, ini: toMin(ps[0].ap_hora), fim: ult ? toMin(ult.ret_hora) : null, txt: resumoDia(p), pos: p.pos, atr};
   };
   // meses: do primeiro H102 (até 12 para trás) até 2 meses à frente
   const hoje = hojeIso(); const mHoje = hoje.slice(0, 7);
@@ -367,7 +372,7 @@ function vistaOrdenado(v, meus) {
         linhaV('Líquido', eur(x.liquido), 'pord-sep pom-fim')),
       bDias, dias,
       x.kT >= ATR_INICIO.slice(0, 7) ? el('p', {className: 'nota', textContent: 'Atrasos dos comboios (IP): ' + (x.atr.lidos ? x.atr.lidos + ' dias com atrasos lidos' + (x.atr.dias ? ', ' + x.atr.dias + ' com tempo a mais' : ', nenhum com tempo a mais') : 'ainda sem atrasos lidos neste mês') + '. A IP não guarda histórico: só contam os dias desde ' + fmtDia(ATR_INICIO) + '. Conta o atraso do último comboio de cada parte do serviço como tempo além do horário (trabalho suplementar, +75%), o noturno nesse tempo e os minutos a mais a conduzir no prémio. É uma estimativa: o que vale é o registo da empresa.'}) : '',
-      el('p', {className: 'nota', textContent: 'Dias de greve (marcados no calendário) contam 0: não há prémio, deslocação, transporte nem refeição e desconta-se o dia (8 h × valor-hora), no recibo do mês seguinte, como as variáveis. Baixa: os 3 primeiros dias de cada baixa descontam-se da mesma forma; do 4.º dia em diante mantém-se o vencimento fixo e só não há prémios e abonos desses dias. Não entram: acertos, outras faltas, descansos trabalhados futuros. Subsídio de Natal em novembro; de férias no mês antes do teu turno e as médias outra vez no mês das férias (o turno roda 5>1>8>4>9>6>2>7>3>10 de ano para ano); suplementar em dezembro; prémio anual em fevereiro (menos de 200 dias: 0 €; 200 a 220: 560 €; mais de 220: 630 €). IRS pelas tabelas de retenção de 2026 (Continente, Despacho 233-A/2026): descansos trabalhados e horas a mais retêm a metade da taxa efetiva do mês; subsídios retêm à parte, pela tabela sobre o próprio valor; em novembro de 2026 a retenção é metade. Segurança Social 11%.'}));
+      el('p', {className: 'nota', textContent: 'Dias de greve (marcados no calendário) contam 0: não há prémio, deslocação, transporte nem refeição e desconta-se o dia (8 h × valor-hora), no recibo do mês seguinte, como as variáveis. Baixa: os 3 primeiros dias de cada baixa descontam-se da mesma forma; do 4.º dia em diante mantém-se o vencimento fixo e só não há prémios e abonos desses dias. Não entram: acertos, outras faltas. As folgas trabalhadas contam como descanso trabalhado, também nos dias que alteraste à mão. Subsídio de Natal em novembro; de férias no mês antes do teu turno e as médias outra vez no mês das férias (o turno roda 5>1>8>4>9>6>2>7>3>10 de ano para ano); suplementar em dezembro; prémio anual em fevereiro (menos de 200 dias: 0 €; 200 a 220: 560 €; mais de 220: 630 €). IRS pelas tabelas de retenção de 2026 (Continente, Despacho 233-A/2026): descansos trabalhados e horas a mais retêm a metade da taxa efetiva do mês; subsídios retêm à parte, pela tabela sobre o próprio valor; em novembro de 2026 a retenção é metade. Segurança Social 11%.'}));
   };
   // campos das definições (iguais para todos)
   const campos = REV ? [['deslocacao', 'Deslocação por dia'], ['ajuda18', 'Repouso fora até 18 h'], ['ajuda30', 'Repouso fora mais de 18 h'], ['premioProd', 'Prémio de produtividade por dia (revisão 6,20 · bilheteira 7,50)']]
