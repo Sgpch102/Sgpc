@@ -54,7 +54,14 @@ const H102 = (() => {
   const titulo = (s) => s.toLowerCase().replace(/(^|[^a-zà-ÿ])([a-zà-ÿ])/g, (a, b, c) => b + c.toUpperCase());
   const tira = (s) => s.replace(/\s*M\d\d - \/ ROT\. \w+/g, '').trim();
 
-  function construir(diaIso, linhas) {
+  // quem fez serviço na véspera e já não vinha em viagem às 00:00 (y: a linha da véspera; sem ela, ou sem horário, não se sabe)
+  function acabouNaVespera(y) {
+    if (!y) return false;
+    const hs = Array.from(String(y.horario || '').matchAll(/(\d\d:\d\d)–(\d\d:\d\d)/g));
+    return hs.length ? !hs.some((h) => h[2] === '24:00' || h[2] <= h[1]) : /^(D|AUS|A\d{4})$/.test(String(y.codigo || ''));
+  }
+  // vespera: Map matrícula → linha do dia anterior (se houver)
+  function construir(diaIso, linhas, vespera) {
     const rows = [];
     linhas.forEach((r, ordem) => {
       const prev = r.previsto, first = prev[0] || '';
@@ -77,6 +84,9 @@ const H102 = (() => {
       else if (r.rot === 'D') { tipo = 'Descanso'; cod = 'D'; }
       else { tipo = 'Escalado'; cod = r.rot; rotef = r.rot; }
       const dig = /^\d+$/.test(rotef);
+      // trocou para uma rotação que começa com o fim da véspera (ex.: a 12, 00:00–00:34): se ontem não a fez, esse bocado não é dele
+      const soHoje = tipo === 'Trocado' && !!vespera && acabouNaVespera(vespera.get(r.mat));
+      const base = () => { const l = service(rotef, diaIso); return soHoje && l.some((x) => x.ap_hora) ? l.slice(l.findIndex((x) => x.ap_hora)) : l; };
       // fim da véspera + serviço de hoje já alterado (ROT. 74^ com PT próprio): o PT do H102 substitui a rotação base, não se soma
       // só fim da véspera ("<-59" com PT, sem outra rotação): também só conta o PT do H102, a rotação base não se junta
       const proprio = tipo === 'Fim do serviço da véspera' && (/PT \d\[.*ROT\. \w+\^+\s*PT \d\[/.test(txt) || (pts.length > 0 && !cod.includes(' / ')));
@@ -88,7 +98,7 @@ const H102 = (() => {
         partes = pts.length > 1 ? ptparts(txt) : ptparts(parte).concat(h.filter((x) => x.ap_hora).map((x) => ({ini: x.ap_hora, fim: x.ret_hora, loc: x.ap_local, texto: x.servico})));
       } else if (pts.length) { servico = tira(txt); partes = ptparts(servico); }
       else if (dig && r.escala === 'M20' && tipo !== 'Ausência' && tipo !== 'Descanso') {
-        const h = service(rotef, diaIso);
+        const h = base();
         if (h.length) {
           servico = h.map((x) => x.servico).join(' ; ');
           partes = h.map((x) => ({ini: x.ap_hora, fim: x.ret_hora, loc: x.ap_local, texto: x.servico}));
@@ -102,7 +112,7 @@ const H102 = (() => {
         if (cods.length) ret = cods[cods.length - 1];
       } else if (!pts.length || tipo === 'Fim do serviço da véspera') {
         if (dig && r.escala === 'M20' && tipo !== 'Ausência') {
-          const hh = service(rotef, diaIso);
+          const hh = base();
           if (hh.length && !pts.length) { const f = hh.find((x) => x.ap_hora); ap = f ? f.ap_local : ''; ret = hh[hh.length - 1].ret_local; }
           else if (hh.length && tipo === 'Fim do serviço da véspera') ret = hh[hh.length - 1].ret_local;
           for (const x of hh) if (x.ap_hora || x.ret_hora) hor.push((x.ap_hora || '00:00') + '–' + (x.ret_hora || '24:00'));

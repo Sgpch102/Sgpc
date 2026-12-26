@@ -19,13 +19,20 @@ async function gravar(dados, extra, b) {
 }
 async function lerPdfs(ficheiros, b) {
   const pdfjs = await carregarPdfjs();
-  const porDia = new Map();
+  const lidos = new Map();
   for (const [i, f] of ficheiros.entries()) {
     b.textContent = 'A ler PDF ' + (i + 1) + ' de ' + ficheiros.length;
     const r = await H102.lerPdf(pdfjs, new Uint8Array(await f.arrayBuffer()));
     if (!r.data || r.linhas.length < 20) throw new Error('não reconheci um mapa H102 em ' + f.name);
     const [d, m, y] = r.data.split('/'); const iso = y + '-' + m + '-' + d;
-    if (!porDia.has(iso)) porDia.set(iso, H102.construir(iso, r.linhas));
+    if (!lidos.has(iso)) lidos.set(iso, r.linhas);
+  }
+  // por ordem de data: cada dia vê o que a pessoa fez na véspera (no mesmo envio ou já no site)
+  const porDia = new Map();
+  for (const iso of Array.from(lidos.keys()).sort()) {
+    const ontem = new Date(Date.parse(iso + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    const vespera = new Map((porDia.get(ontem) || (S.dados || []).filter((x) => x.data === ontem)).map((x) => [x.matricula, x]));
+    porDia.set(iso, H102.construir(iso, lidos.get(iso), vespera));
   }
   return porDia;
 }
