@@ -29,7 +29,33 @@ function escolhaCat(aoMudar) {
 const ecra = (id) => ['ecra-login', 'ecra-pass', 'ecra-app'].forEach((e) => { $(e).hidden = e !== id; });
 
 // ---------- utilitários ----------
-const el = (tag, props = {}, ...filhos) => { const e = document.createElement(tag); Object.assign(e, props); filhos.forEach((f) => e.append(f)); return e; };
+// texto que vem de um campo, de um ficheiro ou da rede: sem caracteres de controlo nem invisíveis, e nunca maior do que o limite
+const LIXO = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
+const limpo = (v, max) => typeof v === 'string' || typeof v === 'number' ? String(v).replace(LIXO, '').slice(0, max).replace(/[\uD800-\uDBFF]$/, '') : '';
+// data AAAA-MM-DD que existe mesmo (31/02 não passa), dentro dos limites da base de dados
+const DATA_MIN = '2000-01-01', DATA_MAX = '2100-12-31';
+const dataOk = (v) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < DATA_MIN || v > DATA_MAX) return false; const d = new Date(v + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === v; };
+const entre = (v, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min; };
+// endereço de uma ligação: só páginas, telefone, email e ficheiros feitos aqui; "javascript:" e "data:" ficam sem efeito
+const hrefSeguro = (u) => { const t = String(u == null ? '' : u).trim(); try { return /^(https?|tel|mailto|blob):$/.test(new URL(t, location.href).protocol) ? t : '#'; } catch (e) { return '#'; } };
+// definições guardadas no telemóvel: só entram as que se conhecem, do tipo certo e com números possíveis
+function lerGuardado(padrao, txt) {
+  let g = null; try { g = JSON.parse(txt || 'null'); } catch (e) { /* estragado: fica o normal */ }
+  const r = {...padrao}; if (!g || typeof g !== 'object') return r;
+  for (const k of Object.keys(padrao)) {
+    if (typeof g[k] !== typeof padrao[k]) continue;
+    if (typeof g[k] === 'number' ? g[k] >= 0 && g[k] <= 100000 : g[k].length <= 40) r[k] = g[k];
+  }
+  return r;
+}
+// ficheiro escolhido pela pessoa: tamanho e conteúdo, não só o nome
+async function confirmarFicheiro(f, pdf) {
+  const nome = limpo(f.name, 80) || 'o ficheiro';
+  if (!f.size) throw new Error(nome + ' está vazio.');
+  if (f.size > 30e6) throw new Error(nome + ' é demasiado grande (máximo 30 MB).');
+  if (pdf) { const ini = new TextDecoder('latin1').decode(await f.slice(0, 1024).arrayBuffer()); if (!ini.includes('%PDF-')) throw new Error(nome + ' não é um PDF.'); }
+}
+const el = (tag, props = {}, ...filhos) => { const e = document.createElement(tag); Object.assign(e, props); if (props.href != null) e.href = hrefSeguro(props.href); filhos.forEach((f) => e.append(f)); return e; };
 const fmtDia = (iso) => { const [y, m, d] = iso.split('-'); return ['dom','seg','ter','qua','qui','sex','sáb'][new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()] + ' ' + d + '/' + m; };
 const fd = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
 const num = (v) => Number(v) || 0;
@@ -65,9 +91,10 @@ const tileNota = (lbl, val, cor, nota) => tile(lbl, val, cor, nota || '');
 const minHora = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
 const semAc = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 // encontra um número de comboio num texto, sem o confundir com parte de outro número
-const reComboio = (n) => new RegExp('(^|[^0-9])' + n + '([^0-9]|$)');
+const reComboio = (n) => new RegExp('(^|[^0-9])' + String(n).replace(/[^0-9A-Za-z]/g, '\\$&') + '([^0-9]|$)');
 const diaCurto = (iso) => DSEM[new Date(iso + 'T00:00:00Z').getUTCDay()] + ' ' + iso.slice(8) + '/' + iso.slice(5, 7);
-const ligarTel = (tel) => el('a', {href: 'tel:' + tel, className: 'ptel', textContent: '📞 ' + tel});
+const hrefTel = (tel) => 'tel:' + String(tel || '').replace(/[^0-9+]/g, '');
+const ligarTel = (tel) => el('a', {href: hrefTel(tel), className: 'ptel', textContent: '📞 ' + tel});
 const cabSemana = (corpo) => { const h = corpo.insertRow(); ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((x) => { const c = h.insertCell(); c.className = 'wd'; c.textContent = x; }); };
 // leitor de PDF (só se descarrega quando é preciso)
 const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';

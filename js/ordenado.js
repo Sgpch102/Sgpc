@@ -373,16 +373,16 @@ function vistaOrdenado(v, meus) {
   const campos = REV ? [['deslocacao', 'Deslocação por dia'], ['ajuda18', 'Repouso fora até 18 h'], ['ajuda30', 'Repouso fora mais de 18 h'], ['premioProd', 'Prémio de produtividade por dia (revisão 6,20 · bilheteira 7,50)']]
     : [['deslocacao', 'Deslocação por dia'], ['ajuda18', 'Repouso fora até 18 h'], ['ajuda30', 'Repouso fora de 18 a 30 h'], ['kmPorMin', 'Km por minuto a conduzir (prémio)']];
   IDB.get(chave).then((g) => {
-    let P = {...PADRAO}; try { if (g) P = {...P, ...JSON.parse(g)}; } catch (e) { /* nada */ }
+    const P = lerGuardado(PADRAO, g); P.ndiut = Math.round(entre(P.ndiut, 0, 9)); P.dep = Math.round(entre(P.dep, 0, 9)); P.turno = Math.round(entre(P.turno, 0, 10)); P.sindicato = entre(P.sindicato, 0, 100); P.ss = entre(P.ss, 0, 100);
     if (!TAB[P.indice]) P.indice = PADRAO.indice;
     if (!REV) { if (P.deslocacao === 7.30) P.deslocacao = 8.30; if (P.ajuda18 === 27.50) P.ajuda18 = 28.50; if (P.ajuda30 === 30) P.ajuda30 = 32; }   // valores antigos guardados passam aos da tabela SMAQ 2026
     if (!ORD_NOMES[P.estado]) P.estado = 'solteiro';
     const ins = {};
-    form.replaceChildren(...campos.map(([k, nome]) => { const i = el('input', {type: 'number', step: '0.01', inputMode: 'decimal', value: String(P[k])}); ins[k] = i; return el('label', {className: 'pord-c'}, el('span', {textContent: nome}), i); }));
+    form.replaceChildren(...campos.map(([k, nome]) => { const i = el('input', {type: 'number', min: 0, max: 1000, step: '0.01', inputMode: 'decimal', value: String(P[k])}); ins[k] = i; return el('label', {className: 'pord-c'}, el('span', {textContent: nome}), i); }));
     const IND = Object.keys(TAB).map(Number);
     const grava = () => { IDB.set(chave, JSON.stringify(P)); mostra(P); pinta(); };
     const bG = el('button', {type: 'button', className: 'btn pri', textContent: 'Guardar'});
-    bG.addEventListener('click', () => { for (const [k] of campos) { const n = parseFloat(String(ins[k].value).replace(',', '.')); if (!isNaN(n)) P[k] = n; } form.hidden = true; grava(); });
+    bG.addEventListener('click', () => { for (const [k] of campos) { const n = parseFloat(String(ins[k].value).replace(',', '.')); if (!isNaN(n)) P[k] = entre(n, 0, 1000); ins[k].value = String(P[k]); } form.hidden = true; grava(); });
     form.append(bG);
     const passo = (titulo, ver, menos, mais, largo) => {
       const val = el('div', {className: 'pmd-v'}); const sub = el('div', {className: 'pmd-s'});

@@ -2,7 +2,7 @@
 // ---------- entrada ----------
 // travão no telemóvel: depois de 5 falhas, espera 30 s, depois 60 s, 120 s... (o limite a sério é o do Supabase Auth)
 const TENT = {
-  ler() { try { return JSON.parse(sessionStorage.getItem('sgpc-tent') || '{"n":0,"ate":0}'); } catch (e) { return {n: 0, ate: 0}; } },
+  ler() { try { const o = JSON.parse(sessionStorage.getItem('sgpc-tent') || 'null') || {}; return {n: num(o.n), ate: num(o.ate)}; } catch (e) { return {n: 0, ate: 0}; } },
   gravar(o) { try { sessionStorage.setItem('sgpc-tent', JSON.stringify(o)); } catch (e) { /* nada */ } },
   falhou() { const o = this.ler(); o.n += 1; if (o.n >= 5) o.ate = Date.now() + 30000 * Math.pow(2, Math.min(o.n - 5, 5)); this.gravar(o); },
   espera() { const o = this.ler(); return Math.max(0, Math.ceil((o.ate - Date.now()) / 1000)); },
@@ -15,6 +15,7 @@ $('ecra-login').addEventListener('submit', async (ev) => {
   const bloq = TENT.espera();
   if (bloq > 0) { $('l-erro').textContent = 'Demasiadas tentativas. Espera ' + bloq + ' s.'; return; }
   if (u === 'demo' && $('l-pass').value === 'demo' && !window.DEMO) { let ja = false; try { ja = localStorage.getItem('modo-demo') === '1'; } catch (e) { /* nada */ } if (ja) { try { localStorage.removeItem('modo-demo'); } catch (e) { /* nada */ } $('l-erro').textContent = 'Falta o ficheiro demo-dados.js no site.'; return; } try { localStorage.setItem('modo-demo', '1'); } catch (e) { /* nada */ } location.reload(); return; }
+  if (!/^[a-z0-9._-]{2,60}$/.test(u)) { $('l-erro').textContent = 'O utilizador só tem letras, números, pontos e traços (ex.: nomeapelidocp).'; return; }
   const { error } = await sb.auth.signInWithPassword({email: u + '@' + DOMINIO, password: $('l-pass').value});
   if (error) {
     const st = error.status || 0;
@@ -31,6 +32,7 @@ $('ecra-pass').addEventListener('submit', async (ev) => {
   ev.preventDefault(); $('p-erro').textContent = '';
   const a = $('p-1').value, b = $('p-2').value;
   if (a.length < 8) { $('p-erro').textContent = 'Tem de ter pelo menos 8 caracteres.'; return; }
+  if (new TextEncoder().encode(a).length > 72) { $('p-erro').textContent = 'A password é demasiado comprida (máximo 72 caracteres).'; return; }
   if (a !== b) { $('p-erro').textContent = 'As duas passwords não são iguais.'; return; }
   if (S.perfil && a === S.perfil.matricula) { $('p-erro').textContent = 'Não pode ser o número de colaborador.'; return; }
   if (!$('p-termos').checked) { $('p-erro').textContent = 'Para continuar, marca a caixa a aceitar os Termos de Utilização.'; $('p-termos').focus(); return; }

@@ -282,7 +282,7 @@ function detalheDia(p, grande) {
         bO.addEventListener('click', () => { tS.value = orig; tS.cresce(); });
         bC.addEventListener('click', () => { mostrarEd(false); ed.replaceChildren(); });
         bG.addEventListener('click', async () => {
-          const sv = tS.value.trim(), nota = tN.value.trim();
+          const sv = limpo(tS.value, 4000).trim(), nota = limpo(tN.value, 2000).trim();
           const mudou = sv && sv !== orig.trim();
           const guardado = S.srv && S.srv.get(p.data);
           // texto escrito para outra rotação (antes de uma troca): não se perde por se escrever só uma nota
@@ -373,6 +373,7 @@ function cartaoDia(p, aoClicar) {
   return c;
 }
 // lista dos serviços da escala para escolher (aparece ao tocar em "(alterar)")
+// a base de dados só aceita estas situações: ao mudar uma, mudar também situacao_valida (sgpc-sql, sql/seguranca/16_validar_entradas.sql)
 const SIT_AUS = ['Descanso', 'Licença', 'Licença do ano anterior', 'Feriado', 'Cláusula', 'Greve', 'Processo disciplinar', 'Sindicato', 'C.Trabalhadores', 'D.Sangue', 'Baixa', 'Atestado', 'A.Família', 'Seguro - Acidente de trabalho', 'Licença parental', 'Óbito de familiar', 'Licença de casamento', 'Dispensa eleitoral', 'TE - Exames', 'TE - Sem retribuição', 'Tolerancia de ponto', 'Outras ausências', 'Compensações'];
 const SIT_TRAB = ['Supra', 'Serviço especial', 'Reserva', 'Manobra', 'Formação', 'Funções de formador', 'Exames médicos'];
 // quem tem uma rotação nesse dia (sem contar comigo): só para informação

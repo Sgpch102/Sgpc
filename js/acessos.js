@@ -6,7 +6,7 @@ function ligarPresenca(perfil) {
   const atualizar = () => {
     if (!perfil.admin) return;
     const estado = S.canal.presenceState();
-    const nomes = Array.from(new Set(Object.values(estado).map((l) => (l[0] && l[0].nome) || '?'))).sort((a, b) => a.localeCompare(b, 'pt'));
+    const nomes = Array.from(new Set(Object.values(estado).map((l) => (l[0] && limpo(l[0].nome, 40).trim()) || '?'))).sort((a, b) => a.localeCompare(b, 'pt'));
     const b = $('b-online'); b.hidden = false; b.textContent = '● ' + nomes.length + ' online';
     $('lista-online').replaceChildren(el('b', {textContent: 'Ligados agora:', style: 'font-size:.78rem;margin-right:4px'}), ...nomes.map((n) => el('span', {textContent: n})));
   };

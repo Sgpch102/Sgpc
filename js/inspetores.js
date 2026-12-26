@@ -305,7 +305,11 @@ const ORD_INSP = [   // [índice, diut., base, diuturnidades, subs. escala, mens
 const ORD_INSP_PADRAO = {linha: '35-3', dias: 22, desl: 22, nt: 0, ext: 0, pbc: 0, pbn: 0, kmMin: 0, aj18: 0, aj30: 0, estado: 'solteiro', dep: 0, ss: 11, sindicato: 0};
 function vistaOrdenadoInsp(v) {
   const chave = 'ordenado-insp-' + (S.perfil.matInsp || 'x');
-  let P = {...ORD_INSP_PADRAO}; try { Object.assign(P, JSON.parse(localStorage.getItem(chave) || '{}')); } catch (e) { /* padrão */ }
+  // o máximo de cada campo: um mês tem 31 dias; o resto é folga larga para não estorvar
+  const TETO = {dias: 31, desl: 31, nt: 300, ext: 300, pbc: 31, pbn: 31, kmMin: 50000, aj18: 31, aj30: 31, dep: 9, sindicato: 100, ss: 100};
+  let g = null; try { g = localStorage.getItem(chave); } catch (e) { /* padrão */ }
+  const P = lerGuardado(ORD_INSP_PADRAO, g); for (const k in TETO) P[k] = entre(P[k], 0, TETO[k]);
+  if (!ORD_NOMES[P.estado]) P.estado = 'solteiro';
   const guardar = () => { try { localStorage.setItem(chave, JSON.stringify(P)); } catch (e) { /* nada */ } };
   const linhaDe = (k) => ORD_INSP.find((r) => r[0] + '-' + r[1] === k) || ORD_INSP.find((r) => r[0] === 35 && r[1] === 3);
   const caixa = el('div');
@@ -340,7 +344,7 @@ function vistaOrdenadoInsp(v) {
         el('p', {className: 'nota', textContent: 'Tabela de valores SMAQ/CP 2026 (Inspetor chefe / Inspetor de tração). Ainda sem a escala dos inspetores: os dias e as horas do mês escrevem-se em cima. É uma estimativa: o recibo da CP manda.'})));
   };
   // --- escolhas
-  const campo = (lbl, k, extra) => { const i = el('input', {type: 'number', min: 0, step: k === 'nt' || k === 'ext' ? 0.5 : 1, value: P[k], inputMode: 'decimal'}); i.addEventListener('input', () => { P[k] = i.value === '' ? 0 : +i.value; guardar(); desenharC(); }); return el('label', {className: 'oi-c'}, el('span', {textContent: lbl}), i, extra ? el('small', {className: 'nota', textContent: extra}) : ''); };
+  const campo = (lbl, k, extra) => { const i = el('input', {type: 'number', min: 0, max: TETO[k], step: k === 'nt' || k === 'ext' ? 0.5 : 1, value: P[k], inputMode: 'decimal'}); i.addEventListener('input', () => { P[k] = entre(i.value, 0, TETO[k]); if (k === 'dep') P[k] = Math.round(P[k]); if (i.value !== '' && +i.value !== P[k]) i.value = P[k]; guardar(); desenharC(); }); return el('label', {className: 'oi-c'}, el('span', {textContent: lbl}), i, extra ? el('small', {className: 'nota', textContent: extra}) : ''); };
   const sel = el('select', {}, el('optgroup', {label: 'Inspetor chefe'}, ...ORD_INSP.filter((r) => r[0] >= 43).map((r) => new Option('Índice ' + r[0] + ' · ' + r[1] + ' diut. · ' + eur(r[5]), r[0] + '-' + r[1]))),
     el('optgroup', {label: 'Inspetor de tração'}, ...ORD_INSP.filter((r) => r[0] < 43).map((r) => new Option('Índice ' + r[0] + ' · ' + r[1] + ' diut. · ' + eur(r[5]), r[0] + '-' + r[1]))));
   sel.value = linhaDe(P.linha)[0] + '-' + linhaDe(P.linha)[1]; sel.addEventListener('change', () => { P.linha = sel.value; guardar(); desenharC(); });

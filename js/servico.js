@@ -317,7 +317,7 @@ function blocoQuemFaz() {
     fora ? el('div', {className: 'prep', textContent: 'Repousa fora'}) : '');
   const botaoVer = (aoClicar) => { const bV = el('button', {type: 'button', className: 'btn pqr-v', textContent: 'Ver serviço ›'}); bV.addEventListener('click', () => aoClicar(bV)); return bV; };
   const abreFecha = (det) => (bV) => { det.hidden = !det.hidden; bV.textContent = det.hidden ? 'Ver serviço ›' : 'Fechar ‹'; };
-  const telefone = (x) => el('a', {className: 'pqr-t', href: 'tel:' + x.telefone, textContent: '📞 ' + x.telefone});
+  const telefone = (x) => el('a', {className: 'pqr-t', href: hrefTel(x.telefone), textContent: '📞 ' + x.telefone});
   // colega do meu depósito: "Ver serviço" abre a página dele no Serviço
   const cartaoMeu = (x, d, ...nota) => el('div', {className: 'pqr'},
     el('div', {className: 'pqr-c'}, el('b', {textContent: x.nome}), el('div', {className: 'nota'}, ...nota)),

@@ -1,7 +1,7 @@
 // Atrasos, Onde está o comboio?, partidas e chegadas, ligações e horas dos comboios pela IP.
 // a função dos atrasos existe no Supabase com o nome "Atrasos" (ou "atrasos"): guarda o nome que respondeu,
 // para não fazer dois pedidos de cada vez (fica muito mais rápido)
-let FN_ATR = (() => { try { return localStorage.getItem('fn-atrasos') || 'Atrasos'; } catch (e) { return 'Atrasos'; } })();
+let FN_ATR = (() => { try { return localStorage.getItem('fn-atrasos') === 'atrasos' ? 'atrasos' : 'Atrasos'; } catch (e) { return 'Atrasos'; } })();
 async function invocarAtrasos(body, ms) {
   const comTempo = (nome) => Promise.race([sb.functions.invoke(nome, {body}), new Promise((ok) => setTimeout(() => ok({error: {message: 'a IP não respondeu a tempo'}}), ms || 20000))]);
   let r = await comTempo(FN_ATR);
@@ -86,7 +86,7 @@ function vistaAtrasos(v) {
 const ESTACOES_LOCAIS = () => [...new Set(Object.values(COMBOIOS).flat().map((x) => String(x[0]).replace(/\s*-\s*$/, '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
 // estações favoritas: de cada pessoa (guardadas neste telemóvel, por matrícula)
 const FAV_K = () => 'fav-estacoes-' + ((S.perfil && S.perfil.matricula) || 'x');
-async function lerFavs() { try { return JSON.parse(await IDB.get(FAV_K()) || '[]'); } catch (e) { return []; } }
+async function lerFavs() { try { const l = JSON.parse(await IDB.get(FAV_K()) || '[]'); return (Array.isArray(l) ? l : []).filter((f) => f && limpo(f.nome, 80)).slice(0, 100).map((f) => ({nome: limpo(f.nome, 80), id: /^\d[\d-]{2,14}$/.test(f.id) ? String(f.id) : null})); } catch (e) { return []; } }
 const normEst = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
 // caixa pequena que mostra a estação escolhida; ao tocar abre a lista
 function campoEstacao(rotulo, nome) {
