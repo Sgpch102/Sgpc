@@ -245,7 +245,8 @@ async function materialOCR(origem, msg) {
 }
 // PDF: com texto, lê o texto; sem texto (digitalizado), passa a imagem pelo leitor
 async function materialLerFicheiro(f, msg) {
-  if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+  const pdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; await confirmarFicheiro(f, pdf);
+  if (pdf) {
     const pdfjs = await carregarPdfjs();
     msg('A ler o PDF…');
     const doc = await pdfjs.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise;
@@ -333,12 +334,12 @@ async function materialMostrar(corpo) {
 }
 // rever o que o leitor encontrou antes de gravar (a leitura de fotografias pode trocar números)
 function materialRever(corpo, r, feito) {
-  const data = el('input', {type: 'date', value: r.para || somaDias(hojeIso(), 1)});
-  const de = r.de;
+  const data = el('input', {type: 'date', value: dataOk(r.para) ? r.para : somaDias(hojeIso(), 1)});
+  const de = dataOk(r.de) ? r.de : null;
   const cab = ['Secção', 'Chegada', 'UME/UTE', 'Partida por rotação', 'Partida a realizar', 'Linha', ''];
   const tb = el('tbody', {});
   const campos = ['seccao', 'chegada', 'ume', 'partida_rot', 'partida', 'linha'];
-  const linhaTr = (l) => { const tr = el('tr', {}); for (const k of campos) { const i = el('input', {value: l[k] || '', className: 'mat-in mat-' + k, inputMode: k === 'seccao' || k === 'linha' ? 'text' : 'numeric'}); i.dataset.k = k; tr.append(el('td', {}, i)); }
+  const linhaTr = (l) => { const tr = el('tr', {}); for (const k of campos) { const i = el('input', {maxLength: k === 'seccao' ? 40 : 12, value: limpo(l[k] || '', k === 'seccao' ? 40 : 12), className: 'mat-in mat-' + k, inputMode: k === 'seccao' || k === 'linha' ? 'text' : 'numeric'}); i.dataset.k = k; tr.append(el('td', {}, i)); }
     const x = el('button', {type: 'button', className: 'btn', textContent: '✕', title: 'Apagar linha'}); x.addEventListener('click', () => tr.remove()); tr.append(el('td', {}, x)); return tr; };
   r.linhas.forEach((l) => tb.append(linhaTr(l)));
   const mais = el('button', {type: 'button', className: 'btn', textContent: '+ Linha'}); mais.addEventListener('click', () => tb.append(linhaTr({seccao: (r.linhas[0] || {}).seccao || ''})));
@@ -346,18 +347,18 @@ function materialRever(corpo, r, feito) {
   const cancelar = el('button', {type: 'button', className: 'btn', textContent: 'Cancelar'}); cancelar.addEventListener('click', () => materialMostrar(corpo));
   const erro = el('div', {className: 'nota'});
   gravar.addEventListener('click', async () => {
-    const linhas = [...tb.rows].map((tr) => Object.fromEntries([...tr.querySelectorAll('input')].map((i) => [i.dataset.k, i.value.trim()]))).filter((l) => l.partida);
-    if (!data.value) { erro.textContent = 'Falta a data.'; return; }
+    const linhas = [...tb.rows].map((tr) => Object.fromEntries([...tr.querySelectorAll('input')].map((i) => [i.dataset.k, limpo(i.value, i.maxLength).trim()]))).filter((l) => l.partida);
+    if (!dataOk(data.value)) { erro.textContent = 'Falta a data.'; return; }
     if (!linhas.length) { erro.textContent = 'Não há linhas para gravar.'; return; }
     gravar.disabled = true; erro.textContent = 'A gravar…';
-    const { error } = await sb.rpc('material_gravar', {p_data: data.value, p_de: de || null, p_linhas: linhas});
+    const { error } = await sb.rpc('material_gravar', {p_data: data.value, p_de: dataOk(de) ? de : null, p_linhas: linhas});
     gravar.disabled = false;
     if (error) { erro.textContent = 'Não foi possível gravar: ' + (error.message || error.code); return; }
     S.matDia = data.value; MAT.quando = 0; feito();
   });
   corpo.replaceChildren(el('section', {className: 'card'}, el('h2', {textContent: 'Confere o mapa antes de gravar'}),
     el('p', {className: 'nota', textContent: 'Encontrei ' + r.linhas.length + ' linhas. Compara com o mapa da chefia e corrige o que estiver mal (sobretudo se for uma fotografia). Gravar substitui o mapa que já houver para esse dia.'}),
-    el('label', {className: 'mat-dt'}, 'Mapa para o dia ', data, r.de ? el('span', {className: 'nota', textContent: ' (transição de ' + fmtDia(r.de) + ')'}) : ''),
+    el('label', {className: 'mat-dt'}, 'Mapa para o dia ', data, de ? el('span', {className: 'nota', textContent: ' (transição de ' + fmtDia(de) + ')'}) : ''),
     el('div', {className: 'scroll'}, el('table', {className: 'mat-tab'}, el('thead', {}, el('tr', {}, ...cab.map((c) => el('th', {textContent: c})))), tb)),
     el('div', {className: 'mat-bt'}, mais, cancelar, gravar), erro));
 }

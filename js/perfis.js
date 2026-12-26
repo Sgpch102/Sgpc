@@ -32,6 +32,7 @@ function rsVerFoto(url) {
 }
 // reduz a foto no telemóvel antes de enviar (e tira os dados escondidos da foto, como a localização)
 async function rsReduzir(file, max, quadrada) {
+  await confirmarFicheiro(file);
   const u = URL.createObjectURL(file);
   try {
     const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('Este formato de imagem não é suportado. Experimenta uma foto JPG ou PNG.')); i.src = u; });
@@ -140,7 +141,7 @@ async function vistaPerfil(v) {
     topo.append(el('div', {className: 'rs-esc-b'}, bF, bT), el('label', {className: 'nota', textContent: 'Sobre mim'}), ta, el('div', {className: 'rs-esc-b'}, bS), msg, fi, rsTelProprio(),
       el('p', {className: 'nota', textContent: 'A foto, o "sobre mim" e o telemóvel são opcionais e aparecem a todos os colegas com conta. A matrícula e a escala não aparecem no perfil.'}));
   } else {
-    if (p.telefone) topo.append(el('a', {className: 'btn rs-tel', href: 'tel:' + p.telefone, textContent: '📞 ' + p.telefone}));
+    if (p.telefone) topo.append(el('a', {className: 'btn rs-tel', href: hrefTel(p.telefone), textContent: '📞 ' + p.telefone}));
     if (p.sobre) topo.append(el('p', {className: 'rs-txt', textContent: p.sobre}));
     const extra = el('div');
     const bD = el('button', {className: 'btn', type: 'button', textContent: '🚩 Denunciar perfil'}); bD.addEventListener('click', () => rsDenunciar('perfil', p.id, extra));

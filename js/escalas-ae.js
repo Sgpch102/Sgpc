@@ -14,6 +14,7 @@ async function aeVerAcesso() {
 function aeBotao() { const b = botaoMenu('escalas_ae', 'Escalas e AE'); b.dataset.v = 'escalas_ae'; return b; }
 // tira de cada página os bocados de texto com a posição (é o que o servidor precisa para ler as colunas)
 async function aeLerPdf(f, cadaPagina) {
+  await confirmarFicheiro(f, true);
   const pdfjs = await carregarPdfjs();
   const doc = await pdfjs.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise;
   const pags = [];

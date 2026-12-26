@@ -48,7 +48,7 @@
       extra.fontes.forEach((x) => {
         const nome = '📄 ' + x.documento + (x.pagina ? ', pág. ' + x.pagina : '');
         const l = document.createElement(x.url ? 'a' : 'span'); l.className = 'fer-doc'; l.textContent = nome;
-        if (x.url) { l.href = x.url; l.target = '_blank'; l.rel = 'noopener'; l.title = 'Abrir o documento nesta página'; }
+        if (x.url) { l.href = hrefSeguro(x.url); l.target = '_blank'; l.rel = 'noopener'; l.title = 'Abrir o documento nesta página'; }
         f.appendChild(l);
       });
       d.appendChild(f);
@@ -88,7 +88,7 @@
     return b;
   };
   async function perguntar(q) {
-    q = String(q || '').trim(); if (!q || F.ocupado) return;
+    q = limpo(q, 1000).trim(); if (!q || F.ocupado) return;
     const cx = caixa(), cp = campo();
     F.ocupado = true; $('fer-env').disabled = true; $('fer-pg-env').disabled = true; cp.value = ''; cx.querySelectorAll('.fer-sug').forEach((x) => x.remove());
     msg('eu', q, null, cx);
@@ -145,7 +145,7 @@
       micT('A passar a tua voz para texto…'); $('fer-mic').disabled = true;
       let d; try { d = await transcrever(blob, mt); } catch (e) { d = {ok: false, erro: 'Sem ligação. Tenta outra vez.'}; }
       $('fer-mic').disabled = false;
-      if (d && d.ok && d.texto && d.texto.trim()) { micT(MIC_DICA); $('fer-pg-q').value = d.texto.trim(); perguntar(d.texto); }
+      if (d && d.ok && d.texto && d.texto.trim()) { micT(MIC_DICA); const dito = limpo(d.texto, 1000).trim(); $('fer-pg-q').value = dito; perguntar(dito); }
       else micT((d && d.erro) || 'Não percebi. Tenta outra vez ou escreve.');
     };
     rec.start(); $('fer-mic').classList.add('on'); $('fer-mic').setAttribute('aria-label', 'Parar e enviar');
