@@ -78,7 +78,6 @@ async function coordEstacao(nome) {
 }
 // separador Atrasos: procurar comboio, o comboio escolhido (percurso e mapa), os de Coimbra, e partidas/chegadas por estação
 function vistaAtrasos(v) {
-  if (S.comboioVer && S.comboioVer.c && S.comboioVer.gps) { vistaSeguir(v); return; }
   v.append(blocoOndeEsta());
   if (S.comboioVer && S.comboioVer.c) vistaComboio(v);
   const q = el('section', {className: 'card pquadro'}); v.append(q); quadroEstacao(q);
@@ -330,7 +329,7 @@ function vistaComboio(v) {
   const voltar = el('button', {className: 'btn', type: 'button', textContent: '✕ Fechar comboio'}); voltar.addEventListener('click', () => { S.comboioVer = null; desenhar(); });
   const bAt = el('span', {className: 'pvivo', textContent: '● ao vivo'}); let ultimo = 0, primeira = true;
   const cab = el('section', {className: 'card pcb'}); const linha = el('section', {className: 'card'}); const mapa = el('section', {className: 'card pmapa', hidden: true}); 
-  const bGps = el('button', {className: 'btn pri gps-abre', type: 'button', textContent: 'Seguir com o GPS'}); bGps.addEventListener('click', () => { q.gps = true; desenhar(); });
+  const bGps = el('button', {className: 'btn pri gps-abre', type: 'button', textContent: 'Abrir no KM Alerta'}); bGps.addEventListener('click', () => irKm(q.c, q.data));
   v.append(el('div', {className: 'pcal-nav'}, voltar, bAt), cab, bGps, linha, mapa);
   const hm2 = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
   const carregar = async () => {

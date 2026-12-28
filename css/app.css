@@ -925,3 +925,7 @@ html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v=
 .gps-novo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.gps-novo select,.gps-novo .btn{grid-column:1/-1}.gps-novo input{min-width:0;width:100%}
 html.claro .gps-est.ok{color:#15803d}html.claro .gps-est.fraco,html.claro .gps-pv.desce{color:#b45309}
 .gps-passa{font-weight:600;margin-top:2px}
+/* KM Alerta: botão por baixo do menu de cima */
+.km-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0 0 12px;font-weight:800;font-size:1rem;background:#facc15;border-color:#facc15;color:#111}.km-b .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.km-b:hover,html.claro .km-b:hover{border-color:#111}.km-b[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #111}html.claro .km-b{background:#facc15;border-color:#ca8a04;color:#111}
+.km-f{display:flex;gap:8px}.km-f input{flex:1;min-width:0}.km-esc h3{margin:14px 0 6px;font-size:.95rem}.km-cbs{display:flex;flex-wrap:wrap;gap:8px}.km-cbs .btn{font-family:var(--mono);min-height:44px;min-width:72px}
