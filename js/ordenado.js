@@ -291,7 +291,7 @@ function vistaOrdenado(v, meus) {
   const linhaV = (a, b, c) => el('div', {className: 'pord-l' + (c ? ' ' + c : '')}, el('span', {textContent: a}), el('b', {textContent: b}));
   let memoP = null, curP = null; const memo = new Map();
   const calc = (P, k) => { const ch = JSON.stringify(P); if (ch !== memoP) { memo.clear(); memoP = ch; } if (!memo.has(k)) memo.set(k, calcMes(P, k)); return memo.get(k); };
-  let ocupado = true, antes = false;
+  let ocupado = true, antes = false, diasAbertos = false;   // a lista dos dias fica aberta quando chegam horas novas
   tira.addEventListener('scroll', () => {
     if (ocupado || !curP) return; const w = tira.clientWidth;
     if (tira.scrollLeft + w > tira.scrollWidth - w) { ocupado = true; for (let i = 0; i < 6; i++) pagos.push(mesMais(pagos[pagos.length - 1], 1)); mostra(curP); requestAnimationFrame(() => { ocupado = false; }); }
@@ -312,13 +312,13 @@ function vistaOrdenado(v, meus) {
     }));
     tira.scrollLeft = sl + (antes ? tira.scrollWidth - sw : 0); antes = false;
     const x = cont.find((c) => c.kPago === sel);
-    const dias = el('div', {className: 'pom-dias', hidden: true},
+    const dias = el('div', {className: 'pom-dias', hidden: !diasAbertos},
       ...x.ds.filter(Boolean).map((d) => el('div', {className: 'pom-d' + (d.trab ? '' : ' fol')},
         el('span', {className: 'pom-dd', textContent: fmtDia(d.data)}),
         el('span', {className: 'pom-dt', textContent: String(d.txt || '').replace(/\s+/g, ' ') + (d.atr && (d.atr.min || d.atr.cond) ? ' · atraso: ' + (d.atr.min ? '+' + d.atr.min + ' min no fim' : '') + (d.atr.min && d.atr.cond ? ', ' : '') + (d.atr.cond && !REV ? '+' + d.atr.cond + ' min a conduzir' : '') + (d.atr.det.length ? ' (' + d.atr.det.join(', ') + ')' : '') : '') + txtConducao(d)}),
         el('span', {className: 'pfonte ' + (d.fonte === 'H102' ? 'h102' : d.fonte === 'Alterado' ? 'alt' : 'prev'), textContent: d.fonte}))));
     const bDias = el('button', {type: 'button', className: 'pnotas', textContent: 'VER OS DIAS DE ' + MESES[+x.kT.slice(5) - 1].toUpperCase()});
-    bDias.addEventListener('click', () => { dias.hidden = !dias.hidden; });
+    bDias.addEventListener('click', () => { diasAbertos = dias.hidden; dias.hidden = !diasAbertos; });
     const ir = x.irs;
     grande.replaceChildren(
       el('div', {className: 'pom-cab'}, el('div', {}, el('div', {className: 'nota', textContent: 'Recebes em'}), el('h2', {textContent: nomeMes(x.kPago), style: 'margin:0'})),
