@@ -372,7 +372,7 @@ html.claro .psv-t .psv-ts,html.claro .psv-tr{color:#a16207}html.claro .psv-t .ps
 .pom-fim b{color:#4ade80;font-size:1.05rem}
 .pom-dias{display:flex;flex-direction:column;gap:4px;margin:8px 0}.pom-dias[hidden]{display:none}
 .pom-d{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;font-size:.76rem;background:#45454B;border-radius:8px;padding:5px 8px}.pom-d.fol{opacity:.6}
-.pom-dd{font-family:var(--mono)}.pom-dt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pom-dd{font-family:var(--mono)}.pom-dt{min-width:0;overflow-wrap:anywhere;line-height:1.35}
 .pmd-os{display:flex;flex-direction:column;gap:6px;width:100%}
 .pmd-o{border:1px solid #6B7280;background:transparent;color:#D1D5DB;border-radius:10px;padding:9px 6px;font-size:14px;cursor:pointer}
 .pmd-o.on{background:#D1D5DB;border-color:#D1D5DB;color:#111111;font-weight:700}
