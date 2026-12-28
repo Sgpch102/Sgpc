@@ -312,8 +312,8 @@ function vistaSeguir(v) {
     const troca = (x) => { vista = x; e.quad.hidden = x !== 'q'; e.tab.hidden = x !== 't'; bQ.setAttribute('aria-pressed', String(x === 'q')); bT.setAttribute('aria-pressed', String(x === 't')); try { localStorage.setItem('gps-vista', x); } catch (y) { /* sem memória */ } };
     bQ.addEventListener('click', () => troca('q')); bT.addEventListener('click', () => troca('t'));
     const cel = (k, rot) => { e[k] = el('b', {textContent: '—'}); return el('div', {}, el('small', {textContent: rot}), e[k]); };
-    e.tab = el('div', {className: 'gps-tab'}, el('div', {className: 'gps-tc'}, cel('tD', 'Distância'), cel('tS', 'Próxima vel.'), cel('tM', 'Vel. máx.'), cel('tV', 'km/h'), cel('tK', 'PK'), cel('tH', 'Hora')), e.tl = el('div', {className: 'gps-tl'}));
-    montarTabela();
+    e.tab = el('div', {className: 'gps-tab'}, el('div', {className: 'gps-tc'}, cel('tD', 'Distância'), cel('tS', 'Próxima vel.'), cel('tM', 'Vel. máx.'), cel('tV', 'km/h'), cel('tK', 'PK'), cel('tH', 'Hora')), el('div', {className: 'gps-tc dois'}, cel('tA', 'Atraso'), cel('tP', 'Chegada')), e.tl = el('div', {className: 'gps-tl'}));
+    e.tPr = e.tP.previousSibling; montarTabela();
     cx.replaceChildren(el('div', {className: 'gps-cab'}, el('b', {textContent: 'Comboio ' + q.c}), tipo), el('div', {className: 'gps-vis'}, bQ, bT), e.rec = gpsCaixaRecusa(() => { erroGps = ''; pintar(); }), e.conta, e.av, e.onde,
       e.tab, e.quad = el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qH', '', 'Atraso agora'),
         quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qK', '', 'Quilómetro (PK)'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
@@ -367,6 +367,7 @@ function vistaSeguir(v) {
   const aoVoltar = () => { if (!document.hidden) { travar(); if (seguir != null) gpsPrepararSom(); } };
   document.addEventListener('visibilitychange', aoVoltar);
   function parar(comVoz) { if (seguir != null) navigator.geolocation.clearWatch(seguir); seguir = null; if (trava) { trava.release().catch(() => {}); trava = null; } if (comVoz) return; gpsFecharPop(); if (!q.ligado || !document.querySelector('.gps-ir')) gpsLargarSom(); }
+  let medida = null;
   function novaPosicao(g) {
     if (!vivo()) { parar(); return; }
     const c = g.coords; const t = Date.now(); let vel = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed : null; erroGps = '';
@@ -376,7 +377,9 @@ function vistaSeguir(v) {
     if ((c.accuracy > 500 && fix) || (c.accuracy > 300 && pos && pos.marca)) return;
     GPS_RECUSA = false; const p = projetar(rota, c.latitude, c.longitude, pos && !pos.marca ? pos.d : null); if (!p) return;
     if (pos && pos.marca) antes = null; q.marca = null;   // já há GPS: a partir daqui manda ele
-    if (vel == null && fix && pos && !pos.longe && t - fix.t > 800) vel = Math.min(70, Math.abs(p.d - pos.d) / ((t - fix.t) / 1000));
+    // o telemóvel nem sempre dá a velocidade: faz-se a conta entre posições com 1 segundo ou mais de diferença
+    if (vel == null && !p.longe) { if (medida && t - medida.t < 15000) vel = t - medida.t >= 1000 ? Math.min(70, Math.abs(p.d - medida.d) / ((t - medida.t) / 1000)) : fix ? fix.vel : null; }
+    if (!medida || t - medida.t >= 1000) medida = p.longe ? null : {t, d: p.d};
     fix = {t, vel, prec: c.accuracy}; pos = p; avancar(p.d);
   }
   function avancar(d) {
@@ -428,7 +431,7 @@ function vistaSeguir(v) {
     por(e.qF, falta != null ? txtMetros(falta) : ok ? 'Chegaste' : prox ? txtMetros(prox.d - ps[0].d) : '—', min != null && min < 100 ? 'cerca de ' + min + ' min' : '');
     // perto da paragem: 1500, 1400, 1300… e nos últimos 100 metros de 10 em 10
     const perto = falta != null && falta <= 1500 && !na; e.conta.hidden = !perto;
-    if (perto) { const m = falta > 100 ? Math.ceil(falta / 100) * 100 : Math.ceil(falta / 10) * 10; e.cRot.textContent = 'Faltam para ' + prox.nome; e.cVal.textContent = m + ' m'; e.cBar.style.width = Math.round((1 - falta / 1500) * 100) + '%'; e.conta.classList.toggle('ja', falta <= 500); }
+    if (perto) { const m = falta > 100 ? Math.ceil(falta / 100) * 100 : Math.ceil(falta / 10) * 10; e.cRot.textContent = 'Faltam para ' + prox.nome; e.cVal.textContent = m + ' m'; e.cBar.style.width = Math.round((1 - falta / 1500) * 100) + '%'; e.conta.classList.toggle('verm', falta <= 1000); e.conta.classList.toggle('ja', falta <= 500); }
     const p = rota ? pkEm(rota, d) : null; por(e.qK, p ? txtPk(p.pk) : '—', p ? p.n : '');
     const at = ok ? vels.find((y) => d >= y.d0 && d < y.d1) : null; const s = at ? vels.find((y) => y.d0 >= at.d1 - 2 && y.v !== at.v) : null;
     por(e.qV, k == null ? '—' : String(k)); e.qV.q.classList.toggle('mal', !!(at && k != null && k > at.v + 3));
@@ -438,9 +441,17 @@ function vistaSeguir(v) {
     // atraso com segundos: medido à saída da última paragem; se ainda não houve nenhuma, a conta entre a posição e o horário. A IP só dá minutos.
     if (ok && !marca) { if (na) { if (na.par && (!q.parado || q.parado.d !== na.d)) gpsRegista(q, na.par.estacao, 'c'); q.parado = {d: na.d, nome: na.nome, prog: na.par && na.par.prog, est: na.par && na.par.estacao}; } else if (q.parado && k >= 5) { if (Math.abs(d - q.parado.d) < 1000) gpsRegista(q, q.parado.est, 'p'); const x = segDe(q.parado.prog); if (x != null && Math.abs(d - q.parado.d) < 1000) q.medido = {d: q.parado.d, nome: q.parado.nome, s: x}; q.parado = null; } }
     const daIP = horario === 'ip' && atrasoIP != null; const aqui = ok && !marca && na && na.par ? segDe(na.par.prog) : null; const med = q.medido && ok && !marca && ult && q.medido.d === ult.d ? q.medido : null;
-    const df = !ok || marca ? null : na ? (aqui == null ? null : Math.max(0, aqui)) : med ? med.s : diferenca(d);
-    por(e.qH, df != null ? txtSeg(df) : daIP ? (atrasoIP === 0 ? 'A horas' : txtMin(atrasoIP)) : '—', [df == null ? (daIP ? 'dados da IP' : 'a IP ainda não diz') : na ? 'parado, a contar' : med ? 'à saída de ' + med.nome : 'pelo GPS, aproximado', df != null && daIP ? el('span', {textContent: 'IP: ' + (atrasoIP === 0 ? 'a horas' : txtMin(atrasoIP))}) : '']);
-    const at0 = df != null ? df : daIP ? atrasoIP * 60 : null; e.qH.q.classList.toggle('tarde', at0 >= 60); e.qH.q.classList.toggle('bem', at0 != null && at0 < 60);
+    let df = !ok || marca ? null : na ? (aqui == null ? null : Math.max(0, aqui)) : med ? med.s : diferenca(d);
+    // parado a meio do caminho o atraso cresce: nunca é menos do que chegar daqui à paragem à velocidade máxima
+    const pp = prox && prox.par ? prox.par.prog : null; let cresceu = false;
+    if (df != null && !na && falta != null) { const x = segDe(pp); const min = x == null ? null : Math.round(x + falta / ((at ? at.v : 120) / 3.6)); if (min != null && min > df) { df = min; cresceu = true; } }
+    por(e.qH, df != null ? txtSeg(df) : daIP ? (atrasoIP === 0 ? 'A horas' : txtMin(atrasoIP)) : '—', [df == null ? (daIP ? 'dados da IP' : 'a IP ainda não diz') : na ? 'parado, a contar' : med && !cresceu ? 'à saída de ' + med.nome : 'pelo GPS, aproximado', df != null && daIP ? el('span', {textContent: 'IP: ' + (atrasoIP === 0 ? 'a horas' : txtMin(atrasoIP))}) : '']);
+    const at0 = df != null ? df : daIP ? atrasoIP * 60 : null;
+    // previsão de chegada à próxima paragem: a hora do horário mais o atraso
+    const mp = mmHora(pp); const prev = mp == null || at0 == null ? null : (Math.round((mp * 60 + at0) / 60) + 1440) % 1440; const hPrev = prev == null ? '' : String(Math.floor(prev / 60)).padStart(2, '0') + ':' + String(prev % 60).padStart(2, '0');
+    if (hPrev) e.qF.n.append(el('span', {className: 'gps-pv', textContent: 'Chegas às ' + hPrev})); e.qF.q.classList.toggle('verm', falta != null && falta <= 1000);
+    e.tA.textContent = at0 == null ? '—' : df != null ? txtSeg(df) : at0 === 0 ? 'A horas' : txtMin(atrasoIP); e.tA.className = at0 == null ? '' : at0 >= 60 ? 'verm' : 'bem';
+    e.tPr.textContent = prox ? 'Chegada a ' + prox.nome : 'Chegada'; e.tP.textContent = hPrev || '—'; e.qH.q.classList.toggle('tarde', at0 >= 60); e.qH.q.classList.toggle('bem', at0 != null && at0 < 60);
     // estação que se passa sem parar, antes da próxima paragem
     const ps1 = ok && prox ? rota.pts.find((y) => y.d > d + 30 && !GPS_PONTO.test(y.nome)) : null; const passa = ps1 && ps1.d < prox.d - 30 ? ps1 : null;
     por(e.qE, passa ? passa.nome : '—', passa ? 'a ' + txtMetros(passa.d - d) + ', sem parar' : ok ? 'nenhuma antes da paragem' : '');
