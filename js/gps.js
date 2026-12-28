@@ -250,7 +250,7 @@ function vistaSeguir(v) {
   const q = S.km; let def = {...gpsDef(), vmax: gpsMarcha(q.c)}, meus = gpsMeus();
   let rede = null, rota = null, vels = [], paragens = [], horario = null, fix = null, pos = null, antes = null, feitos = q.feitos || new Set(), seguir = null, trava = null, chaveVp = '', tExc = 0, erroGps = '', atrasoIP = null;
   const voltar = el('button', {className: 'btn', type: 'button', textContent: '‹ Outro comboio'}); const estado = el('span', {className: 'gps-est', textContent: 'GPS desligado'});
-  const cx = el('section', {className: 'card gps'}); const lista = el('section', {className: 'card'}); const ajustes = el('section', {className: 'card gps-aj'});
+  const cx = el('section', {className: 'card gps'}); const lista = el('section', {className: 'card gps-per'}); const ajustes = el('section', {className: 'card gps-aj'});
   voltar.addEventListener('click', () => { q.ligado = false; parar(); S.km = null; desenhar(); });
   v.append(el('div', {className: 'pcal-nav'}, voltar, estado), cx, ajustes, lista);
   cx.append(el('h2', {textContent: 'Yard Alert · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'A preparar o percurso…'})); lista.hidden = true;
