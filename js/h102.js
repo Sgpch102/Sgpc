@@ -84,8 +84,9 @@ const H102 = (() => {
       else if (r.rot === 'D') { tipo = 'Descanso'; cod = 'D'; }
       else { tipo = 'Escalado'; cod = r.rot; rotef = r.rot; }
       const dig = /^\d+$/.test(rotef);
-      // trocou para uma rotação que começa com o fim da véspera (ex.: a 12, 00:00–00:34): se ontem não a fez, esse bocado não é dele
-      const soHoje = tipo === 'Trocado' && !!vespera && acabouNaVespera(vespera.get(r.mat));
+      // rotação que começa com o fim da véspera (ex.: a 12, 00:00–00:34): se ontem não a fez, esse bocado não é dele,
+      // quer tenha trocado hoje, quer faça a sua rotação depois de ontem ter feito outra ou estado ausente
+      const soHoje = (tipo === 'Trocado' || tipo === 'Escalado') && !!vespera && acabouNaVespera(vespera.get(r.mat));
       const base = () => { const l = service(rotef, diaIso); return soHoje && l.some((x) => x.ap_hora) ? l.slice(l.findIndex((x) => x.ap_hora)) : l; };
       // fim da véspera + serviço de hoje já alterado (ROT. 74^ com PT próprio): o PT do H102 substitui a rotação base, não se soma
       // só fim da véspera ("<-59" com PT, sem outra rotação): também só conta o PT do H102, a rotação base não se junta
