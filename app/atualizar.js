@@ -1,6 +1,7 @@
 // Aviso "Há uma versão nova da app" (só na app Android SGPC; no browser não faz nada).
 // A versão mais recente está em app/versao.json. Ao publicar um APK novo em app/sgpc.apk,
 // subir aí o versionCode para o mesmo número do android/app/build.gradle.
+// O versionCodePlay só sobe depois de a versão estar aprovada na Play Store: quem instalou por lá só é avisado nessa altura.
 (function () {
   var C = window.Capacitor;
   if (!C || !(C.isNativePlatform ? C.isNativePlatform() : C.nativePromise)) return;
@@ -65,6 +66,7 @@
       var local = v[0] || {}, remoto = v[1];
       if (!remoto || !remoto.versionCode) return;
       var instalada = Number(local.versionCode) || 3;   // as apps até à 1.2 (versionCode 3) não sabem dizer a versão
+      if (local.instalador === 'com.android.vending' && remoto.versionCodePlay) { remoto.versionCode = remoto.versionCodePlay; remoto.versionName = remoto.versionNamePlay; }
       if (instalada >= remoto.versionCode) return;
       try {
         var a = (localStorage.getItem('app-atualizar-adiado') || '').split('|');
