@@ -30,7 +30,7 @@ const chave = (req, url) => eInicio(req, url) ? INICIO : req.url;
 
 // A página e os ficheiros dela (js/ e css/, com a versão no endereço) têm de ser da mesma versão. Por isso a página nova
 // só substitui a guardada depois de todos os ficheiros dela estarem guardados; a seguir apagam-se os da versão anterior.
-const DO_SITE = /\/(js|css)\/[\w-]+\.(js|css)$/;
+const DO_SITE = /\/(js|css)\/[\w-]+\.(js|css|json)$/;
 async function guardarPagina(r) {
   if (!r.ok) return;
   const c = await caches.open(VERSAO), html = await r.clone().text();
@@ -38,7 +38,7 @@ async function guardarPagina(r) {
   const fs = [...new Set(html.match(/\b(js|css)\/[\w-]+\.(js|css)\b/g))].map((f) => new URL(f + '?v=' + v, INICIO).href);
   await Promise.all(fs.map(async (f) => { if (!(await c.match(f))) await c.add(f); }));
   await c.put(INICIO, r);
-  for (const k of await c.keys()) if (DO_SITE.test(new URL(k.url).pathname) && !fs.includes(k.url)) await c.delete(k);
+  for (const k of await c.keys()) if (DO_SITE.test(new URL(k.url).pathname) && !fs.includes(k.url) && !k.url.endsWith('.json?v=' + v)) await c.delete(k);
 }
 
 async function redePrimeiro(req, url, guardar = () => null) {
