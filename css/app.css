@@ -924,3 +924,4 @@ html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v=
 .gps-l{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.gps-l select{width:auto;max-width:55%}.gps-l input[type=checkbox]{width:22px;height:22px;flex:none}
 .gps-novo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.gps-novo select,.gps-novo .btn{grid-column:1/-1}.gps-novo input{min-width:0;width:100%}
 html.claro .gps-est.ok{color:#15803d}html.claro .gps-est.fraco,html.claro .gps-pv.desce{color:#b45309}
+.gps-passa{font-weight:600;margin-top:2px}
