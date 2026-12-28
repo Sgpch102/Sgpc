@@ -89,3 +89,20 @@ self.addEventListener('fetch', (e) => {
   if (DO_SITE.test(url.pathname) && url.searchParams.has('v')) { e.respondWith(copiaPrimeiro(req)); return; }
   e.respondWith(redePrimeiro(req, url, (p) => e.waitUntil(p.catch(() => null))));
 });
+
+// ---------- Notificações (enviadas pela função "notificacoes" do Supabase) ----------
+self.addEventListener('push', (e) => {
+  let a = {}; try { a = e.data.json() || {}; } catch (err) { /* aviso sem texto */ }
+  e.waitUntil(self.registration.showNotification(a.titulo || 'SGPC', {body: a.texto || '', tag: a.tag || undefined, icon: 'icones/icon-192.png', lang: 'pt-PT', data: {url: a.url || './'}}));
+});
+// tocar no aviso abre a app (ou passa para ela, se já estiver aberta); só endereços do próprio site
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const u = new URL((e.notification.data || {}).url || './', self.registration.scope), alvo = u.origin === self.location.origin ? u.href : INICIO;
+  e.waitUntil((async () => {
+    const js = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    const j = js.find((x) => new URL(x.url).pathname === new URL(INICIO).pathname);
+    if (j) { await j.focus(); return; }
+    await self.clients.openWindow(alvo);
+  })());
+});
