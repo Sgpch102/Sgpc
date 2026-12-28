@@ -912,10 +912,11 @@ html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v=
 .gps-abre{width:100%;margin:0 0 12px}.gps-est{font-size:.85rem;font-weight:700;color:var(--mut)}.gps-est.ok{color:var(--gr)}.gps-est.fraco{color:var(--am)}
 .gps-b small{display:block;color:var(--mut);font-size:.82rem}
 .gps-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}@media(min-width:900px){.gps-g{grid-template-columns:repeat(4,minmax(0,1fr))}.gps-g>:nth-child(n+9){grid-column:span 2}}
-.gps-b{background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0;min-height:96px;display:flex;flex-direction:column;gap:3px}
+.gps-g{--borda:#7a7a85}html.claro .gps-g{--borda:#3f3f46}
+.gps-b{background:var(--bg3);border:2.5px solid var(--borda);border-radius:14px;padding:10px 12px;min-width:0;min-height:96px;display:flex;flex-direction:column;gap:3px}
 .gps-b b{font-family:var(--mono);font-size:clamp(1.25rem,6.6vw,1.9rem);line-height:1.15;white-space:nowrap}.gps-b.kmh b{font-size:clamp(1.7rem,9vw,2.3rem)}.gps-b.kmh b::after{content:" km/h";font-size:.8rem;font-weight:400;color:var(--mut)}
 .gps-b.txt b{font-family:inherit;font-size:clamp(1.05rem,4.8vw,1.35rem);white-space:normal;overflow-wrap:anywhere}.gps-n{font-size:.8rem;color:var(--mut);margin-top:auto;overflow-wrap:anywhere}
-.gps-b.prox{border:2px solid #facc15;padding:9px 11px}.gps-b.aqui{border-color:var(--gr)}.gps-b.desce b{color:var(--am)}
+.gps-b.prox{box-shadow:inset 0 0 0 3px #facc15}.gps-b.aqui{border-color:var(--gr)}.gps-b.desce b{color:var(--am)}
 .gps-conta{position:sticky;top:8px;z-index:5;background:#facc15;color:#111;border-radius:14px;padding:12px;margin:10px 0;text-align:center}.gps-conta small{display:block;font-weight:700;font-size:1rem;overflow-wrap:anywhere}.gps-conta b{display:block;font-family:var(--mono);font-size:clamp(3.4rem,19vw,5.4rem);line-height:1.05;white-space:nowrap}
 .gps-barra{height:8px;border-radius:4px;background:rgba(0,0,0,.18);overflow:hidden;margin-top:6px}.gps-barra i{display:block;height:100%;background:#111}.gps-conta.ja{box-shadow:inset 0 0 0 4px #111}
 .gps-b.mal{background:var(--rd)}.gps-b.mal b,.gps-b.mal small,.gps-b.mal .gps-n,.gps-b.mal b::after{color:#fff}
