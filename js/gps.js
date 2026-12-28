@@ -173,10 +173,10 @@ function vistaSeguir(v) {
   const bloco = (cls, rot) => { const b = el('b', {textContent: '—'}); return [el('div', {className: 'gps-b ' + cls}, el('small', {textContent: rot}), b), b]; };
   function montarEcra() {
     const [bV, nV] = bloco('gps-v', 'Velocidade'); const [bM, nM] = bloco('gps-m', 'Máxima da linha');
-    Object.assign(e, {bV, nV, nM, rot: el('small', {textContent: 'Próxima paragem'}), nome: el('div', {className: 'gps-nome', textContent: '—'}), falta: el('div', {className: 'gps-falta', textContent: '—'}), hora: el('div', {className: 'nota gps-hora'}), pk: el('div', {className: 'gps-pk'}), pv: el('div', {className: 'gps-pv'}), av: el('div', {className: 'gps-av', hidden: true}), msg: el('p', {className: 'nota gps-msg'}), ir: el('button', {type: 'button', className: 'btn pri gps-ir', textContent: 'Começar'})});
+    Object.assign(e, {bV, nV, nM, rot: el('small', {textContent: 'Próxima paragem'}), nome: el('div', {className: 'gps-nome', textContent: '—'}), falta: el('div', {className: 'gps-falta', textContent: '—'}), hora: el('div', {className: 'nota gps-hora'}), passa: el('div', {className: 'gps-passa'}), pk: el('div', {className: 'gps-pk'}), pv: el('div', {className: 'gps-pv'}), av: el('div', {className: 'gps-av', hidden: true}), msg: el('p', {className: 'nota gps-msg'}), ir: el('button', {type: 'button', className: 'btn pri gps-ir', textContent: 'Começar'})});
     e.av.setAttribute('aria-live', 'assertive');
     e.ir.addEventListener('click', () => (seguir == null ? comecar() : (q.ligado = false, parar(), pintar())));
-    cx.replaceChildren(el('div', {className: 'gps-topo'}, e.rot, e.nome, e.falta, e.hora), e.av, el('div', {className: 'gps-g'}, bV, bM), e.pv, e.pk, e.msg, e.ir,
+    cx.replaceChildren(el('div', {className: 'gps-topo'}, e.rot, e.nome, e.falta, e.hora, e.passa), e.av, el('div', {className: 'gps-g'}, bV, bM), e.pv, e.pk, e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
   }
   function comecar() {
@@ -236,6 +236,8 @@ function vistaSeguir(v) {
     e.falta.textContent = ok ? (prox ? txtMetros(prox.d - d) : 'Chegaste') : '—';
     const x = prox && prox.par; const df = ok ? diferenca(d) : null;
     e.hora.textContent = x ? ['Hora ' + (x.prog || '—') + (x.real && x.real !== x.prog ? ' (prevista ' + x.real + ')' : ''), df == null ? '' : df === 0 ? 'vais a horas' : df > 0 ? 'cerca de +' + df + ' min' : 'cerca de ' + (-df) + ' min adiantado'].filter(Boolean).join(' · ') : '';
+    // estação que se passa sem parar, antes da próxima paragem
+    const ps1 = ok && prox ? rota.pts.find((y) => y.d > d + 30 && !/^(Bifurca|In[ií]cio|Extremo)/.test(y.nome)) : null; e.passa.textContent = ps1 && ps1.d < prox.d - 30 ? 'Antes passas em ' + ps1.nome + ', a ' + txtMetros(ps1.d - d) : '';
     const at = ok ? vels.find((y) => d >= y.d0 && d < y.d1) : null; e.nM.textContent = at ? String(at.v) : '—';
     e.bV.classList.toggle('mal', !!(at && k != null && k > at.v + 3));
     const s = at ? vels.find((y) => y.d0 >= at.d1 - 2 && y.v !== at.v) : null;
