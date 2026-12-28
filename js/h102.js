@@ -140,7 +140,9 @@ const H102 = (() => {
       horas(x);
       const trab = !nt; const fora = (c) => !!c && !SEM_REPOUSO.has(c);
       if (x.servico.startsWith('PT')) x.ap_local = inicio(x);
-      x.dormida_fora = trab && fora(x.ret_local) ? 1 : 0;   // acaba fora: dorme fora nessa noite
+      // em Campanhã (PCA) só há dormida se o serviço acabar lá: às 00:00 ainda segue viagem, e o táxi sem destino é a volta a casa
+      const segue = x.ret_local === 'PCA' && (/–(00:00|24:00)$/.test(x.horario) || /-\s*t[aá]xi s\/s\s*$/i.test(x.servico));
+      x.dormida_fora = trab && fora(x.ret_local) && !segue ? 1 : 0;   // acaba fora: dorme fora nessa noite
       x.inicio_fora = trab && fora(x.ap_local) ? 1 : 0;     // começa fora: dormiu fora na noite anterior
       // às 00:00 ainda vinha em serviço da véspera: a dormida é onde acaba esse primeiro período (em casa não conta)
       if (trab && /^PT \d\[00:00/.test(x.servico) && x.partes.length) {
@@ -154,7 +156,7 @@ const H102 = (() => {
   function dur(h) { let t = 0; for (const m of (h || '').matchAll(/(\d{1,2}:\d\d)–(\d{1,2}:\d\d)/g)) { const [ha, ma] = m[1].split(':').map(Number), [hb, mb] = m[2].split(':').map(Number); const a = ha * 60 + ma; let b = hb * 60 + mb; if (b <= a) b += 1440; t += b - a; } return t; }
 
   // ---------- horas de condução e reserva (calc_horas.py) ----------
-  const ST = {COB: 'Coimbra-B', AVO: 'Aveiro', AVV: 'Aveiro', FFO: 'Figueira da Foz', ENT: 'Entroncamento', PCA: 'Pampilhosa', ALF: 'Granja do Ulmeiro', POM: 'Pombal', SOU: 'Soure', ESP: 'Espinho', OVA: 'Ovar', PSB: 'Porto São Bento', OAZ: 'Oliveira de Azeméis', SVO: 'Sernada do Vouga', MAC: 'Macinhata', ESV: 'Espinho - Vouga', AGU: 'Águeda', CPA: 'Porto Campanhã', VEE: 'Verride', MTM: 'Montemor', LRS: 'Lares', TAV: 'Taveiro', EIX: 'Eixo', SJM: 'São João da Madeira', GUA: 'Guarda', VFO: 'Vilar Formoso', COV: 'Covilhã', LSA: 'Lisboa Santa Apolónia', ORI: 'Lisboa Oriente', BLA: 'Braga', BRA: 'Braga', COL: 'Contumil', ERM: 'Ermesinde', LOO: 'Lousado', FAM: 'Famalicão', NIN: 'Nine', GUS: 'Guimarães', MCS: 'Marco de Canaveses', PEN: 'Penafiel', LBA: 'Leça do Balio', GAI: 'Vila Nova de Gaia', CAE: 'Caxarias', CRA: 'Caldas da Rainha', TVE: 'Torres Vedras', LRA: 'Leiria', MRG: 'Marinha Grande'};
+  const ST = {COB: 'Coimbra-B', AVO: 'Aveiro', AVV: 'Aveiro', FFO: 'Figueira da Foz', ENT: 'Entroncamento', PCA: 'Porto Campanhã', ALF: 'Granja do Ulmeiro', POM: 'Pombal', SOU: 'Soure', ESP: 'Espinho', OVA: 'Ovar', PSB: 'Porto São Bento', OAZ: 'Oliveira de Azeméis', SVO: 'Sernada do Vouga', MAC: 'Macinhata', ESV: 'Espinho - Vouga', AGU: 'Águeda', CPA: 'Porto Campanhã', VEE: 'Verride', MTM: 'Montemor', LRS: 'Lares', TAV: 'Taveiro', EIX: 'Eixo', SJM: 'São João da Madeira', GUA: 'Guarda', VFO: 'Vilar Formoso', COV: 'Covilhã', LSA: 'Lisboa Santa Apolónia', ORI: 'Lisboa Oriente', BLA: 'Braga', BRA: 'Braga', COL: 'Contumil', ERM: 'Ermesinde', LOO: 'Lousado', FAM: 'Famalicão', NIN: 'Nine', GUS: 'Guimarães', MCS: 'Marco de Canaveses', PEN: 'Penafiel', LBA: 'Leça do Balio', GAI: 'Vila Nova de Gaia', CAE: 'Caxarias', CRA: 'Caldas da Rainha', TVE: 'Torres Vedras', LRA: 'Leiria', MRG: 'Marinha Grande'};
   const tm = (s) => { if (!s) return null; const [h, m] = s.split(':').map(Number); return h * 60 + m; };
   function stops(n) {
     const v = COMBOIOS[n]; if (!v) return null;
@@ -188,18 +190,27 @@ const H102 = (() => {
     const i1 = toks.findIndex((t) => /^((PR|RB)?\d{3,5}(?!\d)|t[aá]xi)/i.test(t));
     const m1 = i1 < 0 ? null : toks.slice(i1, i1 + 3).filter((t) => t !== '(TR)').join('-').match(/^(?:(?:PR|RB)(\d{3,5})-)?(\d{3,5})\s*([A-Z]{3})/);
     if (m1 && S !== 0 && m1[3] === loc && (!m1[1] || m1[1] === m1[2])) loc = apanha(m1[2], S) || loc;
-    let cond = 0, ok = true, firstEv = null, lastArr = null, iF = null, iL = null;
+    let cond = 0, ok = true, firstEv = null, lastArr = null, iF = null, iL = null, primeiro = true;
+    // comboio que passa a meia-noite: o mapa corta o serviço às 00:00 e cada dia conta só a sua parte, para nenhum minuto contar duas vezes
+    const conduz = (d, a) => {
+      if (S === 0 && primeiro && E !== null && d > E) { d -= 1440; a -= 1440; }
+      if (S === 0 && primeiro && d < 0 && a >= 0) d = 0;
+      if (S !== null && S > 0 && (E === 0 || E === 1440) && d < 1440 && a > 1440) { a = 1440; if (d < S) d = S; }
+      return a - d;
+    };
     toks.forEach((t, i) => {
       let m = t.match(/^(PR|RB)(\d{3,5})$/);
       if (m) { const d = at(m[2], loc, true); if (firstEv === null) { iF = i; if (d === null) { ok = false; firstEv = false; } else firstEv = d - (m[1] === 'PR' ? 40 : 0); } return; }
       m = t.match(/^(\d{3,5})(s\/s)?\s*([A-Z]{3})?(.*)$/);
       if (m && !t.startsWith('ET') && !t.startsWith('RG')) {
-        const n = m[1], ss = m[2], X = m[3]; const d = at(n, loc, true); let a = X ? at(n, X) : last(n);
+        const n = m[1], ss = m[2], X = m[3]; let d = at(n, loc, true);
+        // às 00:00 já vinha a andar neste comboio: conta desde a meia-noite, sem precisar de saber onde o apanhou
+        if (S === 0 && primeiro && firstEv === null) { const s = stops(n); if (s && s[0][1] < 1440 && s[s.length - 1][1] > 1440) d = 1440; } let a = X ? at(n, X) : last(n);
         if (!X && a !== null && E !== null && d !== null) { const e2 = E >= d ? E : E + 1440; const aa = a >= d ? a : a + 1440; a = Math.min(aa, e2); }
         if (firstEv === null) { iF = i; firstEv = d !== null ? d : false; }
         if (d === null || a === null) { if (!ss) ok = false; lastArr = a; }
-        else { if (a < d) a += 1440; if (S !== null && E !== null && a - d > (((E - S) % 1440 + 1440) % 1440 || 1440)) ok = false; else if (!ss) cond += a - d; lastArr = a; }
-        iL = i; if (X) loc = X; return;
+        else { if (a < d) a += 1440; const dm = conduz(d, a); if (S !== null && E !== null && dm > (((E - S) % 1440 + 1440) % 1440 || 1440)) ok = false; else if (!ss) cond += dm; lastArr = a; }
+        primeiro = false; iL = i; if (X) loc = X; return;
       }
       m = t.match(/^t[aá]xi s\/s ([A-Z]{3})/i); if (m) loc = m[1];
     });
@@ -250,7 +261,8 @@ const H102 = (() => {
       if (m && !/^[23]\d{4}/.test(m[2]) && !t.startsWith('ET') && !t.startsWith('RG')) {
         const s = stops(m[2]); if (!s) return '';
         for (const [st, tt] of s) if (S === null || tt >= S - 5) return code(st) || '';
-        return code(s[0][0]) || '';
+        // pelo horário atual o comboio já tinha passado: numa viagem s/s não se sabe onde a apanhou (antes punha a origem do comboio e contava uma dormida a mais)
+        return /s\/s/.test(t) ? '' : code(s[0][0]) || '';
       }
     }
     return '';

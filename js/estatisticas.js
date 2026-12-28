@@ -1,6 +1,6 @@
 // Menus do agente com os números dele: reservas, horas, repousos, PBS, descansos, ausências, comboios.
 const diaAntes = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
-const NOMES_EST = {AVO: 'Aveiro', AVV: 'Aveiro', GUA: 'Guarda', FFO: 'Figueira da Foz', CRA: 'Caldas da Rainha', VFO: 'Vilar Formoso', OAZ: 'Oliveira de Azeméis', ENT: 'Entroncamento', PCA: 'Pampilhosa', SVO: 'Sernada do Vouga', LSA: 'Lisboa Sta. Apolónia', ORI: 'Lisboa Oriente', PSB: 'Porto S. Bento', CPA: 'Porto Campanhã', OVA: 'Ovar', ESP: 'Espinho', ALF: 'Alfarelos', TVE: 'Torres Vedras', COV: 'Covilhã', BLA: 'Braga'};
+const NOMES_EST = {AVO: 'Aveiro', AVV: 'Aveiro', GUA: 'Guarda', FFO: 'Figueira da Foz', CRA: 'Caldas da Rainha', VFO: 'Vilar Formoso', OAZ: 'Oliveira de Azeméis', ENT: 'Entroncamento', PCA: 'Porto Campanhã', SVO: 'Sernada do Vouga', LSA: 'Lisboa Sta. Apolónia', ORI: 'Lisboa Oriente', PSB: 'Porto S. Bento', CPA: 'Porto Campanhã', OVA: 'Ovar', ESP: 'Espinho', ALF: 'Alfarelos', TVE: 'Torres Vedras', COV: 'Covilhã', BLA: 'Braga'};
 // noites fora: acabou fora nesse dia, ou começou fora no dia seguinte
 function noitesFora(rows) {
   const m = new Map(); const por = new Map(rows.map((r) => [r.data, r]));
