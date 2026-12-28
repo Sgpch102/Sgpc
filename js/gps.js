@@ -205,18 +205,29 @@ async function horasKm(c, data, soIp) {
 const irKm = (c, data) => { S.km = {c: String(c), data: data || hojeIso()}; irPara('km'); };
 // autorização da localização: pede-se logo ao abrir o Yard Alert; se for recusada, uma caixa diz como a ligar neste aparelho
 let GPS_LUGAR = null, GPS_RECUSA = false, GPS_PEDIDO = 0;
-const naAppAndroid = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const naAppAndroid = () => { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && (!C.getPlatform || C.getPlatform() === 'android')); };
 function gpsPedirLugar(depois, ja) {
   if (!navigator.geolocation || (!ja && Date.now() - GPS_PEDIDO < 60000)) return; GPS_PEDIDO = Date.now();
   navigator.geolocation.getCurrentPosition((g) => { GPS_LUGAR = {lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now()}; GPS_RECUSA = false; depois(); },
     (x) => { if (x.code === 1) GPS_RECUSA = true; depois(); }, {enableHighAccuracy: true, maximumAge: 30000, timeout: 15000});
 }
 function gpsCaixaRecusa(depois) {
-  const passos = naAppAndroid() ? ['A app Android ainda não pode usar a localização.', 'Abre h102.pt no Chrome e usa lá o Yard Alert.']
-    : GPS_IOS ? ['Abre as Definições do iPhone.', 'Privacidade e segurança › Serviços de localização: liga.', 'Na lista, abre Sites do Safari (ou o browser que usas) e escolhe Ao usar a app, com Localização exata.', 'Volta aqui e carrega em Tentar outra vez.']
-      : ['Toca no símbolo ao lado do endereço h102.pt, em cima.', 'Permissões › Localização: Permitir.', 'Vê se a localização do telemóvel está ligada.', 'Volta aqui e carrega em Tentar outra vez.'];
-  const b = el('button', {type: 'button', className: 'btn pri', textContent: 'Tentar outra vez'}); b.addEventListener('click', () => gpsPedirLugar(depois, true));
-  return el('div', {className: 'gps-rec', hidden: !GPS_RECUSA}, el('b', {textContent: 'Falta autorizar a localização'}), el('p', {textContent: 'Sem ela o Yard Alert não sabe onde está o comboio.'}), el('ol', {}, ...passos.map((t) => el('li', {textContent: t}))), ...(naAppAndroid() ? [] : [b]));
+  const passos = GPS_IOS ? ['Abre as Definições do iPhone.', 'Privacidade e segurança › Serviços de localização: liga.', 'Na lista, abre Sites do Safari (ou o browser que usas) e escolhe Ao usar a app, com Localização exata.', 'Volta aqui e carrega em Tentar outra vez.']
+    : ['Toca no símbolo ao lado do endereço h102.pt, em cima.', 'Permissões › Localização: Permitir.', 'Vê se a localização do telemóvel está ligada.', 'Volta aqui e carrega em Tentar outra vez.'];
+  const ol = el('ol'); const bts = el('div', {className: 'gps-rb'});
+  const bt = (t, faz, pri) => { const b = el('button', {type: 'button', className: 'btn' + (pri ? ' pri' : ''), textContent: t}); b.addEventListener('click', faz); return b; };
+  const tentar = (pri) => bt('Tentar outra vez', () => gpsPedirLugar(depois, true), pri);
+  const por = (ps, ...bs) => { ol.replaceChildren(...ps.map((t) => el('li', {textContent: t}))); bts.replaceChildren(...bs); };
+  if (!naAppAndroid()) por(passos, tentar(true));
+  else {
+    // a app só pode pedir a localização a partir da 1.4 (versionCode 5); as mais antigas não respondem ou dizem um número menor
+    const velha = () => por(['Precisas da versão 1.4 da app. Se a instalaste pela Play Store, atualiza lá; se foi pelo site, em h102.pt/aplicacoes.html.', 'Abre a app outra vez e aceita o pedido de localização.', 'Até lá, usa o Yard Alert em h102.pt no Chrome.']);
+    velha();
+    Promise.race([widgetNativo('info'), new Promise((ok) => setTimeout(ok, 3000))]).then((i) => {
+      if (Number(i && i.versionCode) >= 5) por(['Carrega em Abrir definições da app.', 'Permissões › Localização: Permitir durante a utilização da app, com Localização exata.', 'Volta aqui e carrega em Tentar outra vez.'], bt('Abrir definições da app', () => widgetNativo('abrirDefinicoes'), true), tentar(false));
+    });
+  }
+  return el('div', {className: 'gps-rec', hidden: !GPS_RECUSA}, el('b', {textContent: 'Falta autorizar a localização'}), el('p', {textContent: 'Sem ela o Yard Alert não sabe onde está o comboio.'}), ol, bts);
 }
 // abre com o comboio que já se estava a seguir; sem nenhum, escolhe-se pelo número ou pelos do serviço de hoje
 // as abas ficam todas na página, só escondidas: ver a marcha ou a TVM não para o GPS nem os avisos
