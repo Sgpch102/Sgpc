@@ -910,21 +910,22 @@ html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v=
 /* ecrãs muito estreitos (iPhone SE, 320 px): os 5 ícones da barra de baixo cabem sem cortar o último */ @media (max-width:359px){.dock{gap:2px;padding-left:6px;padding-right:6px}.dock-b{min-width:0}.dock-ic{width:50px;height:50px;border-radius:14px}}
 /* seguir o comboio com o GPS */
 .gps-abre{width:100%;margin:0 0 12px}.gps-est{font-size:.85rem;font-weight:700;color:var(--mut)}.gps-est.ok{color:var(--gr)}.gps-est.fraco{color:var(--am)}
-.gps-topo small,.gps-b small{display:block;color:var(--mut);font-size:.82rem}
-.gps-nome{font-size:1.5rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-.gps-falta{font-family:var(--mono);font-size:clamp(2.6rem,14vw,4.4rem);font-weight:800;line-height:1.1;white-space:nowrap}
-.gps-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.gps-b{background:var(--bg3);border-radius:14px;padding:10px 12px}.gps-b b{font-family:var(--mono);font-size:clamp(1.7rem,9vw,2.2rem);line-height:1.1;white-space:nowrap}.gps-b b::after{content:" km/h";font-size:.8rem;font-weight:400;color:var(--mut)}
-.gps-b.mal{background:var(--rd)}.gps-b.mal b,.gps-b.mal small,.gps-b.mal b::after{color:#fff}
+.gps-b small{display:block;color:var(--mut);font-size:.82rem}
+.gps-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}@media(min-width:900px){.gps-g{grid-template-columns:repeat(4,minmax(0,1fr))}.gps-g>:nth-child(n+9){grid-column:span 2}}
+.gps-b{background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0;min-height:96px;display:flex;flex-direction:column;gap:3px}
+.gps-b b{font-family:var(--mono);font-size:clamp(1.25rem,6.6vw,1.9rem);line-height:1.15;white-space:nowrap}.gps-b.kmh b{font-size:clamp(1.7rem,9vw,2.3rem)}.gps-b.kmh b::after{content:" km/h";font-size:.8rem;font-weight:400;color:var(--mut)}
+.gps-b.txt b{font-family:inherit;font-size:clamp(1.05rem,4.8vw,1.35rem);white-space:normal;overflow-wrap:anywhere}.gps-n{font-size:.8rem;color:var(--mut);margin-top:auto;overflow-wrap:anywhere}
+.gps-b.prox{border:2px solid #facc15;padding:9px 11px}.gps-b.aqui{border-color:var(--gr)}.gps-b.desce b{color:var(--am)}
+.gps-conta{position:sticky;top:8px;z-index:5;background:#facc15;color:#111;border-radius:14px;padding:12px;margin:10px 0;text-align:center}.gps-conta small{display:block;font-weight:700;font-size:1rem;overflow-wrap:anywhere}.gps-conta b{display:block;font-family:var(--mono);font-size:clamp(3.4rem,19vw,5.4rem);line-height:1.05;white-space:nowrap}
+.gps-barra{height:8px;border-radius:4px;background:rgba(0,0,0,.18);overflow:hidden;margin-top:6px}.gps-barra i{display:block;height:100%;background:#111}.gps-conta.ja{box-shadow:inset 0 0 0 4px #111}
+.gps-b.mal{background:var(--rd)}.gps-b.mal b,.gps-b.mal small,.gps-b.mal .gps-n,.gps-b.mal b::after{color:#fff}
 .gps-av{background:#facc15;color:#111;border-radius:14px;padding:12px;margin:10px 0;font-size:1.25rem;font-weight:800;text-align:center}.gps-av.vel{background:var(--rd);color:#fff}
-.gps-pv{font-weight:700;min-height:1.4em}.gps-pv.desce{color:var(--am)}.gps-pk{font-family:var(--mono);color:var(--mut);min-height:1.4em}
 .gps-ir{width:100%;min-height:52px;font-size:1.1rem;margin:10px 0}
 .gps-ld{display:block;font-weight:400;color:var(--mut)}.pln-p.gps-seg .pln-e{font-weight:800}.pln-p.gps-seg i{background:#facc15;border-color:#facc15}
 .gps-aj summary{cursor:pointer;font-weight:700;font-size:1.05rem;min-height:32px}.gps-aj h3{margin:16px 0 4px;font-size:.95rem}
 .gps-l{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.gps-l select{width:auto;max-width:55%}.gps-l input[type=checkbox]{width:22px;height:22px;flex:none}
 .gps-novo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.gps-novo select,.gps-novo .btn{grid-column:1/-1}.gps-novo input{min-width:0;width:100%}
-html.claro .gps-est.ok{color:#15803d}html.claro .gps-est.fraco,html.claro .gps-pv.desce{color:#b45309}
-.gps-passa{font-weight:600;margin-top:2px}
+html.claro .gps-est.ok{color:#15803d}html.claro .gps-est.fraco,html.claro .gps-b.desce b{color:#b45309}
 /* Yard Alert: botão por baixo do menu de cima */
 .km-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0 0 12px;font-weight:800;font-size:1rem;background:#facc15;border-color:#facc15;color:#111}.km-b .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .km-b:hover,html.claro .km-b:hover{border-color:#111}.km-b[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #111}html.claro .km-b{background:#facc15;border-color:#ca8a04;color:#111}
