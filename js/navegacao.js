@@ -258,7 +258,7 @@ const VISTAS_COMUNS = {sobre: (v) => vistaSobre(v), cafe: (v) => vistaCafe(v), a
 const VISTAS_ADMIN = {agentes: (v) => vistaAgentes(v), dia: (v) => vistaDia(v), grelha: (v) => vistaGrelha(v), calendario: (v) => vistaCalendario(v), entradas: (v) => vistaEntradas(v), servico: (v) => vistaServico(v), atrasos: (v) => vistaAtrasos(v), comboio: (v) => vistaAtrasos(v)};
 function desenhar() {
   widgetDepois();
-  const v = $('vista'); v.replaceChildren(); v.classList.remove('casa'); v.dataset.v = vistaAtual();
+  const v = $('vista'); v.replaceChildren(); v.classList.remove('casa'); v.dataset.v = vistaAtual(); $('b-km').setAttribute('aria-pressed', String(v.dataset.v === 'km'));
   { const k = v.dataset.v; if (NAV.ult && NAV.ult !== k && !NAV.voltando) { NAV.pilha.push(NAV.ult); if (NAV.pilha.length > 20) NAV.pilha.shift(); navMarcar(); } if (k === 'inicio') NAV.pilha.length = 0; NAV.ult = k; NAV.sub = null; botaoVoltar(); }
   const hojeRows = S.dados.filter((r) => r.data === S.dia);
   const ao = hojeRows.filter((r) => trab(r.tipo)).length;
