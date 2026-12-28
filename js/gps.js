@@ -203,19 +203,24 @@ function vistaSeguir(v) {
   const voltar = el('button', {className: 'btn', type: 'button', textContent: '‹ Outro comboio'}); const estado = el('span', {className: 'gps-est', textContent: 'GPS desligado'});
   const cx = el('section', {className: 'card gps'}); const lista = el('section', {className: 'card'}); const ajustes = el('section', {className: 'card gps-aj'});
   voltar.addEventListener('click', () => { q.ligado = false; parar(); S.km = null; desenhar(); });
-  v.append(el('div', {className: 'pcal-nav'}, voltar, estado), cx, lista, ajustes);
+  v.append(el('div', {className: 'pcal-nav'}, voltar, estado), cx, ajustes, lista);
   cx.append(el('h2', {textContent: 'Yard Alert · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'A preparar o percurso…'})); lista.hidden = true;
   const vivo = () => cx.isConnected;
   const aberto = {dono: false};
 
   const e = {};   // partes do ecrã que mudam a cada segundo
-  const bloco = (cls, rot) => { const b = el('b', {textContent: '—'}); return [el('div', {className: 'gps-b ' + cls}, el('small', {textContent: rot}), b), b]; };
+  // um quadrado do ecrã: título em cima, valor e uma linha pequena por baixo
+  const quadro = (k, cls, rot) => { const r = el('small', {textContent: rot}), b = el('b', {textContent: '—'}), n = el('span', {className: 'gps-n'}); e[k] = {q: el('div', {className: 'gps-b ' + cls}, r, b, n), r, b, n}; return e[k].q; };
+  const por = (x, valor, nota, rot) => { x.b.textContent = valor; x.n.textContent = nota || ''; if (rot) x.r.textContent = rot; };
   function montarEcra() {
-    const [bV, nV] = bloco('gps-v', 'Velocidade'); const [bM, nM] = bloco('gps-m', 'Máxima da linha');
-    Object.assign(e, {bV, nV, nM, rot: el('small', {textContent: 'Próxima paragem'}), nome: el('div', {className: 'gps-nome', textContent: '—'}), falta: el('div', {className: 'gps-falta', textContent: '—'}), hora: el('div', {className: 'nota gps-hora'}), passa: el('div', {className: 'gps-passa'}), pk: el('div', {className: 'gps-pk'}), pv: el('div', {className: 'gps-pv'}), av: el('div', {className: 'gps-av', hidden: true}), msg: el('p', {className: 'nota gps-msg'}), ir: el('button', {type: 'button', className: 'btn pri gps-ir', textContent: 'Começar'})});
+    Object.assign(e, {conta: el('div', {className: 'gps-conta', hidden: true}), av: el('div', {className: 'gps-av', hidden: true}), msg: el('p', {className: 'nota gps-msg'}), ir: el('button', {type: 'button', className: 'btn pri gps-ir', textContent: 'Começar'})});
+    e.cRot = el('small'); e.cVal = el('b'); e.cBar = el('i'); e.conta.append(e.cRot, e.cVal, el('div', {className: 'gps-barra'}, e.cBar));
     e.av.setAttribute('aria-live', 'assertive');
-    e.ir.addEventListener('click', () => (seguir == null ? comecar() : (q.ligado = false, parar(), pintar())));
-    cx.replaceChildren(el('div', {className: 'gps-topo'}, el('div', {className: 'nota', textContent: 'Yard Alert · Comboio ' + q.c}), e.rot, e.nome, e.falta, e.hora, e.passa), e.av, el('div', {className: 'gps-g'}, bV, bM), e.pv, e.pk, e.msg, e.ir,
+    e.ir.addEventListener('click', () => (seguir == null ? (comecar(), cx.scrollIntoView({block: 'start'})) : (q.ligado = false, parar(), pintar())));
+    cx.replaceChildren(el('div', {className: 'nota', textContent: 'Yard Alert · Comboio ' + q.c}), e.conta, e.av,
+      el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qK', '', 'Quilómetro (PK)'),
+        quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qH', '', 'Horário'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
+      e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
   }
   function comecar() {
@@ -247,10 +252,11 @@ function vistaSeguir(v) {
   function avancar(d) {
     if (pos.longe) { antes = null; pintar(); return; }
     const novos = gpsNovosAvisos(rota, vels, def, antes, d, feitos); antes = antes == null ? d : Math.max(antes, d);
-    if (novos.length) { gpsAvisar(def, novos.map((n) => n.t).join('. '), novos.some((n) => n.forte)); e.av.textContent = novos.map((n) => n.c).join(' · '); e.av.classList.toggle('vel', novos.some((n) => n.vel)); e.av.hidden = false; clearTimeout(e.avT); e.avT = setTimeout(() => { e.av.hidden = true; }, 12000); }
+    if (novos.length) gpsAvisar(def, novos.map((n) => n.t).join('. '), novos.some((n) => n.forte));
+    pintar(); const naFaixa = novos.filter((n) => n.vel || e.conta.hidden);   // com a contagem à vista, o aviso da paragem só se ouve
+    if (naFaixa.length) { e.av.textContent = naFaixa.map((n) => n.c).join(' · '); e.av.classList.toggle('vel', naFaixa.some((n) => n.vel)); e.av.hidden = false; clearTimeout(e.avT); e.avT = setTimeout(() => { e.av.hidden = true; }, 12000); }
     const at = vels.find((x) => d >= x.d0 && d < x.d1); const k = fix && fix.vel != null ? fix.vel * 3.6 : null;
     if (def.excesso && at && k != null && k > at.v + 3 && Date.now() - tExc > 15000) { tExc = Date.now(); gpsAvisar(def, 'Atenção à velocidade, máxima ' + at.v, true); }
-    pintar();
   }
   const mmHora = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
   // diferença para o horário neste ponto, em minutos (+ atrasado)
@@ -266,22 +272,29 @@ function vistaSeguir(v) {
     const velho = fix ? (Date.now() - fix.t) / 1000 : null; const semSinal = liga && velho != null && velho > 8;
     estado.textContent = !liga ? 'GPS desligado' : !fix ? 'À procura do GPS…' : semSinal ? 'Sem GPS · estimado' : 'GPS · ± ' + Math.round(fix.prec) + ' m';
     estado.className = 'gps-est' + (!liga || !fix ? '' : semSinal || fix.prec > 60 ? ' fraco' : ' ok');
-    const k = liga && fix && fix.vel != null ? Math.round(fix.vel * 3.6) : null; e.nV.textContent = k == null ? '—' : String(k);
+    const k = liga && fix && fix.vel != null ? Math.round(fix.vel * 3.6) : null;
     const ok = !!(liga && pos && !pos.longe && rota); const d = ok ? pos.d : 0;
-    const ps = rota ? rota.pts.filter((p) => p.par) : []; const prox = ok ? ps.find((p) => p.d > d + 30) : ps[1] || null;
-    const na = ok ? ps.find((p) => Math.abs(p.d - d) <= 150) : null; const parado = k != null && k < 5;
-    e.rot.textContent = ok && !prox ? 'Fim do percurso' : na && parado ? 'Na estação de ' + na.nome + ' · a seguir' : 'Próxima paragem';
-    e.nome.textContent = prox ? prox.nome : ok && ps.length ? ps[ps.length - 1].nome : '—';
-    e.falta.textContent = ok ? (prox ? txtMetros(prox.d - d) : 'Chegaste') : '—';
-    const x = prox && prox.par; const df = ok ? diferenca(d) : null;
-    e.hora.textContent = x ? ['Hora ' + (x.prog || '—') + (x.real && x.real !== x.prog ? ' (prevista ' + x.real + ')' : ''), df == null ? '' : df === 0 ? 'vais a horas' : df > 0 ? 'cerca de +' + df + ' min' : 'cerca de ' + (-df) + ' min adiantado'].filter(Boolean).join(' · ') : '';
+    const ps = rota ? rota.pts.filter((p) => p.par) : []; const fim = ps[ps.length - 1]; const horaDe = (p) => (!p ? '' : p.par.real && p.par.real !== p.par.prog ? (p.par.prog || '—') + ' · prevista ' + p.par.real : p.par.prog || '');
+    // parado numa estação: a próxima paragem é a que vem depois dela, mesmo que ainda faltem uns metros para o meio do cais
+    const na = ok && k != null && k < 5 ? ps.find((p) => Math.abs(p.d - d) <= 150) : null;
+    const prox = ok ? ps.find((p) => p.d > (na ? na.d : d + 30)) : ps[1] || null; const ult = na || (ok ? ps.filter((p) => p.d <= d + 30).pop() : null) || ps[0];
+    por(e.qA, ult ? ult.nome : '—', horaDe(ult), na ? 'Parado em' : !ok || (ult && ult.d > d + 30) ? 'Partida' : 'Última paragem'); e.qA.q.classList.toggle('aqui', !!na);
+    por(e.qP, prox ? prox.nome : 'Fim do percurso', horaDe(prox));
+    const falta = ok && prox ? prox.d - d : null; const min = falta != null && k >= 20 ? Math.max(1, Math.round(falta / 60 / fix.vel)) : null;
+    por(e.qF, falta != null ? txtMetros(falta) : ok ? 'Chegaste' : prox ? txtMetros(prox.d - ps[0].d) : '—', min != null && min < 100 ? 'cerca de ' + min + ' min' : '');
+    // perto da paragem: 1500, 1400, 1300… e nos últimos 100 metros de 10 em 10
+    const perto = falta != null && falta <= 1500 && !na; e.conta.hidden = !perto;
+    if (perto) { const m = falta > 100 ? Math.ceil(falta / 100) * 100 : Math.ceil(falta / 10) * 10; e.cRot.textContent = 'Faltam para ' + prox.nome; e.cVal.textContent = m + ' m'; e.cBar.style.width = Math.round((1 - falta / 1500) * 100) + '%'; e.conta.classList.toggle('ja', falta <= 500); }
+    const p = rota ? pkEm(rota, d) : null; por(e.qK, p ? txtPk(p.pk) : '—', p ? p.n : '');
+    const at = ok ? vels.find((y) => d >= y.d0 && d < y.d1) : null; const s = at ? vels.find((y) => y.d0 >= at.d1 - 2 && y.v !== at.v) : null;
+    por(e.qV, k == null ? '—' : String(k)); e.qV.q.classList.toggle('mal', !!(at && k != null && k > at.v + 3));
+    por(e.qM, at ? String(at.v) : '—', ok && !vels.length ? 'sem tabela neste percurso' : '');
+    por(e.qS, s ? String(s.v) : '—', s ? 'daqui a ' + txtMetros(s.d0 - d) : at ? 'igual até ao fim' : ''); e.qS.q.classList.toggle('desce', !!(s && s.v < at.v));
+    const df = ok ? diferenca(d) : null; por(e.qH, df == null ? '—' : df === 0 ? 'A horas' : (df > 0 ? '+' : '−') + Math.abs(df) + ' min', df == null || df === 0 ? '' : df > 0 ? 'atrasado, mais ou menos' : 'adiantado, mais ou menos');
     // estação que se passa sem parar, antes da próxima paragem
-    const ps1 = ok && prox ? rota.pts.find((y) => y.d > d + 30 && !GPS_PONTO.test(y.nome)) : null; e.passa.textContent = ps1 && ps1.d < prox.d - 30 ? 'Antes passas em ' + ps1.nome + ', a ' + txtMetros(ps1.d - d) : '';
-    const at = ok ? vels.find((y) => d >= y.d0 && d < y.d1) : null; e.nM.textContent = at ? String(at.v) : '—';
-    e.bV.classList.toggle('mal', !!(at && k != null && k > at.v + 3));
-    const s = at ? vels.find((y) => y.d0 >= at.d1 - 2 && y.v !== at.v) : null;
-    e.pv.textContent = s ? 'A seguir: ' + s.v + ' km/h daqui a ' + txtMetros(s.d0 - d) : ok && !vels.length ? 'Sem tabela de velocidades neste percurso.' : ''; e.pv.classList.toggle('desce', !!(s && s.v < at.v));
-    const p = ok ? pkEm(rota, d) : null; e.pk.textContent = p ? 'PK ' + txtPk(p.pk) + ' · ' + p.n : '';
+    const ps1 = ok && prox ? rota.pts.find((y) => y.d > d + 30 && !GPS_PONTO.test(y.nome)) : null; const passa = ps1 && ps1.d < prox.d - 30 ? ps1 : null;
+    por(e.qE, passa ? passa.nome : '—', passa ? 'a ' + txtMetros(passa.d - d) + ', sem parar' : ok ? 'nenhuma antes da paragem' : '');
+    por(e.qD, fim ? fim.nome : '—', !fim ? '' : ok ? 'a ' + txtMetros(fim.d - d) : horaDe(fim));
     e.msg.textContent = erroGps || (liga && pos && pos.longe ? 'Estás a ' + txtMetros(pos.fora) + ' do percurso deste comboio. Começa a contar quando estiveres na linha.' : !rota ? '' : rota.faltam.length ? 'Sem posição para: ' + rota.faltam.join(', ') + '.' : '');
     e.msg.hidden = !e.msg.textContent;
     pintarLista(ok ? d : null);
