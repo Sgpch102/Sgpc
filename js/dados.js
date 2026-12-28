@@ -69,7 +69,7 @@ async function arrancar() {
   if (perfil.mudar_password) { $('p-tel').value = perfil.telefone || ''; $('p-cancelar').hidden = true; $('p-termos').checked = false; $('p-motivo').textContent = 'Por segurança, escolhe uma password tua. Não pode ser o número de colaborador.'; $('p-user').value = $('l-user').value || ''; ecra('ecra-pass'); return; }
   ecra('ecra-app');
   licCarregar();
-  setTimeout(() => { if (!comoFunciona(true)) licDepoisVideo(); }, 800);   // primeira entrada: mostra o vídeo; depois dele, a licença
+  setTimeout(async () => { await pedirNotificacoes(); if (!comoFunciona(true)) licDepoisVideo(); }, 800);   // primeira entrada: autorização das notificações, depois o vídeo e a licença
   $('b-carregar').hidden = !perfil.admin;
   $('b-material').hidden = !(perfil.admin || perfil.supervisor) || !veMaterial();
   ligarPresenca(perfil);
