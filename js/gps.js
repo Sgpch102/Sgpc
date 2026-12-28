@@ -36,7 +36,7 @@ async function carregarRede() {
   const d = await buscar().catch(() => null); if (d) REDE = montarRede(d);
   return REDE;
 }
-const GPS_ALIAS = {'LISBOA APOLONIA': 'LISBOA SANTA APOLONIA', 'SANTA APOLONIA': 'LISBOA SANTA APOLONIA', 'ORIENTE': 'LISBOA ORIENTE', 'ROSSIO': 'LISBOA ROSSIO', 'CAMPANHA': 'PORTO CAMPANHA', 'VILA NOVA DE GAIA': 'GAIA', 'VILA NOVA DE GAIA DEVESAS': 'GAIA', 'GAIA DEVESAS': 'GAIA', 'ALFARELOS': 'GRANJA DO ULMEIRO ALFARELOS', 'LUSO': 'LUSO BUCACO', 'VALADO NAZARE ALCOBACA': 'VALADO', 'MARTINGANCA MACEIRA': 'MARTINGANCA', 'VILA VELHA DE RODAO': 'RODAO', 'TUA': 'SAO MAMEDE DO TUA', 'CACEM': 'AGUALVA CACEM', 'SAO BENTO': 'PORTO SAO BENTO', 'RECESINHOS': 'RECEZINHOS', 'VACARICA': 'QUINTA DO VALONGO VACARICA', 'MONTE DE LOBOS': 'MONTE DOS LOBOS', 'ESPADANAL DA AZAMBUJA': 'ESPADANAL DE AZAMBUJA', 'SAO JOAO LOURE': 'SAO JOAO DE LOURE', 'CARVALHAL PORTELA': 'CARVALHAL DA PORTELA'};
+const GPS_ALIAS = {'LISBOA APOLONIA': 'LISBOA SANTA APOLONIA', 'SANTA APOLONIA': 'LISBOA SANTA APOLONIA', 'ORIENTE': 'LISBOA ORIENTE', 'ROSSIO': 'LISBOA ROSSIO', 'CAMPANHA': 'PORTO CAMPANHA', 'VILA NOVA DE GAIA': 'GAIA', 'VILA NOVA DE GAIA DEVESAS': 'GAIA', 'GAIA DEVESAS': 'GAIA', 'ALFARELOS': 'GRANJA DO ULMEIRO ALFARELOS', 'LUSO': 'LUSO BUCACO', 'VALADO NAZARE ALCOBACA': 'VALADO', 'MARTINGANCA MACEIRA': 'MARTINGANCA', 'VILA VELHA DE RODAO': 'RODAO', 'TUA': 'SAO MAMEDE DO TUA', 'CACEM': 'AGUALVA CACEM', 'SAO BENTO': 'PORTO SAO BENTO', 'PESO DA REGUA': 'REGUA', 'MARCO DE CANAVEZES': 'MARCO DE CANAVESES', 'RECESINHOS': 'RECEZINHOS', 'VACARICA': 'QUINTA DO VALONGO VACARICA', 'MONTE DE LOBOS': 'MONTE DOS LOBOS', 'ESPADANAL DA AZAMBUJA': 'ESPADANAL DE AZAMBUJA', 'SAO JOAO LOURE': 'SAO JOAO DE LOURE', 'CARVALHAL PORTELA': 'CARVALHAL DA PORTELA'};
 const gpsNorm = (s) => geoNorm(s).replace(/\bSTO?\b/g, 'SANTO');
 // estação da IP -> ponto da rede: pelo código ("94-35006") ou, se faltar, pelo nome
 function acharPonto(rede, x) {
@@ -58,6 +58,12 @@ function caminhoRede(rede, de, para) {
   }
   const r = []; let c = para; while (c !== de) { const [a, v] = antes.get(c); r.unshift(v); c = a; }
   return r;
+}
+// o horário guardado tem alguns comboios com as estações fora de ordem: põe por horas (e passa a meia-noite)
+function ordenarHoras(ps) {
+  const m = ps.map((x) => { const h = /(\d{1,2}):(\d{2})/.exec(x.prog || ''); return h ? +h[1] * 60 + +h[2] : null; }); if (m.includes(null)) return ps;
+  const noite = Math.max(...m) - Math.min(...m) > 720; const t = m.map((x) => (noite && x < 720 ? x + 1440 : x));
+  return ps.map((x, i) => [t[i], i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
 }
 // percurso do comboio: pontos com os metros desde a origem, e troços com a linha e os quilómetros
 function montarRota(rede, paragens) {
@@ -286,7 +292,7 @@ function vistaSeguir(v) {
     if (ps.length > 1) { horario = 'ip'; atrasoIP = r.atraso; return ps; }
     if (horario === 'ip') return null;   // a rede falhou a meio: ficam as horas que já cá estavam
     const g = await horasCb(q.c, q.data).catch(() => null); ps = g ? g.ps.map(([estacao, prog]) => ({estacao, prog, real: null})) : (COMBOIOS[q.c] || []).filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i).map(([estacao, prog]) => ({estacao, prog, real: null}));
-    horario = 'guardado'; return ps;
+    horario = 'guardado'; return ordenarHoras(ps);
   }
   (async () => {
     const [rd, ps] = await Promise.all([carregarRede(), horas()]); if (!vivo()) return;
