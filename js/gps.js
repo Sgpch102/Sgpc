@@ -132,16 +132,43 @@ function txtMetros(m) { m = Math.max(0, m); if (m >= 10000) return (Math.round(m
 const falaMetros = (m) => m === 1000 ? 'mil metros' : m + ' metros';
 
 // ---------- avisos: som, vibração e voz ----------
-let GPS_AUDIO = null;
-function gpsPrepararSom() { try { GPS_AUDIO = GPS_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); GPS_AUDIO.resume(); } catch (e) { GPS_AUDIO = null; } }
+let GPS_AUDIO = null, GPS_CANAL = null, GPS_VOZ_ERRO = '';
+// No iPhone com o botão de silêncio, o som e a voz de um site só se ouvem com fones. Para sair sempre, o site diz que é "reprodução"
+// (iOS 17 ou mais) e, nos iPhones, deixa a tocar um som vazio enquanto os avisos estão ligados. Só pode começar com um toque no ecrã.
+const GPS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function somVazio() {
+  const n = 8000, b = new DataView(new ArrayBuffer(44 + n)); const txt = (p, t) => [...t].forEach((c, i) => b.setUint8(p + i, c.charCodeAt(0)));
+  txt(0, 'RIFF'); b.setUint32(4, 36 + n, true); txt(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); txt(36, 'data'); b.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b.buffer], {type: 'audio/wav'}));
+}
+function gpsCanal() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* browser antigo */ }
+  if (GPS_IOS) { try { if (!GPS_CANAL) { GPS_CANAL = new Audio(somVazio()); GPS_CANAL.loop = true; } const p = GPS_CANAL.play(); if (p) p.catch(() => {}); } catch (e) { /* sem canal */ } }
+}
+function gpsLargarSom() { if (GPS_CANAL) GPS_CANAL.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* browser antigo */ } if (window.speechSynthesis) speechSynthesis.cancel(); }
+// diz a frase; se a voz não arrancar em 3 segundos (fila presa), limpa e tenta outra vez
+let GPS_FALA = null, GPS_ADIZER = null;   // guardada aqui: sem isto o Chrome pode deitar fora a frase a meio
+function gpsFalar(frase, outraVez) {
+  if (!window.speechSynthesis) { GPS_VOZ_ERRO = 'Este browser não tem voz. Abre h102.pt no Chrome ou no Safari.'; return; }
+  try {
+    const u = new SpeechSynthesisUtterance(frase); u.lang = 'pt-PT'; u.volume = 1; const vs = speechSynthesis.getVoices(); const v = vs.find((x) => /^pt[-_]PT/i.test(x.lang)) || vs.find((x) => /^pt/i.test(x.lang)); if (v) u.voice = v;
+    let andou = false; const falhou = () => { if (!outraVez) { speechSynthesis.cancel(); gpsFalar(frase, true); } else GPS_VOZ_ERRO = 'A voz não está a sair neste telemóvel. Sobe o volume e carrega em Parar e Começar.'; };
+    const acabou = () => { if (GPS_ADIZER === u) GPS_ADIZER = null; };
+    u.onstart = () => { andou = true; GPS_ADIZER = u; GPS_VOZ_ERRO = ''; }; u.onend = () => { andou = true; acabou(); }; u.onerror = (x) => { acabou(); if (andou || x.error === 'canceled' || x.error === 'interrupted') { andou = true; return; } andou = true; falhou(); };
+    GPS_FALA = u; speechSynthesis.resume(); speechSynthesis.speak(u);
+    // se ainda está a dizer a frase anterior, espera mais um bocado
+    const ver = (n) => { if (andou || GPS_FALA !== u) return; if (GPS_ADIZER && n < 4) { setTimeout(ver, 3000, n + 1); return; } andou = true; GPS_ADIZER = null; falhou(); }; setTimeout(ver, 3000, 0);
+  } catch (e) { GPS_VOZ_ERRO = 'A voz não está a sair neste telemóvel.'; }
+}
+function gpsPrepararSom() { gpsCanal(); try { GPS_AUDIO = GPS_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); GPS_AUDIO.resume(); } catch (e) { GPS_AUDIO = null; } }
 function gpsApito(vezes, hz) {
-  if (!GPS_AUDIO) return;
+  if (!GPS_AUDIO) return; if (GPS_AUDIO.state !== 'running') GPS_AUDIO.resume();   // depois de uma chamada o iPhone deixa o som parado
   try { for (let i = 0; i < vezes; i++) { const t = GPS_AUDIO.currentTime + i * 0.28; const o = GPS_AUDIO.createOscillator(), g = GPS_AUDIO.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(GPS_AUDIO.destination); o.start(t); o.stop(t + 0.22); } } catch (e) { /* sem som */ }
 }
 function gpsAvisar(def, frase, forte) {
   if (def.som) gpsApito(forte ? 3 : 2, forte ? 1150 : 820);
   if (def.vibra && navigator.vibrate) { try { navigator.vibrate(forte ? [250, 120, 250, 120, 250] : [200, 120, 200]); } catch (e) { /* sem vibração */ } }
-  if (def.voz && window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(frase); u.lang = 'pt-PT'; const v = speechSynthesis.getVoices().find((x) => /^pt[-_]PT/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => speechSynthesis.speak(u), def.som ? 700 : 0); } catch (e) { /* sem voz */ } }
+  if (def.voz) setTimeout(() => gpsFalar(frase), def.som ? 700 : 0);
 }
 // o que há para avisar ao passar de "antes" para "d" (metros no percurso); cada aviso só sai uma vez
 function gpsNovosAvisos(rota, vels, def, antes, d, feitos) {
@@ -240,7 +267,7 @@ function vistaSeguir(v) {
   function marcar(p) { if (seguir == null) comecar(); if (seguir == null) return; q.marca = p.d; fix = null; antes = null; pos = {d: p.d, fora: 0, marca: true}; e.av.hidden = true; pintar(); }
   function comecar() {
     if (!navigator.geolocation) { erroGps = 'Este telemóvel não dá a localização ao site.'; pintar(); return; }
-    gpsPrepararSom(); if (window.speechSynthesis && def.voz) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (x) { /* nada */ } }
+    gpsPrepararSom(); if (def.voz && !q.ligado) gpsFalar('Avisos de voz ligados');   // dita logo no toque: liga a voz no iPhone e ouve-se se está a sair
     erroGps = ''; antes = null; if (!q.ligado) feitos = new Set(); q.ligado = true; q.feitos = feitos; fix = null; pos = null;
     seguir = navigator.geolocation.watchPosition(novaPosicao, (x) => {
       const naApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -251,9 +278,9 @@ function vistaSeguir(v) {
     travar(); pintar();
   }
   async function travar() { try { if (seguir != null && navigator.wakeLock && !document.hidden) trava = await navigator.wakeLock.request('screen'); } catch (x) { trava = null; } }
-  const aoVoltar = () => { if (!document.hidden) travar(); };
+  const aoVoltar = () => { if (!document.hidden) { travar(); if (seguir != null) gpsPrepararSom(); } };
   document.addEventListener('visibilitychange', aoVoltar);
-  function parar() { if (seguir != null) navigator.geolocation.clearWatch(seguir); seguir = null; if (trava) { trava.release().catch(() => {}); trava = null; } if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function parar() { if (seguir != null) navigator.geolocation.clearWatch(seguir); seguir = null; if (trava) { trava.release().catch(() => {}); trava = null; } if (!q.ligado || !document.querySelector('.gps-ir')) gpsLargarSom(); }
   function novaPosicao(g) {
     if (!vivo()) { parar(); return; }
     const c = g.coords; const t = Date.now(); let vel = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed : null; erroGps = '';
@@ -325,7 +352,7 @@ function vistaSeguir(v) {
     por(e.qD, fim ? fim.nome : '—', !fim ? '' : [horaDe(fim), ok ? 'a ' + txtMetros(fim.d - d) : '']);
     const pv = rota ? vpNaRota(rota, vpAtivas()).length : 0; const id = vpIdade();
     e.prov.textContent = VP.lida == null ? id || 'A ver as velocidades provisórias…' : (pv ? pv + (pv === 1 ? ' velocidade provisória' : ' velocidades provisórias') + ' neste percurso' : 'Nenhuma velocidade provisória partilhada neste percurso') + (id ? '. ' + id : ''); e.prov.classList.toggle('ha', !!pv);
-    e.msg.textContent = erroGps || (liga && pos && pos.longe ? 'Estás a ' + txtMetros(pos.fora) + ' do percurso deste comboio. Começa a contar quando estiveres na linha.' : !rota ? '' : rota.faltam.length ? 'Sem posição para: ' + rota.faltam.join(', ') + '.' : '');
+    e.msg.textContent = erroGps || (liga && pos && pos.longe ? 'Estás a ' + txtMetros(pos.fora) + ' do percurso deste comboio. Começa a contar quando estiveres na linha.' : !rota ? '' : rota.faltam.length ? 'Sem posição para: ' + rota.faltam.join(', ') + '.' : '') || (liga && def.voz ? GPS_VOZ_ERRO : '');
     e.msg.hidden = !e.msg.textContent;
     pintarLista(ok ? d : null);
   }
