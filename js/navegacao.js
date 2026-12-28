@@ -118,11 +118,12 @@ function botaoVoltar() {
   c.hidden = b.hidden;
   montarDock();
 }
-// Barra de baixo (estilo dock): Ferroviário, Calendário, Serviços, Atrasos, Ordenado
+// Barra de baixo (estilo dock): Ferroviário, Calendário, Serviços, Yard Alert, Atrasos, Ordenado
 const DOCK = [
   ['fer', 'Ferroviário', '<svg viewBox="0 0 60 60" class="dock-i" aria-hidden="true"><defs><linearGradient id="dg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#c81e1e"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#dg1)"/><rect x="17" y="11" width="26" height="31" rx="8" fill="#fff"/><rect x="21" y="16" width="18" height="11" rx="3" fill="#c81e1e" opacity=".85"/><circle cx="23.5" cy="35" r="2.6" fill="#facc15"/><circle cx="36.5" cy="35" r="2.6" fill="#facc15"/><path d="M22 42l-5 8M38 42l5 8M19 47h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'],
   ['calendario', 'Calendário', null],
   ['servico', 'Serviços', '<svg viewBox="0 0 60 60" class="dock-i" aria-hidden="true"><rect width="60" height="60" rx="14" fill="#fff"/><path d="M12 57c1-12 8-18 18-18s17 6 18 18z" fill="#2563eb"/><path d="M23 40v17M37 40v17" stroke="#1e40af" stroke-width="3"/><rect x="25" y="46" width="10" height="7" rx="1.5" fill="#1e40af"/><path d="M14 49h32" stroke="#facc15" stroke-width="2.6"/><rect x="26.5" y="33.5" width="7" height="6" fill="#f2c9a0"/><circle cx="30" cy="28" r="8.5" fill="#fcd9b6"/><circle cx="27" cy="29" r="1.2" fill="#422006"/><circle cx="33" cy="29" r="1.2" fill="#422006"/><path d="M27 32.4q3 2.2 6 0" stroke="#422006" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M21 23q0-9 9-9t9 9z" fill="#dc2626"/><path d="M20 23h17q6 0 7 2H20z" fill="#b91c1c"/><path d="M47 33v-5" stroke="#374151" stroke-width="1.6"/><rect x="43.5" y="33" width="7" height="9" rx="1.6" fill="#374151"/><rect x="45" y="34.5" width="4" height="5.5" rx="1" fill="#fde047"/><path d="M44 46q2-3 3-4" stroke="#fcd9b6" stroke-width="3" stroke-linecap="round"/></svg>'],
+  ['km', 'Yard Alert', '<svg viewBox="0 0 60 60" class="dock-i" aria-hidden="true"><rect width="60" height="60" rx="14" fill="#facc15"/><path d="M30 51S15 37.5 15 25.5a15 15 0 0 1 30 0C45 37.5 30 51 30 51z" fill="#111"/><circle cx="30" cy="25.5" r="6" fill="#facc15"/></svg>'],
   ['atrasos', 'Atrasos', '<svg viewBox="0 0 60 60" class="dock-i" aria-hidden="true"><defs><linearGradient id="dg5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#dg5)"/><circle cx="30" cy="31" r="17" fill="#fff"/><circle cx="30" cy="31" r="17" fill="none" stroke="#7c2d12" stroke-width="2.2"/><path d="M30 18v2.5M30 41.5V44M17 31h2.5M40.5 31H43" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/><path d="M30 31V22" stroke="#111" stroke-width="2.8" stroke-linecap="round"/><path d="M30 31l8 5" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/><circle cx="30" cy="31" r="2.2" fill="#111"/><rect x="24" y="8" width="12" height="4" rx="2" fill="#7c2d12"/></svg>'],
   ['ordenado', 'Ordenado', '<svg viewBox="0 0 60 60" class="dock-i" aria-hidden="true"><rect width="60" height="60" rx="14" fill="#fff"/><text x="30" y="43" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="36" font-weight="800" fill="#111">$</text></svg>']
 ];
@@ -257,7 +258,7 @@ const VISTAS_COMUNS = {sobre: (v) => vistaSobre(v), cafe: (v) => vistaCafe(v), a
 const VISTAS_ADMIN = {agentes: (v) => vistaAgentes(v), dia: (v) => vistaDia(v), grelha: (v) => vistaGrelha(v), calendario: (v) => vistaCalendario(v), entradas: (v) => vistaEntradas(v), servico: (v) => vistaServico(v), atrasos: (v) => vistaAtrasos(v), comboio: (v) => vistaAtrasos(v)};
 function desenhar() {
   widgetDepois();
-  const v = $('vista'); v.replaceChildren(); v.classList.remove('casa'); v.dataset.v = vistaAtual(); $('b-km').setAttribute('aria-pressed', String(v.dataset.v === 'km'));
+  const v = $('vista'); v.replaceChildren(); v.classList.remove('casa'); v.dataset.v = vistaAtual();
   { const k = v.dataset.v; if (NAV.ult && NAV.ult !== k && !NAV.voltando) { NAV.pilha.push(NAV.ult); if (NAV.pilha.length > 20) NAV.pilha.shift(); navMarcar(); } if (k === 'inicio') NAV.pilha.length = 0; NAV.ult = k; NAV.sub = null; botaoVoltar(); }
   const hojeRows = S.dados.filter((r) => r.data === S.dia);
   const ao = hojeRows.filter((r) => trab(r.tipo)).length;
