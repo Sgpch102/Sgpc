@@ -206,7 +206,12 @@ const H102 = (() => {
     const pre = iF !== null ? toks.slice(0, iF) : toks;
     if (pre.some((t) => t.startsWith('Resv') || t.startsWith('Reserva')) && iF !== null) {
       if (firstEv === false || firstEv === null || S === null) resOk = false;
-      else { let f = firstEv; if (f < S) f += 1440; res += Math.max(0, f - S - (pre.includes('(TR)') ? 50 : 0)); }
+      else {
+        let f = firstEv; if (f < S) f += 1440;
+        // pelo horário atual o comboio já partiu antes de o serviço começar (ex.: o 121 passou das 09:51 para as 08:46): não se sabe a reserva
+        if (E !== null && f - S > (((E - S) % 1440 + 1440) % 1440 || 1440)) resOk = false;
+        else res += Math.max(0, f - S - (pre.includes('(TR)') ? 50 : 0));
+      }
     }
     if (iL !== null) {
       const post = toks.slice(iL + 1).filter((t) => !/^(ET|RG)\d/.test(t));
