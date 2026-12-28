@@ -1,4 +1,4 @@
-// Seguir o comboio com o GPS: próxima estação, metros que faltam, quilómetro (PK), velocidade máxima da linha (TVM) e avisos.
+// KM Alerta: segue o comboio com o GPS e diz a próxima estação, os metros que faltam, quilómetro (PK), velocidade máxima da linha (TVM) e avisos.
 // As linhas (estações, PK e TVM) vêm do Supabase (função rede_linhas) e ficam guardadas no telemóvel, para funcionar sem rede.
 const GPS_PADRAO = {m1: 1000, m2: 500, m3: 0, mv: 1000, mv2: 500, vmax: 0, pendular: false, sobe: false, excesso: true, voz: true, som: true, vibra: true};
 const gpsDef = () => { let t = null; try { t = localStorage.getItem('gps-def'); } catch (e) { /* sem memória */ } return lerGuardado(GPS_PADRAO, t); };
@@ -158,14 +158,30 @@ function gpsNovosAvisos(rota, vels, def, antes, d, feitos) {
 }
 
 // ---------- o ecrã ----------
+const irKm = (c, data) => { S.km = {c: String(c), data: data || hojeIso()}; irPara('km'); };
+$('b-km').addEventListener('click', () => { if (!S.perfil) return; try { fecharDefs(); } catch (e) { /* nada */ } if (window.ferAberta && window.ferAberta()) window.ferFechar(); irPara('km'); });
+// abre com o comboio que já se estava a seguir; sem nenhum, escolhe-se pelo número ou pelos do serviço de hoje
+function vistaKm(v) {
+  if (S.km && S.km.c) { vistaSeguir(v); return; }
+  const txt = el('input', {type: 'search', placeholder: 'Nº do comboio', maxLength: 6}); txt.inputMode = 'numeric'; txt.setAttribute('aria-label', 'Número do comboio');
+  const b = el('button', {className: 'btn pri', type: 'button', textContent: 'Abrir'}); const msg = el('p', {className: 'nota'});
+  const ir = () => { const c = txt.value.trim(); if (!/^\d{2,6}$/.test(c)) { msg.textContent = 'Escreve o número do comboio.'; return; } irKm(c); };
+  b.addEventListener('click', ir); txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') ir(); });
+  const hoje = hojeIso(); const meu = S.dados.filter((r) => r.data === hoje && r.matricula === S.perfil.matricula);
+  const cbs = [...new Set(meu.flatMap((r) => String(r.comboios || '').match(/\b\d{3,6}\b/g) || []))];
+  v.append(el('section', {className: 'card km-esc'}, el('h2', {textContent: 'KM Alerta'}),
+    el('p', {textContent: 'Escolhe o comboio. O GPS do telemóvel diz a próxima estação, os metros que faltam e avisa antes das mudanças de velocidade.'}),
+    el('div', {className: 'km-f'}, txt, b), msg,
+    ...(cbs.length ? [el('h3', {textContent: 'Os teus comboios de hoje'}), el('div', {className: 'km-cbs'}, ...cbs.map((c) => { const x = el('button', {type: 'button', className: 'btn', textContent: c}); x.addEventListener('click', () => irKm(c)); return x; }))] : [])));
+}
 function vistaSeguir(v) {
-  const q = S.comboioVer; let def = gpsDef(), meus = gpsMeus();
+  const q = S.km; let def = gpsDef(), meus = gpsMeus();
   let rede = null, rota = null, vels = [], paragens = [], horario = null, fix = null, pos = null, antes = null, feitos = q.feitos || new Set(), seguir = null, trava = null, tExc = 0, erroGps = '', atrasoIP = null;
-  const voltar = el('button', {className: 'btn', type: 'button', textContent: '‹ Comboio ' + q.c}); const estado = el('span', {className: 'gps-est', textContent: 'GPS desligado'});
+  const voltar = el('button', {className: 'btn', type: 'button', textContent: '‹ Outro comboio'}); const estado = el('span', {className: 'gps-est', textContent: 'GPS desligado'});
   const cx = el('section', {className: 'card gps'}); const lista = el('section', {className: 'card'}); const ajustes = el('section', {className: 'card gps-aj'});
-  voltar.addEventListener('click', () => { q.ligado = false; parar(); q.gps = false; desenhar(); });
+  voltar.addEventListener('click', () => { q.ligado = false; parar(); S.km = null; desenhar(); });
   v.append(el('div', {className: 'pcal-nav'}, voltar, estado), cx, lista, ajustes);
-  cx.append(el('h2', {textContent: 'Seguir o comboio ' + q.c}), el('p', {className: 'nota', textContent: 'A preparar o percurso…'})); lista.hidden = true;
+  cx.append(el('h2', {textContent: 'KM Alerta · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'A preparar o percurso…'})); lista.hidden = true;
   const vivo = () => cx.isConnected;
   const aberto = {dono: false};
 
@@ -176,7 +192,7 @@ function vistaSeguir(v) {
     Object.assign(e, {bV, nV, nM, rot: el('small', {textContent: 'Próxima paragem'}), nome: el('div', {className: 'gps-nome', textContent: '—'}), falta: el('div', {className: 'gps-falta', textContent: '—'}), hora: el('div', {className: 'nota gps-hora'}), passa: el('div', {className: 'gps-passa'}), pk: el('div', {className: 'gps-pk'}), pv: el('div', {className: 'gps-pv'}), av: el('div', {className: 'gps-av', hidden: true}), msg: el('p', {className: 'nota gps-msg'}), ir: el('button', {type: 'button', className: 'btn pri gps-ir', textContent: 'Começar'})});
     e.av.setAttribute('aria-live', 'assertive');
     e.ir.addEventListener('click', () => (seguir == null ? comecar() : (q.ligado = false, parar(), pintar())));
-    cx.replaceChildren(el('div', {className: 'gps-topo'}, e.rot, e.nome, e.falta, e.hora, e.passa), e.av, el('div', {className: 'gps-g'}, bV, bM), e.pv, e.pk, e.msg, e.ir,
+    cx.replaceChildren(el('div', {className: 'gps-topo'}, el('div', {className: 'nota', textContent: 'KM Alerta · Comboio ' + q.c}), e.rot, e.nome, e.falta, e.hora, e.passa), e.av, el('div', {className: 'gps-g'}, bV, bM), e.pv, e.pk, e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
   }
   function comecar() {
@@ -298,9 +314,9 @@ function vistaSeguir(v) {
   }
   (async () => {
     const [rd, ps] = await Promise.all([carregarRede(), horas()]); if (!vivo()) return;
-    if (!rd || !ps || ps.length < 2) { cx.replaceChildren(el('h2', {textContent: 'Seguir o comboio ' + q.c}), el('p', {className: 'nota', textContent: !rd ? 'Não consegui ir buscar as linhas. Vê se tens rede e tenta outra vez.' : 'A IP não tem as paragens deste comboio neste dia.'})); return; }
+    if (!rd || !ps || ps.length < 2) { cx.replaceChildren(el('h2', {textContent: 'KM Alerta · Comboio ' + q.c}), el('p', {className: 'nota', textContent: !rd ? 'Não consegui ir buscar as linhas. Vê se tens rede e tenta outra vez.' : 'A IP não tem as paragens deste comboio neste dia.'})); return; }
     rede = rd; paragens = ps; rota = montarRota(rede, paragens);
-    if (rota.pts.filter((p) => p.lat != null).length < 2) { cx.replaceChildren(el('h2', {textContent: 'Seguir o comboio ' + q.c}), el('p', {className: 'nota', textContent: 'Não consegui pôr as estações deste comboio na linha.'})); return; }
+    if (rota.pts.filter((p) => p.lat != null).length < 2) { cx.replaceChildren(el('h2', {textContent: 'KM Alerta · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'Não consegui pôr as estações deste comboio na linha.'})); return; }
     recalcular(); montarEcra(); montarLista(); montarAjustes(); pintar();
     if (q.ligado) comecar();   // o site redesenhou-se a meio da viagem: continua sozinho
   })();
