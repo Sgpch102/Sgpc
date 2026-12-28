@@ -44,7 +44,7 @@ function lerGuardado(padrao, txt) {
   const r = {...padrao}; if (!g || typeof g !== 'object') return r;
   for (const k of Object.keys(padrao)) {
     if (typeof g[k] !== typeof padrao[k]) continue;
-    if (typeof g[k] === 'number' ? g[k] >= 0 && g[k] <= 100000 : g[k].length <= 40) r[k] = g[k];
+    if (typeof g[k] === 'number' ? g[k] >= 0 && g[k] <= 100000 : typeof g[k] === 'boolean' || g[k].length <= 40) r[k] = g[k];
   }
   return r;
 }
