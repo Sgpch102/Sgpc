@@ -216,13 +216,25 @@ function vistaSeguir(v) {
     Object.assign(e, {conta: el('div', {className: 'gps-conta', hidden: true}), av: el('div', {className: 'gps-av', hidden: true}), msg: el('p', {className: 'nota gps-msg'}), ir: el('button', {type: 'button', className: 'btn pri gps-ir', textContent: 'Começar'})});
     e.cRot = el('small'); e.cVal = el('b'); e.cBar = el('i'); e.conta.append(e.cRot, e.cVal, el('div', {className: 'gps-barra'}, e.cBar));
     e.av.setAttribute('aria-live', 'assertive');
-    e.ir.addEventListener('click', () => (seguir == null ? (comecar(), cx.scrollIntoView({block: 'start'})) : (q.ligado = false, parar(), pintar())));
-    cx.replaceChildren(el('div', {className: 'nota', textContent: 'Yard Alert · Comboio ' + q.c}), e.conta, e.av,
+    e.ir.addEventListener('click', () => (seguir == null ? (comecar(), cx.scrollIntoView({block: 'start'})) : (q.ligado = false, q.marca = null, parar(), pintar())));
+    // enquanto não há posição do GPS: marca-se a estação à mão e o ecrã arranca logo dali
+    e.onBt = el('button', {type: 'button', className: 'btn gps-aqui'}); e.onBt.addEventListener('click', () => { if (e.sug) { marcar(e.sug); cx.scrollIntoView({block: 'start'}); } });
+    e.onSel = el('select', {}, el('option', {value: '', textContent: 'Outra estação…'}), ...estacoes().map((p) => el('option', {value: String(p.d), textContent: p.nome}))); e.onSel.setAttribute('aria-label', 'Outra estação');
+    e.onSel.addEventListener('change', () => { const p = e.onSel.value && estacoes().find((x) => String(x.d) === e.onSel.value); e.onSel.value = ''; if (p) { marcar(p); cx.scrollIntoView({block: 'start'}); } });
+    e.onTx = el('b'); e.onde = el('div', {className: 'gps-onde'}, e.onTx, el('div', {className: 'gps-onl'}, e.onBt, e.onSel));
+    cx.replaceChildren(el('div', {className: 'nota', textContent: 'Yard Alert · Comboio ' + q.c}), e.conta, e.av, e.onde,
       el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qK', '', 'Quilómetro (PK)'),
         quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qH', '', 'Horário'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
       e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
   }
+  const estacoes = () => rota.pts.filter((p) => p.par || !GPS_PONTO.test(p.nome));
+  // a estação onde o comboio deve estar a esta hora: a última com a hora já passada (conta a hora prevista, com o atraso)
+  function sugerida() {
+    const ps = rota.pts.filter((p) => p.par); if (q.data !== hojeIso()) return ps[0]; const n = new Date(); const agora = n.getHours() * 60 + n.getMinutes();
+    return ps.filter((p) => { const t = mmHora(p.par.real) ?? mmHora(p.par.prog); if (t == null) return false; let x = agora - t; if (x < -720) x += 1440; if (x > 720) x -= 1440; return x >= -1; }).pop() || ps[0];
+  }
+  function marcar(p) { if (seguir == null) comecar(); if (seguir == null) return; q.marca = p.d; fix = null; antes = null; pos = {d: p.d, fora: 0, marca: true}; e.av.hidden = true; pintar(); }
   function comecar() {
     if (!navigator.geolocation) { erroGps = 'Este telemóvel não dá a localização ao site.'; pintar(); return; }
     gpsPrepararSom(); if (window.speechSynthesis && def.voz) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (x) { /* nada */ } }
@@ -244,8 +256,10 @@ function vistaSeguir(v) {
     const c = g.coords; const t = Date.now(); let vel = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed : null; erroGps = '';
     if (!rota || rota.pts.length < 2) { fix = {t, vel, prec: c.accuracy}; pintar(); return; }
     // posição muito má (dentro de um túnel ou de casa): fica a última boa
-    if (c.accuracy > 500 && fix) return;
-    const p = projetar(rota, c.latitude, c.longitude, pos ? pos.d : null); if (!p) return;
+    // e enquanto o GPS só dá uma posição grosseira, fica a estação marcada à mão
+    if ((c.accuracy > 500 && fix) || (c.accuracy > 300 && pos && pos.marca)) return;
+    const p = projetar(rota, c.latitude, c.longitude, pos && !pos.marca ? pos.d : null); if (!p) return;
+    if (pos && pos.marca) antes = null; q.marca = null;   // já há GPS: a partir daqui manda ele
     if (vel == null && fix && pos && !pos.longe && t - fix.t > 800) vel = Math.min(70, Math.abs(p.d - pos.d) / ((t - fix.t) / 1000));
     fix = {t, vel, prec: c.accuracy}; pos = p; avancar(p.d);
   }
@@ -270,16 +284,19 @@ function vistaSeguir(v) {
     if (!e.ir) return;
     const liga = seguir != null; e.ir.textContent = liga ? 'Parar' : 'Começar'; e.ir.classList.toggle('pri', !liga);
     const velho = fix ? (Date.now() - fix.t) / 1000 : null; const semSinal = liga && velho != null && velho > 8;
-    estado.textContent = !liga ? 'GPS desligado' : !fix ? 'À procura do GPS…' : semSinal ? 'Sem GPS · estimado' : 'GPS · ± ' + Math.round(fix.prec) + ' m';
+    const marca = !!(liga && pos && pos.marca);
+    estado.textContent = !liga ? 'GPS desligado' : marca ? 'Marcado por ti · à espera do GPS' : !fix ? 'À procura do GPS…' : semSinal ? 'Sem GPS · estimado' : 'GPS · ± ' + Math.round(fix.prec) + ' m';
     estado.className = 'gps-est' + (!liga || !fix ? '' : semSinal || fix.prec > 60 ? ' fraco' : ' ok');
     const k = liga && fix && fix.vel != null ? Math.round(fix.vel * 3.6) : null;
     const ok = !!(liga && pos && !pos.longe && rota); const d = ok ? pos.d : 0;
-    const ps = rota ? rota.pts.filter((p) => p.par) : []; const fim = ps[ps.length - 1]; const horaDe = (p) => (!p ? '' : p.par.real && p.par.real !== p.par.prog ? (p.par.prog || '—') + ' · prevista ' + p.par.real : p.par.prog || '');
+    const ps = rota ? rota.pts.filter((p) => p.par) : []; const fim = ps[ps.length - 1]; const horaDe = (p) => (!p || !p.par ? '' : p.par.real && p.par.real !== p.par.prog ? (p.par.prog || '—') + ' · prevista ' + p.par.real : p.par.prog || '');
     // parado numa estação: a próxima paragem é a que vem depois dela, mesmo que ainda faltem uns metros para o meio do cais
-    const na = ok && k != null && k < 5 ? ps.find((p) => Math.abs(p.d - d) <= 150) : null;
+    const na = marca ? rota.pts.find((p) => p.d === d) : ok && k != null && k < 5 ? ps.find((p) => Math.abs(p.d - d) <= 150) : null;
     const prox = ok ? ps.find((p) => p.d > (na ? na.d : d + 30)) : ps[1] || null; const ult = na || (ok ? ps.filter((p) => p.d <= d + 30).pop() : null) || ps[0];
-    por(e.qA, ult ? ult.nome : '—', horaDe(ult), na ? 'Parado em' : !ok || (ult && ult.d > d + 30) ? 'Partida' : 'Última paragem'); e.qA.q.classList.toggle('aqui', !!na);
+    por(e.qA, ult ? ult.nome : '—', marca ? 'marcado por ti' : horaDe(ult), na ? 'Parado em' : !ok || (ult && ult.d > d + 30) ? 'Partida' : 'Última paragem'); e.qA.q.classList.toggle('aqui', !!na);
     por(e.qP, prox ? prox.nome : 'Fim do percurso', horaDe(prox));
+    e.onde.hidden = !!(ok && !marca) || !!(liga && pos && pos.longe);
+    if (!e.onde.hidden) { e.sug = sugerida(); e.onBt.hidden = marca; e.onBt.textContent = 'Estou em ' + e.sug.nome; e.onTx.textContent = marca ? 'Marcaste ' + na.nome + '. Quando o GPS apanhar, passa a mandar ele.' : liga ? 'O GPS ainda está à procura. Onde estás?' : 'Já vais a meio? Diz onde estás e o ecrã arranca logo.'; e.onSel.options[0].textContent = marca ? 'Mudar de estação…' : 'Outra estação…'; }
     const falta = ok && prox ? prox.d - d : null; const min = falta != null && k >= 20 ? Math.max(1, Math.round(falta / 60 / fix.vel)) : null;
     por(e.qF, falta != null ? txtMetros(falta) : ok ? 'Chegaste' : prox ? txtMetros(prox.d - ps[0].d) : '—', min != null && min < 100 ? 'cerca de ' + min + ' min' : '');
     // perto da paragem: 1500, 1400, 1300… e nos últimos 100 metros de 10 em 10
@@ -351,7 +368,7 @@ function vistaSeguir(v) {
     rede = rd; paragens = ps; rota = montarRota(rede, paragens);
     if (rota.pts.filter((p) => p.lat != null).length < 2) { cx.replaceChildren(el('h2', {textContent: 'Yard Alert · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'Não consegui pôr as estações deste comboio na linha.'})); return; }
     recalcular(); montarEcra(); montarLista(); montarAjustes(); pintar();
-    if (q.ligado) comecar();   // o site redesenhou-se a meio da viagem: continua sozinho
+    if (q.ligado) { const m = q.marca == null ? null : estacoes().find((p) => p.d === q.marca); if (m) marcar(m); else comecar(); }   // o site redesenhou-se a meio da viagem: continua sozinho
   })();
   // a cada segundo: se o GPS falhar (túnel), continua com a última velocidade até 3 minutos; a cada 30 s, horas novas da IP
   let conta = 0;
