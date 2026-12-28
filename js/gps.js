@@ -224,6 +224,19 @@ async function horasKm(c, data, soIp) {
   return {ps: ordenarHoras(ps), fonte: 'guardado', atraso: null};
 }
 $('b-km').addEventListener('click', () => { if (!S.perfil) return; try { fecharDefs(); } catch (e) { /* sem definições abertas */ } if (window.ferAberta && window.ferAberta()) window.ferFechar(); irPara('km'); });
+// horas certas de chegada e de partida (com meios minutos) dos comboios da CP: a IP só dá uma hora por estação, que é a de chegada.
+// Cada comboio pode ter mais do que um horário (obras, datas): usa-se o que bate com as horas da IP. As que não batem ficam como a IP as dá
+let CP_HORAS = null;
+async function horasCp(c, ps) {
+  if (!CP_HORAS) { try { const r = await fetch('js/paragens-cp.json?v=' + encodeURIComponent(VERSAO), {signal: AbortSignal.timeout(6000)}); if (r.ok) CP_HORAS = (await r.json()).c; } catch (e) { /* sem rede: ficam as horas da IP */ } }
+  let melhor = null, n = 0; const minDe = (x) => { const m = /(\d{1,2}):(\d{2})/.exec(x.prog || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  for (const v of (CP_HORAS && CP_HORAS[c]) || []) {
+    const h = new Map(); let t = 0; for (const x of v.split(' ')) { const [a, d] = x.split('+'); const che = t += +a; if (d != null) t += +(d || 1); h.set(Math.floor(che / 2) % 1440, {che: che * 30, sai: t * 30}); }
+    const k = ps.filter((x) => h.has(minDe(x))).length; if (k > n) { n = k; melhor = h; }
+  }
+  if (melhor && n * 2 >= ps.length) for (const x of ps) { const y = melhor.get(minDe(x)); if (y) { x.che = y.che; x.sai = y.sai; } }
+  return ps;
+}
 const irKm = (c, data) => { S.km = {c: String(c), data: data || hojeIso()}; irPara('km'); };
 // autorização da localização: pede-se logo ao abrir o Yard Alert; se for recusada, uma caixa diz como a ligar neste aparelho
 let GPS_LUGAR = null, GPS_RECUSA = false, GPS_PEDIDO = 0;
@@ -337,7 +350,7 @@ function vistaSeguir(v) {
   let paradoEm = null; const contou = new Set();
   function contarHora(na, fim) {
     paradoEm = seguir != null && na && na !== fim && na.par ? na : null; if (!paradoEm || !def.hora) return;
-    const s = segDe(na.par.prog); const k = na.d + '|' + na.par.prog; if (s == null || s < -6 || s > -2 || contou.has(k)) return; contou.add(k);
+    const s = segT(saiS(na)); const k = na.d + '|' + na.par.prog; if (s == null || s < -6 || s > -2 || contou.has(k)) return; contou.add(k);
     const falta = -s * 1000 - new Date().getMilliseconds(); const se = (f) => () => { if (vivo() && def.hora && paradoEm && paradoEm.d === na.d) f(); };
     for (let i = 5; i > 0; i--) if (falta - i * 1000 >= -50) setTimeout(se(() => gpsApito(1, 1000, 0.15)), Math.max(0, falta - i * 1000));
     setTimeout(se(() => { if (def.voz) gpsFalar('Está na hora', false, 0.6); else gpsApito(2, 1300, 0.15); }), falta);
@@ -396,21 +409,20 @@ function vistaSeguir(v) {
   const mmHora = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
   // segundos entre agora e uma hora do horário (+ atrasado), e o texto "+1:05"
   const segT = (t) => { if (t == null) return null; const n = new Date(); let x = n.getHours() * 3600 + n.getMinutes() * 60 + n.getSeconds() - t; if (x < -43200) x += 86400; if (x > 43200) x -= 86400; return Math.abs(x) > 10800 ? null : x; };
-  // a hora da IP é a de partida (no destino, a de chegada). A chegada é essa hora menos o tempo de paragem: o do horário, se se souber, ou 30 segundos
+  // a hora da IP é a de chegada (na origem, a de partida). A partida vem dos horários da CP; sem eles contam-se 30 segundos de paragem
   const ehPonta = (p) => { const ps = rota.pts.filter((x) => x.par); return p === ps[0] || p === ps[ps.length - 1]; };
-  const paragem = (p) => (ehPonta(p) ? 0 : p.par.dur > 0 ? p.par.dur * 60 : 30);
-  const saiS = (p) => { const m = p && p.par ? mmHora(p.par.prog) : null; return m == null ? null : m * 60; };
-  const cheS = (p) => { const x = saiS(p); return x == null ? null : x - paragem(p); };
-  const cheVer = (p) => { const x = saiS(p); return x == null ? null : x - (ehPonta(p) ? 0 : (p.par.dur || 0) * 60); };   // a que se mostra, em minutos certos
-  const segDe = (prog) => { const m = mmHora(prog); return m == null ? null : segT(m * 60); };
-  const hhS = (t) => { if (t == null) return ''; const m = ((Math.round(t / 60) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const cheS = (p) => { if (!p || !p.par) return null; if (p.par.che != null) return p.par.che; const m = mmHora(p.par.prog); return m == null ? null : m * 60; };
+  const saiS = (p) => { if (p && p.par && p.par.sai != null) return p.par.sai; const x = cheS(p); return x == null ? null : x + (ehPonta(p) ? 0 : 30); };
+  const paragem = (p) => (ehPonta(p) ? 0 : saiS(p) - cheS(p));
+  const hhS = (t) => { if (t == null) return ''; const m = ((Math.floor(t / 60) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const hhCerta = (t) => hhS(t) + (t != null && t % 60 ? ':' + String(t % 60).padStart(2, '0') : '');   // com os 30 segundos, quando os há
   // horas previstas de cada paragem que falta. O atraso passa de umas para as outras e recupera-se nas paragens compridas (nunca se sai antes da hora)
   function preverHoras(ps, na, prox, atraso) {
     const h = new Map(); if (atraso == null) return h; let a = atraso;
     if (na && saiS(na) != null) {
       const t = saiS(na), agora = segT(t); const c = q.parado && q.parado.d === na.d ? q.parado.c : null; const minimo = c == null ? 0 : c - paragem(na) + Math.min(30, paragem(na));
       if (na === ps[ps.length - 1]) return h;
-      a = Math.max(0, agora == null ? 0 : agora, minimo); h.set(na, {sai: t + a});
+      a = Math.max(0, agora == null ? 0 : agora, minimo); h.set(na, {che: cheS(na) + (c == null ? a : c), sai: t + a});
     }
     for (const p of ps) { if (!prox || p.d < prox.d || saiS(p) == null) continue; const che = cheS(p) + a; a = Math.max(0, a - paragem(p) + Math.min(30, paragem(p))); h.set(p, {che, sai: saiS(p) + a}); }
     return h;
@@ -419,7 +431,7 @@ function vistaSeguir(v) {
   // diferença para o horário neste ponto, em segundos (+ atrasado)
   function diferenca(d) {
     const ps = rota.pts.filter((p) => p.par && mmHora(p.par.prog) != null); const i = ps.findIndex((p) => p.d > d); if (i <= 0) return null;
-    const a = ps[i - 1], b = ps[i]; const ta = mmHora(a.par.prog); const dt = (cheS(b) / 60 - ta + 1440) % 1440; const n = new Date();
+    const a = ps[i - 1], b = ps[i]; const ta = saiS(a) / 60; const dt = (cheS(b) / 60 - ta + 1440) % 1440; const n = new Date();
     let x = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60 - (ta + dt * (d - a.d) / (b.d - a.d)); if (x < -720) x += 1440; if (x > 720) x -= 1440;
     return Math.abs(x) > 180 ? null : Math.round(x * 60);
   }
@@ -460,7 +472,7 @@ function vistaSeguir(v) {
     contarHora(na, fim); if (ok && !marca) verChegada(d, k, na, fim, semSinal); else noFim = 0;
     // atraso com segundos: medido à saída da última paragem; se ainda não houve nenhuma, a conta entre a posição e o horário. A IP só dá minutos.
     if (ok && !marca && k >= 5) q.andou = true;
-    if (ok && !marca) { if (na) { if (na.par && (!q.parado || q.parado.d !== na.d)) gpsRegista(q, na.par.estacao, 'c'); if (!q.parado || q.parado.d !== na.d) q.parado = {d: na.d, nome: na.nome, prog: na.par && na.par.prog, est: na.par && na.par.estacao, c: q.andou ? segT(cheS(na)) : null}; } else if (q.parado && k >= 5) { if (Math.abs(d - q.parado.d) < 1000) gpsRegista(q, q.parado.est, 'p'); const x = segDe(q.parado.prog); if (x != null && Math.abs(d - q.parado.d) < 1000) q.medido = {d: q.parado.d, nome: q.parado.nome, s: x}; q.parado = null; } }
+    if (ok && !marca) { if (na) { if (na.par && (!q.parado || q.parado.d !== na.d)) gpsRegista(q, na.par.estacao, 'c'); if (!q.parado || q.parado.d !== na.d) q.parado = {d: na.d, nome: na.nome, sai: saiS(na), est: na.par && na.par.estacao, c: q.andou ? segT(cheS(na)) : null}; } else if (q.parado && k >= 5) { if (Math.abs(d - q.parado.d) < 1000) gpsRegista(q, q.parado.est, 'p'); const x = segT(q.parado.sai); if (x != null && Math.abs(d - q.parado.d) < 1000) q.medido = {d: q.parado.d, nome: q.parado.nome, s: x, c: q.parado.c}; q.parado = null; } }
     const daIP = horario === 'ip' && atrasoIP != null; const aqui = ok && !marca && na ? segT(saiS(na)) : null; const cheg = ok && !marca && na && q.parado ? q.parado.c : null; const med = q.medido && ok && !marca && ult && q.medido.d === ult.d ? q.medido : null;
     // parado: à chegada conta a hora de chegada e fica assim durante o tempo de paragem; passada a hora de partida volta a contar
     const parado = () => (aqui == null ? null : na === fim ? (cheg == null ? Math.max(0, aqui) : cheg) : aqui < 0 ? (cheg == null ? 0 : cheg) : cheg != null && cheg > paragem(na) ? Math.max(cheg, aqui) : aqui);
@@ -472,20 +484,20 @@ function vistaSeguir(v) {
     por(e.qH, df != null ? txtSeg(df) : daIP ? (atrasoIP === 0 ? 'A horas' : txtMin(atrasoIP)) : '—', [df == null ? (daIP ? 'dados da IP' : 'a IP ainda não diz') : na ? (aContar ? 'parado, a contar' : cheg != null ? 'à chegada' : 'parado') : med && !cresceu ? 'à saída de ' + med.nome : 'pelo GPS, aproximado', df != null && daIP ? el('span', {textContent: 'IP: ' + (atrasoIP === 0 ? 'a horas' : txtMin(atrasoIP))}) : '']);
     const at0 = df != null ? df : daIP ? atrasoIP * 60 : null;
     // previsão de cada paragem: a hora do horário mais o atraso
-    const prevs = preverHoras(ps, na, ok ? prox : ps[0], marca || !ok ? (daIP ? atrasoIP * 60 : null) : at0); if (!ok) for (const p of ps) { const m = mmHora(p.par.real); if (m != null) prevs.set(p, {che: m * 60, sai: m * 60}); } const pProx = prox ? prevs.get(prox) : null; const hPrev = pProx && pProx.che != null ? hhS(pProx.che) : '';
+    const prevs = preverHoras(ps, na, ok ? prox : ps[0], marca || !ok ? (daIP ? atrasoIP * 60 : null) : at0); if (!ok) for (const p of ps) { const m = mmHora(p.par.real); if (m != null) prevs.set(p, {che: m * 60, sai: Math.max(saiS(p), m * 60 + Math.min(30, paragem(p)))}); } const pProx = prox ? prevs.get(prox) : null; const hPrev = pProx && pProx.che != null ? hhS(pProx.che) : '';
     if (hPrev) e.qF.n.append(el('span', {className: 'gps-pv', textContent: 'Chegas às ' + hPrev})); e.qF.q.classList.toggle('verm', falta != null && falta <= 1000);
     // tempo que falta para a hora do comboio: parado, a de partida; a andar, a de chegada. Verde enquanto falta, vermelho quando já passou
-    const alvo = q.data !== hojeIso() && !ok ? null : na ? (na === fim ? null : {t: saiS(na), r: 'partida'}) : ok ? (prox ? {t: cheVer(prox), r: 'chegada'} : null) : ps[0] ? {t: saiS(ps[0]), r: 'partida'} : null;
+    const alvo = q.data !== hojeIso() && !ok ? null : na ? (na === fim ? null : {t: saiS(na), r: 'partida'}) : ok ? (prox ? {t: cheS(prox), r: 'chegada'} : null) : ps[0] ? {t: saiS(ps[0]), r: 'partida'} : null;
     const f0 = alvo ? segT(alvo.t) : null; const ff = f0 == null || (!ok && f0 > 0) ? null : f0; const txF = ff == null ? '—' : (ff > 0 ? '+' : '') + Math.floor(Math.abs(ff) / 60) + ':' + String(Math.abs(ff) % 60).padStart(2, '0');
-    e.tF.textContent = txF; e.tF.className = ff == null ? '' : ff > 0 ? 'verm' : 'bem'; e.tFr.textContent = ff == null ? 'Falta para a hora' : (ff > 0 ? 'Já passou das' : 'Falta para a ' + alvo.r) + ' ' + hhS(alvo.t);
-    if (ff != null) e.qH.n.append(el('span', {className: 'gps-ft ' + (ff > 0 ? 'mais' : 'bem'), textContent: ff > 0 ? 'passa ' + txF.slice(1) + ' das ' + hhS(alvo.t) : 'faltam ' + txF + ' para a ' + alvo.r}));
-    const cel2 = (k, rot, prevista, certa, noite) => { e[k + 'r'].textContent = rot; e[k].textContent = prevista || certa || '—'; e[k].className = prevista && certa ? (prevista !== certa && noite > 0 ? 'verm' : 'bem') : ''; e[k + 'h'].textContent = certa ? 'horário ' + certa : ''; };
-    const verSai = (p, rot) => { const x = prevs.get(p), t = saiS(p); cel2('tQ', rot, x ? hhS(x.sai) : '', hhS(t), x ? x.sai - t : 0); };
-    const verChe = (p) => { const x = prevs.get(p), t = cheVer(p); cel2('tP', 'Chegada a ' + p.nome, x && x.che != null ? hhS(x.che) : '', hhS(t), x ? x.che - t : 0); };
+    e.tF.textContent = txF; e.tF.className = ff == null ? '' : ff > 0 ? 'verm' : 'bem'; e.tFr.textContent = ff == null ? 'Falta para a hora' : (ff > 0 ? 'Já passou das' : 'Falta para a ' + alvo.r) + ' ' + hhCerta(alvo.t);
+    if (ff != null) e.qH.n.append(el('span', {className: 'gps-ft ' + (ff > 0 ? 'mais' : 'bem'), textContent: ff > 0 ? 'passa ' + txF.slice(1) + ' das ' + hhCerta(alvo.t) : 'faltam ' + txF + ' para a ' + alvo.r}));
+    const cel2 = (k, rot, prevista, certa, dif) => { e[k + 'r'].textContent = rot; const c5 = hhS(certa); e[k].textContent = prevista || c5 || '—'; e[k].className = prevista && c5 ? (prevista !== c5 && dif > 0 ? 'verm' : 'bem') : ''; e[k + 'h'].textContent = c5 ? 'horário ' + hhCerta(certa) : ''; };
+    const verSai = (p, rot) => { const x = prevs.get(p), t = saiS(p); cel2('tQ', rot, x ? hhS(x.sai) : '', t, x ? x.sai - t : 0); };
+    const verChe = (p) => { const x = prevs.get(p), t = cheS(p); cel2('tP', 'Chegada a ' + p.nome, x && x.che != null ? hhS(x.che) : '', t, x ? x.che - t : 0); };
     e.tP.parentNode.style.order = 1; e.tQ.parentNode.style.order = (na && na !== fim) || !ok ? 0 : 2;   // por ordem do que acontece primeiro
-    if (prox) verChe(prox); else cel2('tP', 'Chegada', '', '', 0);
+    if (prox) verChe(prox); else cel2('tP', 'Chegada', '', null, 0);
     // a andar: chegada e partida da próxima paragem; parado: a partida é a daqui
-    if (na && na.par && na !== fim) verSai(na, 'Partida de ' + na.nome); else if (!ok && ps[0]) verSai(ps[0], 'Partida de ' + ps[0].nome); else if (prox && prox !== fim) verSai(prox, 'Partida de ' + prox.nome); else cel2('tQ', 'Partida', '', '', 0);
+    if (na && na.par && na !== fim) verSai(na, 'Partida de ' + na.nome); else if (!ok && ps[0]) verSai(ps[0], 'Partida de ' + ps[0].nome); else if (prox && prox !== fim) verSai(prox, 'Partida de ' + prox.nome); else cel2('tQ', 'Partida', '', null, 0);
     e.tA.textContent = at0 == null ? '—' : df != null ? txtSeg(df) : at0 === 0 ? 'A horas' : txtMin(atrasoIP); e.tA.className = at0 == null ? '' : at0 >= 60 ? 'verm' : 'bem';
     e.qH.q.classList.toggle('tarde', at0 >= 60); e.qH.q.classList.toggle('bem', at0 != null && at0 < 60);
     // estação que se passa sem parar, antes da próxima paragem
@@ -511,8 +523,8 @@ function vistaSeguir(v) {
     linhasT = estacoes().map(fila);
     e.tl.replaceChildren(el('div', {className: 'gps-tr cab'}, el('span', {className: 'k', textContent: 'PK'}), el('span', {className: 'n', textContent: 'Estação'}), el('span', {className: 'h', textContent: 'Hora'}), el('span', {className: 'r', textContent: 'Prev.'}), el('span', {className: 'o', textContent: 'Observações'})), ...linhasT.map((x) => x.l));
   }
-  // hora prevista de uma paragem; nas que já passaram, a de saída medida ou a da IP
-  const horaPrev = (p, prevs) => { if (!p.par) return ''; const x = prevs.get(p); return x ? hhS(x.che != null ? x.che : x.sai) : q.medido && q.medido.d === p.d ? hhS(saiS(p) + q.medido.s) : p.par.real || ''; };
+  // hora prevista de uma paragem; nas que já passaram, a medida pelo GPS ou a da IP
+  const horaPrev = (p, prevs) => { if (!p.par) return ''; const x = prevs.get(p); return x ? hhS(x.che != null ? x.che : x.sai) : q.medido && q.medido.d === p.d ? hhS(cheS(p) + (q.medido.c == null ? Math.max(0, q.medido.s) : q.medido.c)) : p.par.real || ''; };
   function pintarTabela(d, prox, na, ult, passa, prevs) {
     for (const {p, l, obs, m, r} of linhasT) {
       const x = horaPrev(p, prevs), certa = p.par ? p.par.prog : ''; r.textContent = x || (p.par ? '—' : ''); const y = x && certa ? (mmHora(x) - mmHora(certa) + 1440) % 1440 : 0; r.className = 'r' + (y > 0 && y < 720 ? ' mais' : '');
@@ -573,7 +585,7 @@ function vistaSeguir(v) {
   }
   async function horas() {
     const r = await horasKm(q.c, q.data, horario === 'ip'); if (!r) return null;   // a rede falhou a meio: ficam as horas que já cá estavam
-    horario = r.fonte; atrasoIP = r.atraso; return r.ps;
+    horario = r.fonte; atrasoIP = r.atraso; return horasCp(q.c, r.ps);
   }
   (async () => {
     const [rd, ps] = await Promise.all([carregarRede(), horas()]); if (!vivo()) return;
