@@ -255,15 +255,15 @@ html.claro .mat-u{color:#1d4ed8}html.claro .mat-li{color:#b45309}html.claro .mat
 .p-aceito{display:flex!important;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:.9rem;line-height:1.4;cursor:pointer}.p-aceito input{width:22px;height:22px;flex:0 0 auto;margin:0;accent-color:#22c55e}.p-aceito a{color:#60a5fa;text-decoration:underline}html.claro .p-aceito a{color:#0b5cad}
 .pnome-l{display:block;font:inherit;font-size:1rem;font-weight:700;color:var(--fg);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(127,127,127,.6);text-underline-offset:3px}
 .voltar-fab{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;height:36px;padding:0 14px;border-radius:18px;border:2px solid #d1d5db;background:#fff;color:#111;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px, calc(env(safe-area-inset-bottom) - 6px));z-index:58;width:min(440px,calc(100% - 20px));display:flex;justify-content:space-around;gap:4px;padding:10px 8px 7px;border-radius:30px;background:rgba(38,38,44,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
-.dock[hidden]{display:none}.dock-b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.dock-ic{display:block;width:60px;height:60px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .12s}.dock-ic svg{display:block;width:100%;height:100%}.dock-b:active .dock-ic{transform:scale(.9)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px, calc(env(safe-area-inset-bottom) - 6px));z-index:58;width:min(400px,calc(100% - 20px));display:flex;justify-content:space-around;gap:4px;padding:8px 8px 6px;border-radius:24px;background:rgba(38,38,44,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+.dock[hidden]{display:none}.dock-b{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dock-ic{display:block;width:42px;height:42px;border-radius:11px;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .12s}.dock-ic svg{display:block;width:100%;height:100%}.dock-b:active .dock-ic{transform:scale(.9)}
 .dock-l{font-size:.66rem;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.5)}.dock-b.on .dock-l{color:#4ade80}
 html.claro .dock{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08)}html.claro .dock-b{color:#111}html.claro .dock-l{text-shadow:none}html.claro .dock-b.on .dock-l{color:#149944}
-body.com-dock{padding-bottom:calc(152px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(100px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}/* Ferroviário aberto: a barra de baixo, o Voltar e a casinha continuam visíveis por cima da página */body.fer-pg-aberta .dock{z-index:72}body.fer-pg-aberta .voltar-fab,body.fer-pg-aberta .casa-fab{z-index:73}body.com-dock .fer-pg{padding-bottom:calc(148px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}body.com-dock.teclado .fer-pg{padding-bottom:calc(var(--kb, 0px) + 10px)}
-body.com-dock .fer-b,body.com-dock .fer-dica{display:none!important}body.com-dock .fer-p{bottom:calc(92px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));height:min(560px,calc(100vh - 140px))}
+body.com-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom))}body.com-dock .voltar-fab{bottom:calc(80px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}/* Ferroviário aberto: a barra de baixo, o Voltar e a casinha continuam visíveis por cima da página */body.fer-pg-aberta .dock{z-index:72}body.fer-pg-aberta .voltar-fab,body.fer-pg-aberta .casa-fab{z-index:73}body.com-dock .fer-pg{padding-bottom:calc(128px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}body.com-dock.teclado .fer-pg{padding-bottom:calc(var(--kb, 0px) + 10px)}
+body.com-dock .fer-b,body.com-dock .fer-dica{display:none!important}body.com-dock .fer-p{bottom:calc(72px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));height:min(560px,calc(100vh - 120px))}
 .voltar-fab:active{transform:scale(.96)}.voltar-fab[hidden]{display:none}
-.casa-fab{position:fixed;left:calc(112px + env(safe-area-inset-left));bottom:calc(101px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));z-index:60;width:42px;height:34px;padding:6px 10px;border-radius:8px;border:2px solid #d1d5db;background:#fff;color:#111;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.casa-fab{position:fixed;left:calc(112px + env(safe-area-inset-left));bottom:calc(81px + max(12px, calc(env(safe-area-inset-bottom) - 6px)));z-index:60;width:42px;height:34px;padding:6px 10px;border-radius:8px;border:2px solid #d1d5db;background:#fff;color:#111;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .casa-fab svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .casa-fab[hidden]{display:none}
 /* "Trabalhaste hoje?" no Início, nos dias de folga */
@@ -825,11 +825,11 @@ html.claro .carr-pts i.on{background:#374151}
 .dock{transition:width .22s ease,padding .22s ease,border-radius .22s ease}.dock-ic{transition:width .22s ease,height .22s ease,border-radius .22s ease,transform .12s}
 .dock-l{max-height:16px;overflow:hidden;transition:max-height .22s ease,opacity .15s ease}
 .voltar-fab,.casa-fab{transition:bottom .22s ease}
-body.dock-min:not(.teclado):not(.fer-pg-aberta) .dock{width:min(290px,calc(100% - 20px));padding:6px 8px;border-radius:22px}
-body.dock-min:not(.teclado):not(.fer-pg-aberta) .dock-ic{width:40px;height:40px;border-radius:11px}
+body.dock-min:not(.teclado):not(.fer-pg-aberta) .dock{width:min(250px,calc(100% - 20px));padding:5px 8px;border-radius:19px}
+body.dock-min:not(.teclado):not(.fer-pg-aberta) .dock-ic{width:32px;height:32px;border-radius:9px}
 body.dock-min:not(.teclado):not(.fer-pg-aberta) .dock-b{gap:0;flex:1 1 0;min-width:0}body.dock-min:not(.teclado):not(.fer-pg-aberta) .dock-l{max-height:0;opacity:0}
-body.com-dock.dock-min:not(.teclado):not(.fer-pg-aberta) .voltar-fab{bottom:calc(60px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}
-body.dock-min:not(.teclado):not(.fer-pg-aberta) .casa-fab{bottom:calc(61px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}
+body.com-dock.dock-min:not(.teclado):not(.fer-pg-aberta) .voltar-fab{bottom:calc(50px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}
+body.dock-min:not(.teclado):not(.fer-pg-aberta) .casa-fab{bottom:calc(51px + max(12px, calc(env(safe-area-inset-bottom) - 6px)))}
 @media (prefers-reduced-motion:reduce){.dock,.dock-ic,.dock-l,.voltar-fab,.casa-fab{transition:none}}
 /* a pesquisar por nome: só o campo e a lista, por cima do teclado */
 body.a-procurar :is(.dock,.menu-w.flutua,.fer-b,.fer-dica){visibility:hidden}
@@ -907,8 +907,8 @@ html.claro #vista[data-v="calendario"] .pcl td.hoje .n,html.claro #vista[data-v=
 .ae-regra li .nota{display:block}
 .ae-cit{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0 2px;font-size:.82rem;white-space:pre-wrap;color:var(--mut);max-height:260px;overflow:auto}
 .ae-hist td{font-size:.82rem}.ae-hist .btn{padding:4px 8px;font-size:.75rem}
-/* seis ícones na barra de baixo: em telemóvel ficam um pouco mais pequenos */ @media (max-width:430px){.dock{gap:2px}.dock-b{min-width:0}.dock-ic{width:52px;height:52px;border-radius:14px}.dock-l{white-space:nowrap}}
-/* ecrãs muito estreitos (iPhone SE, 320 px): os 6 ícones da barra de baixo cabem sem cortar o último */ @media (max-width:359px){.dock{gap:2px;padding-left:6px;padding-right:6px}.dock-b{min-width:0}.dock-ic{width:44px;height:44px;border-radius:12px}.dock-l{font-size:.58rem}}
+/* seis ícones na barra de baixo: os nomes não partem em telemóvel */ @media (max-width:430px){.dock{gap:2px}.dock-b{min-width:0}.dock-l{white-space:nowrap}}
+/* ecrãs muito estreitos (iPhone SE, 320 px): os 6 ícones da barra de baixo cabem sem cortar o último */ @media (max-width:359px){.dock{gap:2px;padding-left:6px;padding-right:6px}.dock-b{min-width:0}.dock-ic{width:36px;height:36px;border-radius:10px}.dock-l{font-size:.52rem;letter-spacing:-.01em}}
 /* seguir o comboio com o GPS */
 .gps-abre{width:100%;margin:0 0 12px}.gps-est{font-size:.85rem;font-weight:700;color:var(--mut)}.gps-est.ok{color:var(--gr)}.gps-est.fraco{color:var(--am)}
 .gps-b small{display:block;color:var(--mut);font-size:.82rem}
