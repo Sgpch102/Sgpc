@@ -1,7 +1,13 @@
 // Yard Alert: segue o comboio com o GPS e diz a próxima estação, os metros que faltam, quilómetro (PK), velocidade máxima da linha (TVM) e avisos.
 // As linhas (estações, PK e TVM) vêm do Supabase (função rede_linhas) e ficam guardadas no telemóvel, para funcionar sem rede.
-const GPS_PADRAO = {m1: 1000, m2: 500, m3: 0, mv: 1000, mv2: 500, vmax: 0, pendular: false, sobe: false, excesso: true, voz: true, som: true, vibra: true};
+const GPS_PADRAO = {m1: 1000, m2: 500, m3: 0, mv: 1000, mv2: 500, mp: 500, vmax: 0, pendular: false, sobe: false, excesso: true, voz: true, som: true, vibra: true, hora: true};
 const gpsDef = () => { let t = null; try { t = localStorage.getItem('gps-def'); } catch (e) { /* sem memória */ } return lerGuardado(GPS_PADRAO, t); };
+// tipo de marcha (T120, T100, T90…) de cada comboio: é a velocidade máxima dele, mesmo que a linha dê mais. Vem na folha de marcha,
+// que a IP não publica; por isso escolhe-se uma vez e fica guardado por número de comboio. Aqui só os que já se conhecem.
+const GPS_MARCHAS = {4619: 120}, GPS_TIPOS = [30, 50, 60, 70, 80, 90, 100, 110, 120, 140, 160, 180, 200, 220];
+const gpsMarchas = () => { try { const x = JSON.parse(localStorage.getItem('gps-marchas') || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } };
+const gpsMarcha = (c) => { const g = gpsMarchas()[c]; return g === 0 || GPS_TIPOS.includes(g) ? g : GPS_MARCHAS[c] || gpsDef().vmax || 0; };
+const gpsGravaMarcha = (c, t) => { const x = gpsMarchas(); delete x[c]; x[c] = t; try { localStorage.setItem('gps-marchas', JSON.stringify(x)); } catch (e) { /* sem memória */ } };
 const gpsGravaDef = (d) => { try { localStorage.setItem('gps-def', JSON.stringify(d)); } catch (e) { /* sem memória */ } };
 // velocidades que cada pessoa acrescenta (afrouxamentos): só neste telemóvel
 function gpsMeus() {
@@ -98,7 +104,7 @@ function velocidadesRota(rede, rota, def, meus, provis = []) {
     const cs = [...new Set(cortes)].sort((a, b) => a - b); const l = [];
     for (let i = 1; i < cs.length; i++) {
       const c = (cs[i - 1] + cs[i]) / 2; const val = rs.filter((r) => r[0] < c && r[1] > c).sort((a, b) => a[2] - b[2])[0];
-      if (val) { const a = m(cs[i - 1]), b = m(cs[i]); l.push({d0: Math.min(a, b), d1: Math.max(a, b), v: def.vmax ? Math.min(val[2], def.vmax) : val[2], mot: def.vmax && def.vmax < val[2] ? '' : val[3]}); }
+      if (val) { const a = m(cs[i - 1]), b = m(cs[i]); l.push({d0: Math.min(a, b), d1: Math.max(a, b), v: def.vmax ? Math.min(val[2], def.vmax) : val[2], mot: def.vmax && def.vmax < val[2] ? '' : val[3], lim: !!def.vmax && def.vmax < val[2]}); }
     }
     out.push(...l.sort((a, b) => a.d0 - b.d0));
   }
@@ -148,11 +154,11 @@ function gpsCanal() {
 function gpsLargarSom() { if (GPS_CANAL) GPS_CANAL.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* browser antigo */ } if (window.speechSynthesis) speechSynthesis.cancel(); }
 // diz a frase; se a voz não arrancar em 3 segundos (fila presa), limpa e tenta outra vez
 let GPS_FALA = null, GPS_ADIZER = null;   // guardada aqui: sem isto o Chrome pode deitar fora a frase a meio
-function gpsFalar(frase, outraVez) {
+function gpsFalar(frase, outraVez, vol = 1) {
   if (!window.speechSynthesis) { GPS_VOZ_ERRO = 'Este browser não tem voz. Abre h102.pt no Chrome ou no Safari.'; return; }
   try {
-    const u = new SpeechSynthesisUtterance(frase); u.lang = 'pt-PT'; u.volume = 1; const vs = speechSynthesis.getVoices(); const v = vs.find((x) => /^pt[-_]PT/i.test(x.lang)) || vs.find((x) => /^pt/i.test(x.lang)); if (v) u.voice = v;
-    let andou = false; const falhou = () => { if (!outraVez) { speechSynthesis.cancel(); gpsFalar(frase, true); } else GPS_VOZ_ERRO = 'A voz não está a sair neste telemóvel. Sobe o volume e carrega em Parar e Começar.'; };
+    const u = new SpeechSynthesisUtterance(frase); u.lang = 'pt-PT'; u.volume = vol; const vs = speechSynthesis.getVoices(); const v = vs.find((x) => /^pt[-_]PT/i.test(x.lang)) || vs.find((x) => /^pt/i.test(x.lang)); if (v) u.voice = v;
+    let andou = false; const falhou = () => { if (!outraVez) { speechSynthesis.cancel(); gpsFalar(frase, true, vol); } else GPS_VOZ_ERRO = 'A voz não está a sair neste telemóvel. Sobe o volume e carrega em Parar e Começar.'; };
     const acabou = () => { if (GPS_ADIZER === u) GPS_ADIZER = null; };
     u.onstart = () => { andou = true; GPS_ADIZER = u; GPS_VOZ_ERRO = ''; }; u.onend = () => { andou = true; acabou(); }; u.onerror = (x) => { acabou(); if (andou || x.error === 'canceled' || x.error === 'interrupted') { andou = true; return; } andou = true; falhou(); };
     GPS_FALA = u; speechSynthesis.resume(); speechSynthesis.speak(u);
@@ -161,9 +167,9 @@ function gpsFalar(frase, outraVez) {
   } catch (e) { GPS_VOZ_ERRO = 'A voz não está a sair neste telemóvel.'; }
 }
 function gpsPrepararSom() { gpsCanal(); try { GPS_AUDIO = GPS_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); GPS_AUDIO.resume(); } catch (e) { GPS_AUDIO = null; } }
-function gpsApito(vezes, hz) {
+function gpsApito(vezes, hz, vol = 0.5) {
   if (!GPS_AUDIO) return; if (GPS_AUDIO.state !== 'running') GPS_AUDIO.resume();   // depois de uma chamada o iPhone deixa o som parado
-  try { for (let i = 0; i < vezes; i++) { const t = GPS_AUDIO.currentTime + i * 0.28; const o = GPS_AUDIO.createOscillator(), g = GPS_AUDIO.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(GPS_AUDIO.destination); o.start(t); o.stop(t + 0.22); } } catch (e) { /* sem som */ }
+  try { for (let i = 0; i < vezes; i++) { const t = GPS_AUDIO.currentTime + i * 0.28; const o = GPS_AUDIO.createOscillator(), g = GPS_AUDIO.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(GPS_AUDIO.destination); o.start(t); o.stop(t + 0.22); } } catch (e) { /* sem som */ }
 }
 function gpsAvisar(def, frase, forte) {
   if (def.som) gpsApito(forte ? 3 : 2, forte ? 1150 : 820);
@@ -186,6 +192,27 @@ function gpsNovosAvisos(rota, vels, def, antes, d, feitos) {
   return out;
 }
 
+// pop-up no ecrã a def.mp metros (500) da próxima paragem e de cada redução de velocidade; cada um só aparece uma vez
+function gpsPopups(rota, vels, def, antes, d, feitos) {
+  const out = []; const m = def.mp; if (!(m > 0)) return out;
+  const passou = (alvo) => alvo - d <= m && alvo - d > 0 && (antes == null || alvo - antes > m);
+  const novo = (k) => !feitos.has(k) && !!feitos.add(k);
+  // ao ligar já dentro dos 500 m diz os metros que faltam mesmo
+  const falta = (alvo) => txtMetros(antes == null ? Math.max(10, Math.round((alvo - d) / 10) * 10) : m);
+  const prox = rota.pts.find((p) => p.par && p.d > d + 30);
+  if (prox && passou(prox.d) && novo('pe' + prox.d)) out.push({tipo: 'est', rot: 'Estação', m: falta(prox.d), txt: prox.nome});
+  for (let i = 1; i < vels.length; i++) { const b = vels[i]; if (b.v < vels[i - 1].v && passou(b.d0) && novo('pv' + Math.round(b.d0) + '|' + b.v)) out.push({tipo: 'afr', rot: b.mot === 'prov' ? 'Afrouxamento provisório' : 'Afrouxamento', m: falta(b.d0), txt: b.v + ' km/h'}); }
+  return out;
+}
+// mostra os avisos por cima do ecrã; fecha com um toque ou sozinho
+let GPS_POP = null, GPS_POPT = 0;
+function gpsFecharPop() { clearTimeout(GPS_POPT); if (GPS_POP) GPS_POP.remove(); GPS_POP = null; }
+function gpsMostrarPop(lista, seg) {
+  gpsFecharPop();
+  GPS_POP = el('button', {type: 'button', className: 'gps-pop'}, ...lista.map((x) => el('span', {className: 'gps-pp ' + x.tipo}, el('small', {textContent: x.rot}), el('b', {textContent: x.m}), el('span', {textContent: x.txt}))), el('em', {textContent: 'Toca para fechar'}));
+  GPS_POP.setAttribute('aria-live', 'assertive'); GPS_POP.addEventListener('click', gpsFecharPop); document.body.append(GPS_POP); GPS_POPT = setTimeout(gpsFecharPop, seg * 1000);
+}
+
 // ---------- o ecrã ----------
 // paragens e horas de um comboio: da IP; se não responder, o horário guardado
 async function horasKm(c, data, soIp) {
@@ -197,7 +224,32 @@ async function horasKm(c, data, soIp) {
   return {ps: ordenarHoras(ps), fonte: 'guardado', atraso: null};
 }
 const irKm = (c, data) => { S.km = {c: String(c), data: data || hojeIso()}; irPara('km'); };
-$('b-km').addEventListener('click', () => { if (!S.perfil) return; try { fecharDefs(); } catch (e) { /* nada */ } if (window.ferAberta && window.ferAberta()) window.ferFechar(); irPara('km'); });
+// autorização da localização: pede-se logo ao abrir o Yard Alert; se for recusada, uma caixa diz como a ligar neste aparelho
+let GPS_LUGAR = null, GPS_RECUSA = false, GPS_PEDIDO = 0;
+const naAppAndroid = () => { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && (!C.getPlatform || C.getPlatform() === 'android')); };
+function gpsPedirLugar(depois, ja) {
+  if (!navigator.geolocation || (!ja && Date.now() - GPS_PEDIDO < 60000)) return; GPS_PEDIDO = Date.now();
+  navigator.geolocation.getCurrentPosition((g) => { GPS_LUGAR = {lat: g.coords.latitude, lon: g.coords.longitude, prec: g.coords.accuracy, t: Date.now()}; GPS_RECUSA = false; depois(); },
+    (x) => { if (x.code === 1) GPS_RECUSA = true; depois(); }, {enableHighAccuracy: true, maximumAge: 30000, timeout: 15000});
+}
+function gpsCaixaRecusa(depois) {
+  const passos = GPS_IOS ? ['Abre as Definições do iPhone.', 'Privacidade e segurança › Serviços de localização: liga.', 'Na lista, abre Sites do Safari (ou o browser que usas) e escolhe Ao usar a app, com Localização exata.', 'Volta aqui e carrega em Tentar outra vez.']
+    : ['Toca no símbolo ao lado do endereço h102.pt, em cima.', 'Permissões › Localização: Permitir.', 'Vê se a localização do telemóvel está ligada.', 'Volta aqui e carrega em Tentar outra vez.'];
+  const ol = el('ol'); const bts = el('div', {className: 'gps-rb'});
+  const bt = (t, faz, pri) => { const b = el('button', {type: 'button', className: 'btn' + (pri ? ' pri' : ''), textContent: t}); b.addEventListener('click', faz); return b; };
+  const tentar = (pri) => bt('Tentar outra vez', () => gpsPedirLugar(depois, true), pri);
+  const por = (ps, ...bs) => { ol.replaceChildren(...ps.map((t) => el('li', {textContent: t}))); bts.replaceChildren(...bs); };
+  if (!naAppAndroid()) por(passos, tentar(true));
+  else {
+    // a app só pode pedir a localização a partir da 1.4 (versionCode 5); as mais antigas não respondem ou dizem um número menor
+    const velha = () => por(['Precisas da versão 1.4 da app. Se a instalaste pela Play Store, atualiza lá; se foi pelo site, em h102.pt/aplicacoes.html.', 'Abre a app outra vez e aceita o pedido de localização.', 'Até lá, usa o Yard Alert em h102.pt no Chrome.']);
+    velha();
+    Promise.race([widgetNativo('info'), new Promise((ok) => setTimeout(ok, 3000))]).then((i) => {
+      if (Number(i && i.versionCode) >= 5) por(['Carrega em Abrir definições da app.', 'Permissões › Localização: Permitir durante a utilização da app, com Localização exata.', 'Volta aqui e carrega em Tentar outra vez.'], bt('Abrir definições da app', () => widgetNativo('abrirDefinicoes'), true), tentar(false));
+    });
+  }
+  return el('div', {className: 'gps-rec', hidden: !GPS_RECUSA}, el('b', {textContent: 'Falta autorizar a localização'}), el('p', {textContent: 'Sem ela o Yard Alert não sabe onde está o comboio.'}), ol, bts);
+}
 // abre com o comboio que já se estava a seguir; sem nenhum, escolhe-se pelo número ou pelos do serviço de hoje
 // as abas ficam todas na página, só escondidas: ver a marcha ou a TVM não para o GPS nem os avisos
 function vistaKm(v) {
@@ -220,16 +272,17 @@ function escolherComboio(v) {
   b.addEventListener('click', ir); txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') ir(); });
   const hoje = hojeIso(); const meu = S.dados.filter((r) => r.data === hoje && r.matricula === S.perfil.matricula);
   const cbs = [...new Set(meu.flatMap((r) => String(r.comboios || '').match(/\b\d{3,6}\b/g) || []))];
-  v.append(el('section', {className: 'card km-esc'}, el('h2', {textContent: 'Yard Alert'}),
+  const rec = gpsCaixaRecusa(() => { rec.hidden = !GPS_RECUSA; }); if (S.kmAba !== 'tvm' && S.kmAba !== 'marcha') gpsPedirLugar(() => { rec.hidden = !GPS_RECUSA; });
+  v.append(el('section', {className: 'card km-esc'}, el('h2', {textContent: 'Yard Alert'}), rec,
     el('p', {textContent: 'Escolhe o comboio. O GPS do telemóvel diz a próxima estação, os metros que faltam e avisa antes das mudanças de velocidade. Na Marcha vês as paragens e as horas.'}),
     el('div', {className: 'km-f'}, txt, b), msg,
     ...(cbs.length ? [el('h3', {textContent: 'Os teus comboios de hoje'}), el('div', {className: 'km-cbs'}, ...cbs.map((c) => { const x = el('button', {type: 'button', className: 'btn', textContent: c}); x.addEventListener('click', () => irKm(c)); return x; }))] : [])));
 }
 function vistaSeguir(v) {
-  const q = S.km; let def = gpsDef(), meus = gpsMeus();
+  const q = S.km; let def = {...gpsDef(), vmax: gpsMarcha(q.c)}, meus = gpsMeus();
   let rede = null, rota = null, vels = [], paragens = [], horario = null, fix = null, pos = null, antes = null, feitos = q.feitos || new Set(), seguir = null, trava = null, chaveVp = '', tExc = 0, erroGps = '', atrasoIP = null;
   const voltar = el('button', {className: 'btn', type: 'button', textContent: '‹ Outro comboio'}); const estado = el('span', {className: 'gps-est', textContent: 'GPS desligado'});
-  const cx = el('section', {className: 'card gps'}); const lista = el('section', {className: 'card'}); const ajustes = el('section', {className: 'card gps-aj'});
+  const cx = el('section', {className: 'card gps'}); const lista = el('section', {className: 'card gps-per'}); const ajustes = el('section', {className: 'card gps-aj'});
   voltar.addEventListener('click', () => { q.ligado = false; parar(); S.km = null; desenhar(); });
   v.append(el('div', {className: 'pcal-nav'}, voltar, estado), cx, ajustes, lista);
   cx.append(el('h2', {textContent: 'Yard Alert · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'A preparar o percurso…'})); lista.hidden = true;
@@ -251,27 +304,60 @@ function vistaSeguir(v) {
     e.onSel = el('select', {}, el('option', {value: '', textContent: 'Outra estação…'}), ...estacoes().map((p) => el('option', {value: String(p.d), textContent: p.nome}))); e.onSel.setAttribute('aria-label', 'Outra estação');
     e.onSel.addEventListener('change', () => { const p = e.onSel.value && estacoes().find((x) => String(x.d) === e.onSel.value); e.onSel.value = ''; if (p) { marcar(p); cx.scrollIntoView({block: 'start'}); } });
     e.onTx = el('b'); e.onde = el('div', {className: 'gps-onde'}, e.onTx, el('div', {className: 'gps-onl'}, e.onBt, e.onSel));
-    cx.replaceChildren(el('div', {className: 'nota', textContent: 'Yard Alert · Comboio ' + q.c}), e.conta, e.av, e.onde,
-      el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qH', '', 'Atraso agora'),
+    const tipo = el('select', {className: 'gps-tipo'}, el('option', {value: '0', textContent: 'Marcha T?'}), ...GPS_TIPOS.map((t) => el('option', {value: String(t), textContent: 'Marcha T' + t}))); tipo.setAttribute('aria-label', 'Tipo de marcha'); tipo.value = String(def.vmax); if (tipo.selectedIndex < 0) tipo.value = '0';
+    const verTipo = () => tipo.classList.toggle('falta', !def.vmax); verTipo();
+    tipo.addEventListener('change', () => { gpsGravaMarcha(q.c, Number(tipo.value)); def = {...def, vmax: Number(tipo.value)}; verTipo(); recalcular(); pintar(); });
+    let vista = 'q'; try { if (localStorage.getItem('gps-vista') === 't') vista = 't'; } catch (x) { /* sem memória */ }
+    const bQ = el('button', {type: 'button', className: 'btn', textContent: 'Quadrados'}), bT = el('button', {type: 'button', className: 'btn', textContent: 'Tabela'});
+    const troca = (x) => { vista = x; e.quad.hidden = x !== 'q'; e.tab.hidden = x !== 't'; bQ.setAttribute('aria-pressed', String(x === 'q')); bT.setAttribute('aria-pressed', String(x === 't')); try { localStorage.setItem('gps-vista', x); } catch (y) { /* sem memória */ } };
+    bQ.addEventListener('click', () => troca('q')); bT.addEventListener('click', () => troca('t'));
+    const cel = (k, rot) => { e[k] = el('b', {textContent: '—'}); return el('div', {}, el('small', {textContent: rot}), e[k]); };
+    e.tab = el('div', {className: 'gps-tab'}, el('div', {className: 'gps-tc'}, cel('tD', 'Distância'), cel('tS', 'Próxima vel.'), cel('tM', 'Vel. máx.'), cel('tV', 'km/h'), cel('tK', 'PK'), cel('tH', 'Hora')), e.tl = el('div', {className: 'gps-tl'}));
+    montarTabela();
+    cx.replaceChildren(el('div', {className: 'gps-cab'}, el('b', {textContent: 'Comboio ' + q.c}), tipo), el('div', {className: 'gps-vis'}, bQ, bT), e.rec = gpsCaixaRecusa(() => { erroGps = ''; pintar(); }), e.conta, e.av, e.onde,
+      e.tab, e.quad = el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qH', '', 'Atraso agora'),
         quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qK', '', 'Quilómetro (PK)'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
       e.prov, e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
+    troca(vista);
   }
   const txtMin = (m) => (m > 0 ? '+' : '−') + Math.abs(m) + ' min';
   const estacoes = () => rota.pts.filter((p) => p.par || !GPS_PONTO.test(p.nome));
   // a estação onde o comboio deve estar a esta hora: a última com a hora já passada (conta a hora prevista, com o atraso)
   function sugerida() {
+    // com a localização já autorizada, vale mais a estação mais perto do que a hora
+    if (GPS_LUGAR && Date.now() - GPS_LUGAR.t < 300000 && GPS_LUGAR.prec < 1500) { const p = projetar(rota, GPS_LUGAR.lat, GPS_LUGAR.lon, null); if (p && !p.longe) { e.sugGps = true; return estacoes().reduce((a, b) => (Math.abs(b.d - p.d) < Math.abs(a.d - p.d) ? b : a)); } }
+    e.sugGps = false;
     const ps = rota.pts.filter((p) => p.par); if (q.data !== hojeIso()) return ps[0]; const n = new Date(); const agora = n.getHours() * 60 + n.getMinutes();
     return ps.filter((p) => { const t = mmHora(p.par.real) ?? mmHora(p.par.prog); if (t == null) return false; let x = agora - t; if (x < -720) x += 1440; if (x > 720) x -= 1440; return x >= -1; }).pop() || ps[0];
   }
   function marcar(p) { if (seguir == null) comecar(); if (seguir == null) return; q.marca = p.d; fix = null; antes = null; pos = {d: p.d, fora: 0, marca: true}; e.av.hidden = true; pintar(); }
+  // parado numa paragem: nos últimos 5 segundos antes da hora de partida faz "pi" a cada segundo e à hora diz "Está na hora", baixinho
+  let paradoEm = null; const contou = new Set();
+  function contarHora(na, fim) {
+    paradoEm = seguir != null && na && na !== fim && na.par ? na : null; if (!paradoEm || !def.hora) return;
+    const s = segDe(na.par.prog); const k = na.d + '|' + na.par.prog; if (s == null || s < -6 || s > -2 || contou.has(k)) return; contou.add(k);
+    const falta = -s * 1000 - new Date().getMilliseconds(); const se = (f) => () => { if (vivo() && def.hora && paradoEm && paradoEm.d === na.d) f(); };
+    for (let i = 5; i > 0; i--) if (falta - i * 1000 >= -50) setTimeout(se(() => gpsApito(1, 1000, 0.15)), Math.max(0, falta - i * 1000));
+    setTimeout(se(() => { if (def.voz) gpsFalar('Está na hora', false, 0.6); else gpsApito(2, 1300, 0.15); }), falta);
+  }
+  // chegada ao destino: parado lá 10 segundos (ou 1 minuto sem GPS, já no fim da linha), desliga o GPS, os avisos e o ecrã sempre ligado
+  let noFim = 0;
+  function verChegada(d, k, na, fim, semSinal) {
+    const parado = k != null && k < 5; const la = !!fim && (na === fim || (d >= fim.d - 30 && (parado || semSinal || k == null))); if (!la) { noFim = 0; return; }
+    if (!noFim) noFim = Date.now(); if (Date.now() - noFim < (parado ? 10000 : 60000)) return;
+    noFim = 0; q.ligado = false; q.marca = null; paradoEm = null; parar(true); const h = new Date().toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit'});
+    erroGps = 'Chegaste a ' + fim.nome + ' às ' + h + '. O Yard Alert desligou-se sozinho.';
+    gpsMostrarPop([{tipo: 'fim', rot: 'Chegaste a', m: fim.nome, txt: 'Yard Alert desligado'}], 30);
+    if (def.voz) gpsFalar('Chegaste a ' + fim.nome + '. Yard Alert desligado'); setTimeout(() => { if (!S.km || !S.km.ligado) gpsLargarSom(); }, 8000);
+    setTimeout(pintar);
+  }
   function comecar() {
     if (!navigator.geolocation) { erroGps = 'Este telemóvel não dá a localização ao site.'; pintar(); return; }
     gpsPrepararSom(); if (def.voz && !q.ligado) gpsFalar('Avisos de voz ligados');   // dita logo no toque: liga a voz no iPhone e ouve-se se está a sair
-    erroGps = ''; antes = null; if (!q.ligado) feitos = new Set(); q.ligado = true; q.feitos = feitos; fix = null; pos = null;
+    erroGps = ''; antes = null; if (!q.ligado) { feitos = new Set(); q.medido = null; q.parado = null; } q.ligado = true; q.feitos = feitos; fix = null; pos = null;
     seguir = navigator.geolocation.watchPosition(novaPosicao, (x) => {
-      const naApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-      if (x.code === 1) { q.ligado = false; parar(); erroGps = naApp ? 'A app Android ainda não tem autorização para a localização. Por agora abre h102.pt no Chrome para usar isto.' : 'Falta autorizar a localização: nas definições do browser, permite a localização para este site e carrega em Começar.'; }
+      if (x.code === 1) { GPS_RECUSA = true; q.ligado = false; parar(); erroGps = 'Falta autorizar a localização: vê os passos em cima.'; cx.scrollIntoView({block: 'start'}); }
       else if (!fix) erroGps = 'Sem sinal de GPS. A tentar…';
       pintar();
     }, {enableHighAccuracy: true, maximumAge: 1000, timeout: 20000});
@@ -280,7 +366,7 @@ function vistaSeguir(v) {
   async function travar() { try { if (seguir != null && navigator.wakeLock && !document.hidden) trava = await navigator.wakeLock.request('screen'); } catch (x) { trava = null; } }
   const aoVoltar = () => { if (!document.hidden) { travar(); if (seguir != null) gpsPrepararSom(); } };
   document.addEventListener('visibilitychange', aoVoltar);
-  function parar() { if (seguir != null) navigator.geolocation.clearWatch(seguir); seguir = null; if (trava) { trava.release().catch(() => {}); trava = null; } if (!q.ligado || !document.querySelector('.gps-ir')) gpsLargarSom(); }
+  function parar(comVoz) { if (seguir != null) navigator.geolocation.clearWatch(seguir); seguir = null; if (trava) { trava.release().catch(() => {}); trava = null; } if (comVoz) return; gpsFecharPop(); if (!q.ligado || !document.querySelector('.gps-ir')) gpsLargarSom(); }
   function novaPosicao(g) {
     if (!vivo()) { parar(); return; }
     const c = g.coords; const t = Date.now(); let vel = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed : null; erroGps = '';
@@ -288,13 +374,14 @@ function vistaSeguir(v) {
     // posição muito má (dentro de um túnel ou de casa): fica a última boa
     // e enquanto o GPS só dá uma posição grosseira, fica a estação marcada à mão
     if ((c.accuracy > 500 && fix) || (c.accuracy > 300 && pos && pos.marca)) return;
-    const p = projetar(rota, c.latitude, c.longitude, pos && !pos.marca ? pos.d : null); if (!p) return;
+    GPS_RECUSA = false; const p = projetar(rota, c.latitude, c.longitude, pos && !pos.marca ? pos.d : null); if (!p) return;
     if (pos && pos.marca) antes = null; q.marca = null;   // já há GPS: a partir daqui manda ele
     if (vel == null && fix && pos && !pos.longe && t - fix.t > 800) vel = Math.min(70, Math.abs(p.d - pos.d) / ((t - fix.t) / 1000));
     fix = {t, vel, prec: c.accuracy}; pos = p; avancar(p.d);
   }
   function avancar(d) {
     if (pos.longe) { antes = null; pintar(); return; }
+    const pops = gpsPopups(rota, vels, def, antes, d, feitos); if (pops.length) gpsMostrarPop(pops, 8);
     const novos = gpsNovosAvisos(rota, vels, def, antes, d, feitos); antes = antes == null ? d : Math.max(antes, d);
     if (novos.length) gpsAvisar(def, novos.map((n) => n.t).join('. '), novos.some((n) => n.forte));
     pintar(); const naFaixa = novos.filter((n) => n.vel || e.conta.hidden);   // com a contagem à vista, o aviso da paragem só se ouve
@@ -303,12 +390,15 @@ function vistaSeguir(v) {
     if (def.excesso && at && k != null && k > at.v + 3 && Date.now() - tExc > 15000) { tExc = Date.now(); gpsAvisar(def, 'Atenção à velocidade, máxima ' + at.v, true); }
   }
   const mmHora = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
-  // diferença para o horário neste ponto, em minutos (+ atrasado)
+  // segundos entre agora e uma hora do horário (+ atrasado), e o texto "+1:05"
+  const segDe = (prog) => { const t = mmHora(prog); if (t == null) return null; const n = new Date(); let x = n.getHours() * 3600 + n.getMinutes() * 60 + n.getSeconds() - t * 60; if (x < -43200) x += 86400; if (x > 43200) x -= 86400; return Math.abs(x) > 10800 ? null : x; };
+  const txtSeg = (s) => (s === 0 ? 'A horas' : (s > 0 ? '+' : '−') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.abs(s) % 60).padStart(2, '0'));
+  // diferença para o horário neste ponto, em segundos (+ atrasado)
   function diferenca(d) {
     const ps = rota.pts.filter((p) => p.par && mmHora(p.par.prog) != null); const i = ps.findIndex((p) => p.d > d); if (i <= 0) return null;
     const a = ps[i - 1], b = ps[i]; const ta = mmHora(a.par.prog); const dt = (mmHora(b.par.prog) - ta + 1440) % 1440; const n = new Date();
     let x = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60 - (ta + dt * (d - a.d) / (b.d - a.d)); if (x < -720) x += 1440; if (x > 720) x -= 1440;
-    return Math.abs(x) > 180 ? null : Math.round(x);
+    return Math.abs(x) > 180 ? null : Math.round(x * 60);
   }
   function pintar() {
     if (!e.ir) return;
@@ -331,8 +421,9 @@ function vistaSeguir(v) {
     const prox = ok ? ps.find((p) => p.d > (na ? na.d : d + 30)) : ps[1] || null; const ult = na || (ok ? ps.filter((p) => p.d <= d + 30).pop() : null) || ps[0];
     por(e.qA, ult ? ult.nome : '—', horaDe(ult), na ? 'Parado em' : !ok || (ult && ult.d > d + 30) ? 'Partida' : 'Última paragem'); e.qA.q.classList.toggle('aqui', !!na);
     por(e.qP, prox ? prox.nome : 'Fim do percurso', horaDe(prox));
+    e.rec.hidden = !GPS_RECUSA || liga;
     e.onde.hidden = !!(ok && !marca) || !!(liga && pos && pos.longe);
-    if (!e.onde.hidden) { e.sug = sugerida(); e.onBt.hidden = marca; e.onBt.textContent = 'Estou em ' + e.sug.nome; e.onTx.textContent = marca ? 'Marcaste ' + na.nome + '. Quando o GPS apanhar, passa a mandar ele.' : liga ? 'O GPS ainda está à procura. Onde estás?' : 'Já vais a meio? Diz onde estás e o ecrã arranca logo.'; e.onSel.options[0].textContent = marca ? 'Mudar de estação…' : 'Outra estação…'; }
+    if (!e.onde.hidden) { e.sug = sugerida(); e.onBt.hidden = marca; e.onBt.textContent = 'Estou em ' + e.sug.nome; e.onTx.textContent = marca ? 'Marcaste ' + na.nome + '. Quando o GPS apanhar, passa a mandar ele.' : liga ? 'O GPS ainda está à procura. Onde estás?' : e.sugGps ? 'Pelo GPS estás perto de ' + e.sug.nome + '. Carrega em Começar.' : 'Já vais a meio? Diz onde estás e o ecrã arranca logo.'; e.onSel.options[0].textContent = marca ? 'Mudar de estação…' : 'Outra estação…'; }
     const falta = ok && prox ? prox.d - d : null; const min = falta != null && k >= 20 ? Math.max(1, Math.round(falta / 60 / fix.vel)) : null;
     por(e.qF, falta != null ? txtMetros(falta) : ok ? 'Chegaste' : prox ? txtMetros(prox.d - ps[0].d) : '—', min != null && min < 100 ? 'cerca de ' + min + ' min' : '');
     // perto da paragem: 1500, 1400, 1300… e nos últimos 100 metros de 10 em 10
@@ -341,11 +432,15 @@ function vistaSeguir(v) {
     const p = rota ? pkEm(rota, d) : null; por(e.qK, p ? txtPk(p.pk) : '—', p ? p.n : '');
     const at = ok ? vels.find((y) => d >= y.d0 && d < y.d1) : null; const s = at ? vels.find((y) => y.d0 >= at.d1 - 2 && y.v !== at.v) : null;
     por(e.qV, k == null ? '—' : String(k)); e.qV.q.classList.toggle('mal', !!(at && k != null && k > at.v + 3));
-    por(e.qM, at ? String(at.v) : '—', ok && !vels.length ? 'sem tabela neste percurso' : at && at.mot === 'prov' ? 'provisória' : '');
-    por(e.qS, s ? String(s.v) : '—', s ? (s.mot === 'prov' ? 'provisória, a ' : 'daqui a ') + txtMetros(s.d0 - d) : at ? 'igual até ao fim' : ''); e.qS.q.classList.toggle('desce', !!(s && s.v < at.v));
-    // atraso: manda o da IP; o do GPS é a conta entre a posição e o horário, e só aparece por baixo (ou sozinho, se a IP não disser nada)
-    const df = ok && !marca ? diferenca(d) : null; const txDf = df == null ? '' : df === 0 ? 'a horas' : txtMin(df); const daIP = horario === 'ip' && atrasoIP != null;
-    por(e.qH, daIP ? (atrasoIP === 0 ? 'A horas' : txtMin(atrasoIP)) : df == null ? '—' : df === 0 ? 'A horas' : txtMin(df), daIP ? 'dados da IP' + (txDf ? ' · pelo GPS ' + txDf : '') : df != null ? 'pelo GPS, mais ou menos' : 'a IP ainda não diz'); const at0 = daIP ? atrasoIP : df; e.qH.q.classList.toggle('tarde', at0 > 0); e.qH.q.classList.toggle('bem', at0 != null && at0 <= 0);
+    por(e.qM, at ? String(at.v) : '—', ok && !vels.length ? 'sem tabela neste percurso' : at && at.mot === 'prov' ? 'provisória' : at && def.vmax && at.v === def.vmax ? 'marcha T' + def.vmax : '');
+    por(e.qS, s ? String(s.v) : '—', s ? (s.mot === 'prov' ? 'provisória, a ' : 'daqui a ') + txtMetros(s.d0 - d) : at ? 'igual até ao fim' : ''); e.qS.q.classList.toggle('verm', !!s);
+    contarHora(na, fim); if (ok && !marca) verChegada(d, k, na, fim, semSinal); else noFim = 0;
+    // atraso com segundos: medido à saída da última paragem; se ainda não houve nenhuma, a conta entre a posição e o horário. A IP só dá minutos.
+    if (ok && !marca) { if (na) q.parado = {d: na.d, nome: na.nome, prog: na.par && na.par.prog}; else if (q.parado && k >= 5) { const x = segDe(q.parado.prog); if (x != null && Math.abs(d - q.parado.d) < 1000) q.medido = {d: q.parado.d, nome: q.parado.nome, s: x}; q.parado = null; } }
+    const daIP = horario === 'ip' && atrasoIP != null; const aqui = ok && !marca && na && na.par ? segDe(na.par.prog) : null; const med = q.medido && ok && !marca && ult && q.medido.d === ult.d ? q.medido : null;
+    const df = !ok || marca ? null : na ? (aqui == null ? null : Math.max(0, aqui)) : med ? med.s : diferenca(d);
+    por(e.qH, df != null ? txtSeg(df) : daIP ? (atrasoIP === 0 ? 'A horas' : txtMin(atrasoIP)) : '—', [df == null ? (daIP ? 'dados da IP' : 'a IP ainda não diz') : na ? 'parado, a contar' : med ? 'à saída de ' + med.nome : 'pelo GPS, aproximado', df != null && daIP ? el('span', {textContent: 'IP: ' + (atrasoIP === 0 ? 'a horas' : txtMin(atrasoIP))}) : '']);
+    const at0 = df != null ? df : daIP ? atrasoIP * 60 : null; e.qH.q.classList.toggle('tarde', at0 >= 60); e.qH.q.classList.toggle('bem', at0 != null && at0 < 60);
     // estação que se passa sem parar, antes da próxima paragem
     const ps1 = ok && prox ? rota.pts.find((y) => y.d > d + 30 && !GPS_PONTO.test(y.nome)) : null; const passa = ps1 && ps1.d < prox.d - 30 ? ps1 : null;
     por(e.qE, passa ? passa.nome : '—', passa ? 'a ' + txtMetros(passa.d - d) + ', sem parar' : ok ? 'nenhuma antes da paragem' : '');
@@ -355,6 +450,27 @@ function vistaSeguir(v) {
     e.msg.textContent = erroGps || (liga && pos && pos.longe ? 'Estás a ' + txtMetros(pos.fora) + ' do percurso deste comboio. Começa a contar quando estiveres na linha.' : !rota ? '' : rota.faltam.length ? 'Sem posição para: ' + rota.faltam.join(', ') + '.' : '') || (liga && def.voz ? GPS_VOZ_ERRO : '');
     e.msg.hidden = !e.msg.textContent;
     pintarLista(ok ? d : null);
+    // vista em tabela
+    e.tD.textContent = s ? txtMetros(s.d0 - d) : '—'; e.tS.textContent = s ? String(s.v) : '—'; e.tS.className = s ? 'verm' : ''; e.tM.textContent = at ? String(at.v) : def.vmax ? String(def.vmax) : '—'; e.tV.textContent = k == null ? '—' : String(k); e.tV.className = at && k != null && k > at.v + 3 ? 'mal' : '';
+    e.tK.textContent = p ? txtPk(p.pk) : '—'; e.tH.textContent = new Date().toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+    pintarTabela(ok ? d : null, prox, na, ult, passa);
+  }
+  // tabela do percurso: PK, estação, hora a cumprir, hora da IP e, por baixo, o que há a dizer (paragem a tantos metros, atraso, passagem)
+  let linhasT = [];
+  function montarTabela() {
+    const fila = (p) => { const x = p.par, k = pkEm(rota, p.d), obs = el('span', {className: 'o'}); const a = x ? mmHora(x.prog) : null, b = x ? mmHora(x.real) : null; let m = a == null || b == null ? null : b - a; if (m < -720) m += 1440; if (m > 720) m -= 1440;
+      const l = el('div', {className: 'gps-tr' + (x ? '' : ' passa')}, el('span', {className: 'k', textContent: k ? txtPk(k.pk) : ''}), el('span', {className: 'n', textContent: p.nome}), el('span', {className: 'h', textContent: x ? x.prog || '—' : ''}), el('span', {className: 'r' + (m > 0 ? ' mais' : ''), textContent: x && x.real ? x.real : ''}), obs);
+      return {p, l, obs, m}; };
+    linhasT = estacoes().map(fila);
+    e.tl.replaceChildren(el('div', {className: 'gps-tr cab'}, el('span', {className: 'k', textContent: 'PK'}), el('span', {className: 'n', textContent: 'Estação'}), el('span', {className: 'h', textContent: 'Hora'}), el('span', {className: 'r', textContent: 'IP'}), el('span', {className: 'o', textContent: 'Observações'})), ...linhasT.map((x) => x.l));
+  }
+  function pintarTabela(d, prox, na, ult, passa) {
+    for (const {p, l, obs, m} of linhasT) {
+      const foi = d != null && p.d <= d + 30 && p !== na; const seg = d != null && p === prox;
+      l.hidden = foi && p.d < ult.d; l.classList.toggle('foi', foi); l.classList.toggle('seg', seg); l.classList.toggle('aqui', p === na);
+      const dif = m == null ? '' : m === 0 ? 'a horas' : txtMin(m);
+      obs.textContent = p === na ? 'Parado aqui' + (dif ? ' · ' + dif : '') : seg ? 'Paragem a ' + txtMetros(p.d - d) + (dif ? ' · ' + dif : '') : d != null && p === passa ? 'Passas a ' + txtMetros(p.d - d) : foi && p === ult ? (q.medido && q.medido.d === p.d ? txtSeg(q.medido.s) : dif) : '';
+    }
   }
   let linhasP = [];
   function montarLista() {
@@ -375,7 +491,7 @@ function vistaSeguir(v) {
     vels = rota && rede ? velocidadesRota(rede, rota, def, meus, vpAtivas()) : [];
   }
   function montarAjustes() {
-    const grava = () => { gpsGravaDef(def); recalcular(); pintar(); };
+    const grava = () => { gpsGravaDef({...def, vmax: gpsDef().vmax}); recalcular(); pintar(); };
     const escolha = (rot, k, ops) => { const s = el('select', {}, ...ops.map(([val, n]) => el('option', {value: String(val), textContent: n}))); if (!ops.some((o) => o[0] === def[k])) s.append(el('option', {value: String(def[k]), textContent: String(def[k])})); s.value = String(def[k]); s.addEventListener('change', () => { def = {...def, [k]: Number(s.value)}; grava(); }); return el('label', {className: 'gps-l'}, el('span', {textContent: rot}), s); };
     const liga = (rot, k) => { const i = el('input', {type: 'checkbox', checked: def[k]}); i.addEventListener('change', () => { def = {...def, [k]: i.checked}; grava(); }); return el('label', {className: 'gps-l'}, el('span', {textContent: rot}), i); };
     const ms = [[0, 'Não avisar'], ...[100, 200, 300, 500, 800, 1000, 1500, 2000, 3000, 5000].map((m) => [m, txtMetros(m)])];
@@ -393,9 +509,11 @@ function vistaSeguir(v) {
     const ouvir = el('button', {type: 'button', className: 'btn', textContent: 'Ouvir um exemplo'}); ouvir.addEventListener('click', () => { gpsPrepararSom(); gpsAvisar(def, 'Faltam 500 metros para os 80 quilómetros por hora', true); });
     const det = el('details', {open: aberto.dono}, el('summary', {textContent: 'Avisos e velocidades'}),
       el('h3', {textContent: 'Antes de cada paragem'}), escolha('1.º aviso', 'm1', ms), escolha('2.º aviso', 'm2', ms), escolha('3.º aviso', 'm3', ms),
-      el('h3', {textContent: 'Velocidade'}), escolha('1.º aviso antes de mudar', 'mv', ms), escolha('2.º aviso antes de mudar', 'mv2', ms), escolha('Máxima do meu comboio', 'vmax', [[0, 'Sem limite'], ...[30, 50, 60, 80, 90, 100, 120, 140, 160, 200, 220].map((x) => [x, x + ' km/h'])]),
+      el('h3', {textContent: 'Velocidade'}), escolha('1.º aviso antes de mudar', 'mv', ms), escolha('2.º aviso antes de mudar', 'mv2', ms),
+      el('h3', {textContent: 'Pop-up no ecrã'}), escolha('Antes da estação e do afrouxamento', 'mp', ms.map(([m, n]) => [m, m ? n : 'Não mostrar'])),
+     
       liga('É pendular', 'pendular'), liga('Avisar também quando sobe', 'sobe'), liga('Avisar se for acima da máxima', 'excesso'),
-      el('h3', {textContent: 'Como avisa'}), liga('Voz (diz o aviso)', 'voz'), ouvir, liga('Som', 'som'), liga('Vibração', 'vibra'),
+      el('h3', {textContent: 'Como avisa'}), liga('Voz (diz o aviso)', 'voz'), ouvir, liga('Som', 'som'), liga('Vibração', 'vibra'), liga('Contar os 5 segundos antes da partida', 'hora'),
       el('h3', {textContent: 'Só para mim'}), ...os, ...(linhas.length ? [el('div', {className: 'gps-novo'}, sL, iI, iF, iV, mais), msg] : []),
       el('p', {className: 'nota', textContent: 'Ficam só neste telemóvel. Para partilhar com todos, usa a aba TVM. Se houver duas velocidades no mesmo sítio, conta a mais baixa.'}));
     det.addEventListener('toggle', () => { aberto.dono = det.open; });
@@ -410,7 +528,7 @@ function vistaSeguir(v) {
     if (!rd || !ps || ps.length < 2) { cx.replaceChildren(el('h2', {textContent: 'Yard Alert · Comboio ' + q.c}), el('p', {className: 'nota', textContent: !rd ? 'Não consegui ir buscar as linhas. Vê se tens rede e tenta outra vez.' : 'A IP não tem as paragens deste comboio neste dia.'})); return; }
     rede = rd; paragens = ps; rota = montarRota(rede, paragens);
     if (rota.pts.filter((p) => p.lat != null).length < 2) { cx.replaceChildren(el('h2', {textContent: 'Yard Alert · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'Não consegui pôr as estações deste comboio na linha.'})); return; }
-    recalcular(); montarEcra(); montarLista(); montarAjustes(); pintar();
+    recalcular(); montarEcra(); montarLista(); montarAjustes(); pintar(); if (!q.ligado) gpsPedirLugar(() => { if (vivo()) pintar(); });
     if (q.ligado) { const m = q.marca == null ? null : estacoes().find((p) => p.d === q.marca); if (m) marcar(m); else comecar(); }   // o site redesenhou-se a meio da viagem: continua sozinho
   })();
   // a cada segundo: se o GPS falhar (túnel), continua com a última velocidade até 3 minutos; a cada 30 s, horas novas da IP
@@ -421,7 +539,7 @@ function vistaSeguir(v) {
     if (rota && vpChave() !== chaveVp) recalcular();
     if (e.ir) pintar();
     if (conta % (VP.semRede ? 60 : 300) === 0) vpLer();
-    if (++conta % 30 === 0 && rota && !document.hidden) { const ps = await horas(); if (!vivo() || !ps || ps.length !== paragens.length || horario !== 'ip') return; paragens = ps; rota.pts.forEach((p) => { if (p.par) p.par = ps[p.i]; }); montarLista(); pintar(); }
+    if (++conta % 30 === 0 && rota && !document.hidden) { const ps = await horas(); if (!vivo() || !ps || ps.length !== paragens.length || horario !== 'ip') return; paragens = ps; rota.pts.forEach((p) => { if (p.par) p.par = ps[p.i]; }); montarLista(); montarTabela(); pintar(); }
   }, 1000);
 }
 
