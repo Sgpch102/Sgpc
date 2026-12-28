@@ -84,8 +84,9 @@ const H102 = (() => {
       else if (r.rot === 'D') { tipo = 'Descanso'; cod = 'D'; }
       else { tipo = 'Escalado'; cod = r.rot; rotef = r.rot; }
       const dig = /^\d+$/.test(rotef);
-      // trocou para uma rotação que começa com o fim da véspera (ex.: a 12, 00:00–00:34): se ontem não a fez, esse bocado não é dele
-      const soHoje = tipo === 'Trocado' && !!vespera && acabouNaVespera(vespera.get(r.mat));
+      // rotação que começa com o fim da véspera (ex.: a 12, 00:00–00:34): se ontem não a fez, esse bocado não é dele,
+      // quer tenha trocado hoje, quer faça a sua rotação depois de ontem ter feito outra ou estado ausente
+      const soHoje = (tipo === 'Trocado' || tipo === 'Escalado') && !!vespera && acabouNaVespera(vespera.get(r.mat));
       const base = () => { const l = service(rotef, diaIso); return soHoje && l.some((x) => x.ap_hora) ? l.slice(l.findIndex((x) => x.ap_hora)) : l; };
       // fim da véspera + serviço de hoje já alterado (ROT. 74^ com PT próprio): o PT do H102 substitui a rotação base, não se soma
       // só fim da véspera ("<-59" com PT, sem outra rotação): também só conta o PT do H102, a rotação base não se junta
@@ -206,7 +207,12 @@ const H102 = (() => {
     const pre = iF !== null ? toks.slice(0, iF) : toks;
     if (pre.some((t) => t.startsWith('Resv') || t.startsWith('Reserva')) && iF !== null) {
       if (firstEv === false || firstEv === null || S === null) resOk = false;
-      else { let f = firstEv; if (f < S) f += 1440; res += Math.max(0, f - S - (pre.includes('(TR)') ? 50 : 0)); }
+      else {
+        let f = firstEv; if (f < S) f += 1440;
+        // pelo horário atual o comboio já partiu antes de o serviço começar (ex.: o 121 passou das 09:51 para as 08:46): não se sabe a reserva
+        if (E !== null && f - S > (((E - S) % 1440 + 1440) % 1440 || 1440)) resOk = false;
+        else res += Math.max(0, f - S - (pre.includes('(TR)') ? 50 : 0));
+      }
     }
     if (iL !== null) {
       const post = toks.slice(iL + 1).filter((t) => !/^(ET|RG)\d/.test(t));

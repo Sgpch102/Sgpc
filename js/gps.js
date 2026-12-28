@@ -223,8 +223,8 @@ function vistaSeguir(v) {
     e.onSel.addEventListener('change', () => { const p = e.onSel.value && estacoes().find((x) => String(x.d) === e.onSel.value); e.onSel.value = ''; if (p) { marcar(p); cx.scrollIntoView({block: 'start'}); } });
     e.onTx = el('b'); e.onde = el('div', {className: 'gps-onde'}, e.onTx, el('div', {className: 'gps-onl'}, e.onBt, e.onSel));
     cx.replaceChildren(el('div', {className: 'nota', textContent: 'Yard Alert · Comboio ' + q.c}), e.conta, e.av, e.onde,
-      el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qK', '', 'Quilómetro (PK)'),
-        quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qH', '', 'Atraso'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
+      el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qH', '', 'Atraso agora'),
+        quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qK', '', 'Quilómetro (PK)'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
       e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
   }
@@ -291,11 +291,11 @@ function vistaSeguir(v) {
     const k = liga && fix && fix.vel != null ? Math.round(fix.vel * 3.6) : null;
     const ok = !!(liga && pos && !pos.longe && rota); const d = ok ? pos.d : 0;
     const ps = rota ? rota.pts.filter((p) => p.par) : []; const fim = ps[ps.length - 1]; 
-    // hora do horário, hora da IP e quantos minutos vai de diferença
+    // em grande a hora a cumprir (a do horário); ao lado a que a IP dá e a diferença em minutos
     const horaDe = (p) => {
       if (!p || !p.par || !(p.par.prog || p.par.real)) return '';
       const a = mmHora(p.par.prog), b = mmHora(p.par.real); let m = a == null || b == null ? null : b - a; if (m < -720) m += 1440; if (m > 720) m -= 1440;
-      return el('span', {className: 'gps-hs'}, p.par.prog ? el('span', {className: m ? 'antes' : 'h', textContent: p.par.prog}) : '', m || !p.par.prog ? el('span', {className: 'h', textContent: p.par.real}) : '', m == null ? '' : el('em', {className: m > 0 ? 'mais' : 'bem', textContent: m === 0 ? 'a horas' : txtMin(m)}));
+      return el('span', {className: 'gps-hs'}, p.par.prog ? el('span', {className: 'h', textContent: p.par.prog}) : '', m || !p.par.prog ? el('span', {className: 'ip', textContent: 'IP ' + p.par.real}) : '', m == null ? '' : el('em', {className: m > 0 ? 'mais' : 'bem', textContent: m === 0 ? 'a horas' : txtMin(m)}));
     };
     // parado numa estação: a próxima paragem é a que vem depois dela, mesmo que ainda faltem uns metros para o meio do cais
     const na = marca ? rota.pts.find((p) => p.d === d) : ok && k != null && k < 5 ? ps.find((p) => Math.abs(p.d - d) <= 150) : null;
