@@ -39,65 +39,20 @@ const ATR_INICIO = '2026-12-18';
 const ATR = new Map();          // 'AAAA-MM-DD|comboio' -> paragens [[estação, prevista, real, passou], ...]
 const ATR_PEDIDOS = new Set();  // chaves já pedidas (com ou sem dados)
 const normAtr = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-// troços de comboio de um serviço, por parte (PT 1, PT 2 ou partes separadas por " ; "): [[{n, de, ate, ss}], ...]
-function trocosServico(texto, loc) {
-  loc = loc || '';
-  return String(texto || '').split(/\s;\s|PT\s*\d+\s*\[[^\]]*\]\s*=/).map((x) => x.trim()).filter(Boolean).map((parte) => {
-    const segs = [];
-    for (const t0 of parte.split('-')) {
-      const t = t0.trim();
-      let m = /^(?:Taxi|Táxi) s\/s ([A-Z]{3})/i.exec(t); if (m) { loc = m[1].toUpperCase(); continue; }
-      m = /^Segue a ([A-Z]{3})/.exec(t); if (m) { loc = m[1]; continue; }
-      m = /^(\d{3,6})(s\/s)?(?:\s+([A-Z]{3}))?\s*$/.exec(t);   // conduz (ou viaja s/s, sem conduzir) o comboio até à estação X
-      if (m) { segs.push({n: m[1], de: loc, ate: m[3] || null, ss: !!m[2]}); if (m[3]) loc = m[3]; }
-    }
-    return segs;
-  });
-}
-// atraso (min) de um comboio numa estação (código H102); sem estação conhecida usa a primeira (partida) ou a última (chegada)
-function atrasoEm(ps, cod, chegada) {
-  const nome = normAtr(cod && H102.ST[cod]);
-  let p = nome ? (ps.find((q) => normAtr(q[0]) === nome) || ps.find((q) => { const e = normAtr(q[0]); return e && (e.startsWith(nome) || nome.startsWith(e)); })) : null;
-  if (!p) p = chegada ? ps[ps.length - 1] : ps[0];
-  if (!p || !p[3] || !p[2]) return null;
-  const m = (h) => { const x = /(\d{1,2}):(\d{2})/.exec(h || ''); return x ? +x[1] * 60 + +x[2] : null; };
-  const a = m(p[2]), b = m(p[1]); if (a == null || b == null) return null;
-  let d = a - b; if (d < -720) d += 1440; if (d > 720) d -= 1440; return d;
-}
-// efeito dos atrasos num dia de trabalho: minutos além do fim de cada parte, minutos a mais a conduzir
-function efeitoAtrasos(d, servico, ap) {
-  const partes = trocosServico(servico, ap); const out = {partes: [], cond: 0, lidos: 0, det: []};
-  if (d < ATR_INICIO) return out;
-  for (const segs of partes) {
-    let ult = 0;
-    segs.forEach((g, i) => {
-      const ps = ATR.get(d + '|' + g.n); if (!ps) { if (i === segs.length - 1) ult = 0; return; }
-      out.lidos += 1;
-      const a = atrasoEm(ps, g.de, false), b = atrasoEm(ps, g.ate, true);
-      if (!g.ss && a != null && b != null) out.cond += b - Math.max(0, a);
-      if (b != null && b > 0) out.det.push(g.n + ' +' + b + ' min');
-      if (i === segs.length - 1) ult = b != null ? Math.max(0, b) : 0;
-    });
-    out.partes.push(ult);
-  }
-  out.cond = Math.max(0, out.cond);
-  return out;
-}
-// vai buscar os atrasos guardados destes comboios entre duas datas (só os que ainda não foram pedidos); devolve true se chegou algo novo
-async function carregarAtrasos(de, ate, comboios) {
-  if (ate < ATR_INICIO || typeof sb === 'undefined' || !sb) return false;
-  if (de < ATR_INICIO) de = ATR_INICIO;
-  const falta = [...comboios].filter((c) => { for (let d = de; d <= ate; d = somaDias(d, 1)) if (!ATR_PEDIDOS.has(d + '|' + c)) return true; return false; });
-  if (!falta.length) return false;
+// vai buscar os atrasos guardados: por dia, só dos comboios que a pessoa fez nesse dia (Map dia -> Set de comboios) e que ainda não foram pedidos.
+// Devolve true se chegou algo novo
+async function carregarAtrasos(porDia) {
+  if (typeof sb === 'undefined' || !sb) return false;
+  const falta = [...porDia].filter(([d]) => d >= ATR_INICIO && d <= hojeIso()).map(([d, cs]) => [d, [...cs].filter((c) => /^\d{2,6}$/.test(c) && !ATR_PEDIDOS.has(d + '|' + c))]).filter((x) => x[1].length);
+  const lotes = []; for (let i = 0; i < falta.length; i += 20) lotes.push(falta.slice(i, i + 20));   // pedidos pequenos: a base de dados só devolve 1000 linhas de cada vez
   let novo = false;
-  for (let i = 0; i < falta.length; i += 150) {
-    const lote = falta.slice(i, i + 150);
-    const r = await sb.from('atrasos_comboios').select('data,comboio,paragens').gte('data', de).lte('data', ate).in('comboio', lote).not('paragens', 'is', null);
-    if (r.error) return novo;
-    for (const x of r.data || []) { if (Array.isArray(x.paragens) && x.paragens.length) { ATR.set(x.data + '|' + x.comboio, x.paragens); novo = true; } }
+  await Promise.all(lotes.map(async (lote) => {
+    const r = await sb.from('atrasos_comboios').select('data,comboio,paragens').not('paragens', 'is', null).or(lote.map(([d, cs]) => 'and(data.eq.' + d + ',comboio.in.(' + cs.join(',') + '))').join(','));
+    if (!r || r.error) return;
+    for (const x of r.data || []) { if (Array.isArray(x.paragens) && x.paragens.length) { ATR.set(x.data + '|' + x.comboio, x.paragens); ATR_REF.set(x.comboio, x.paragens); novo = true; } }
     // hoje ainda pode mudar: só fica marcado como pedido até ontem
-    for (const c of lote) for (let d = de; d <= ate && d < hojeIso(); d = somaDias(d, 1)) ATR_PEDIDOS.add(d + '|' + c);
-  }
+    for (const [d, cs] of lote) if (d < hojeIso()) cs.forEach((c) => ATR_PEDIDOS.add(d + '|' + c));
+  }));
   return novo;
 }
 const ORD_NOMES = {solteiro: 'Não casado', casado2: 'Casado, 2 titulares', casado1: 'Casado, 1 titular'};
@@ -134,6 +89,22 @@ function vistaOrdenado(v, meus) {
   // fora de Coimbra p.real é o serviço da rotação escolhida, visto noutra pessoa: a folga trabalhada dela não conta
   const folgaAlterada = (p) => (p.alterado && !p.sit || SIT_PBS.includes(p.sit)) && !ehDescanso(p) && eraFolga({...p, real: null});
   // um dia de trabalho, sempre no mesmo formato. O H102 manda, menos nos dias alterados à mão; sem H102 vale o que está no calendário (alterado ou previsto)
+  // serviço de um dia (o do H102 ou o do calendário), para contar a condução
+  const doCalendario = (p) => { const ps = (p.partes || []).filter((x) => x.ap_hora); return ps.length ? {servico: ps.map((x) => x.servico || '').join(' ; '), horario: ps.map((x) => x.ap_hora + '–' + fimParte(x)).join(' + '), ap_local: ps[0].ap_local || 'COB'} : null; };
+  const fimParte = (x) => { if (x.ret_hora) return x.ret_hora; const f = (toMin(x.ap_hora) + (x.pnt ? toMin(x.pnt) : 480)) % 1440; return String(Math.floor(f / 60)).padStart(2, '0') + ':' + String(f % 60).padStart(2, '0'); };
+  const linhaDe = (d) => {
+    if (ehBaixa(d) || (mat === S.perfil.matricula && S.troca && (S.troca.get(d) || {}).sit === 'Greve')) return null;
+    let r = porData.get(d), p = null;
+    if (mat === S.perfil.matricula && S.troca && S.troca.has(d)) { p = base && diaPrevisto(mat, d, base); r = p && !p.sit && p.real && p.real !== p.h102 ? p.real : null; }
+    if (r) return trab(r.tipo) ? r : null;
+    p = p || (base && diaPrevisto(mat, d, base)); return p && !p.sit && p.tipo !== 'SUPRA' ? doCalendario(p) : null;
+  };
+  // minutos a conduzir de um dia: {cond, mais, n, falta}. O que passa da meia-noite só conta uma vez, na véspera ou no próprio dia
+  const conducaoDe = (d, l, guardado) => {
+    if (REV || d < CDU_INICIO || !l) return {cond: guardado, mais: 0, n: null, falta: []};
+    const cedo = [...String(l.horario || '').matchAll(/(\d{1,2}):\d{2}[–-]/g)].some((x) => +x[1] < 6);
+    const c = conducaoDia(d, l, cedo ? linhaDe(somaDias(d, -1)) : null); if (c.falta.length) c.cond = Math.max(c.cond, guardado); return c;
+  };
   const diaOrd = (d) => {
     // dia de greve (marcado no calendário): não se trabalha nem se recebe o dia, vale mais do que o H102
     const tg = mat === S.perfil.matricula && S.troca && S.troca.get(d);
@@ -158,16 +129,17 @@ function vistaOrdenado(v, meus) {
       // atrasos dos comboios (desde ATR_INICIO): o fim de cada parte passa para mais tarde; o noturno conta nesse tempo a mais
       let atr = null;
       if (d >= ATR_INICIO && d <= hojeIso()) {
-        const e = efeitoAtrasos(d, r.servico, r.ap_local);
+        const e = efeitoAtrasos(d, r.servico, r.horario, r.ap_local);
         if (e.lidos) {
           const fimDe = (b) => b === '24:00' || b === '00:00' ? 1440 : toMin(b);
           const fins = e.partes.length === pares.length ? pares.map((x) => fimDe(x[2])) : [fimDe(ult)];
           const extras = e.partes.length === pares.length ? e.partes : [e.partes.reduce((a, b) => a + b, 0)];
           let mAtr = 0, nAtr = 0; extras.forEach((x, i) => { if (x > 0) { mAtr += x; nAtr += noite(fins[i] % 1440, (fins[i] + x) % 1440); } });
-          atr = {min: mAtr, nt: nAtr, cond: Math.round(e.cond), det: e.det};
+          atr = {min: mAtr, nt: nAtr, cond: 0, det: e.det};
         }
       }
-      return {data: d, fonte: 'H102', trab: true, conta, min: min, minBruto: min, cond: num(r.conducao_min), nt, pbs: (mat === S.perfil.matricula && S.troca && S.troca.has(d) ? pbsAlt : !!num(r.folga_trabalhada)) && !(continua && pares.length === 1 && min <= 120), fora: !!num(r.dormida_fora), ini: toMin(pares[0][1]), fim: ult === '24:00' || ult === '00:00' ? 1440 : toMin(ult), txt: r.horario, atr};
+      const cd = conducaoDe(d, r, num(r.conducao_min)); if (cd.mais) atr = {min: 0, nt: 0, det: [], ...atr, cond: cd.mais};
+      return {data: d, fonte: 'H102', trab: true, conta, min: min, minBruto: min, cond: cd.cond, cd, nt, pbs: (mat === S.perfil.matricula && S.troca && S.troca.has(d) ? pbsAlt : !!num(r.folga_trabalhada)) && !(continua && pares.length === 1 && min <= 120), fora: !!num(r.dormida_fora), ini: toMin(pares[0][1]), fim: ult === '24:00' || ult === '00:00' ? 1440 : toMin(ult), txt: r.horario, atr};
     }
     if (!base) return null;
     const p = diaPrevisto(mat, d, base); if (!p) return null;
@@ -184,19 +156,20 @@ function vistaOrdenado(v, meus) {
       min += dur; nt += noite(a, a + dur);
       for (const t of String(x.servico || '').split('-')) { const m = /^\s*(\d{3,5})(?: [A-Z]{3})?\s*$/.exec(t); if (m) cond += durComb(m[1]); }
     }
-    cond = Math.min(cond, min);
+    const lc = doCalendario(p), cd = conducaoDe(d, lc, Math.min(cond, min)); cond = cd.cond;
     const ult = [...ps].reverse().find((x) => x.ret_hora);
     // atrasos dos comboios também nos dias sem H102 (pelo serviço da escala), cada parte acaba à hora prevista
     let atr = null;
     if (d >= ATR_INICIO && d <= hojeIso()) {
-      const e = efeitoAtrasos(d, ps.map((x) => x.servico).join(' ; '), ps[0].ap_local || 'COB');
+      const e = efeitoAtrasos(d, lc.servico, lc.horario, lc.ap_local);
       if (e.lidos) {
         let mAtr = 0, nAtr = 0;
         e.partes.forEach((x, i) => { const q = ps[i]; if (!(x > 0) || !q) return; const a = toMin(q.ap_hora); const f = (a + (q.pnt ? toMin(q.pnt) : q.ret_hora ? (toMin(q.ret_hora) - a + 1440) % 1440 : 480)) % 1440; mAtr += x; nAtr += noite(f, (f + x) % 1440); });
-        atr = {min: mAtr, nt: nAtr, cond: Math.round(e.cond), det: e.det};
+        atr = {min: mAtr, nt: nAtr, cond: 0, det: e.det};
       }
     }
-    return {data: d, fonte, trab: true, conta: true, min, minBruto: min, cond, nt, pbs: pbsAlt, fora: !!p.rep, ini: toMin(ps[0].ap_hora), fim: ult ? toMin(ult.ret_hora) : null, txt: resumoDia(p), pos: p.pos, atr};
+    if (cd.mais) atr = {min: 0, nt: 0, det: [], ...atr, cond: cd.mais};
+    return {data: d, fonte, trab: true, conta: true, min, minBruto: min, cond, cd, nt, pbs: pbsAlt, fora: !!p.rep, ini: toMin(ps[0].ap_hora), fim: ult ? toMin(ult.ret_hora) : null, txt: resumoDia(p), pos: p.pos, atr};
   };
   // meses: do primeiro H102 (até 12 para trás) até 2 meses à frente
   const hoje = hojeIso(); const mHoje = hoje.slice(0, 7);
@@ -256,7 +229,7 @@ function vistaOrdenado(v, meus) {
       // atrasos dos comboios (estimativa): o tempo depois da hora de fim é trabalho suplementar (RH+75%, cl. 48.ª); revisores: entra nas horas além das 9 h
       REV ? null : ['Atrasos: tempo além do horário (' + pt(atrMin / 60) + ' h × ' + eur(R * 1.75) + ')', atrMin / 60 * R * 1.75, true, true, true],
       ['Atrasos: noturno a mais (' + pt(atrNt) + ' h × ' + eur(R * 0.25) + ')', atrNt * R * 0.25, true, false, true],
-      REV ? null : ['Atrasos: prémio de condução a mais (+' + Math.round(atrCond) + ' min a conduzir)', atrCond * (1 + P.kmPorMin) / 520 * R, true, false, true]
+      REV ? null : ['Prémio de condução: minutos a mais medidos (+' + Math.round(atrCond) + ' min a conduzir)', atrCond * (1 + P.kmPorMin) / 520 * R, true, false, true]
     ].filter(Boolean);
     const variaveis = itens.filter((x) => x[4]).reduce((s, x) => s + x[1], 0);
     if (semSub) return {variaveis};
@@ -308,10 +281,17 @@ function vistaOrdenado(v, meus) {
   v.append(el('section', {className: 'card'}, el('div', {className: 'pdet-top'}, el('h2', {textContent: 'Ordenado (estimativa)', style: 'margin:0'}), el('span', {className: 'pfonte-w'}, bDef)),
     el('p', {className: 'nota', textContent: 'Cada caixa é o mês em que recebes. O fixo é desse mês; as horas, prémios e repousos são do mês anterior. Conta pelo H102 quando existe, menos nos dias que alteraste à mão; sem H102 conta pelo teu calendário (com as tuas alterações). Desliza para ver meses anteriores e seguintes, sem fim.'}), form),
   tira, grande, meusDados);
+  // de onde vieram os minutos a conduzir de um dia
+  const FONTES = {ip: 'IP', gps: 'GPS', horario: 'horário'};
+  const txtConducao = (d) => {
+    if (!d.cd || !d.cd.n || !(d.cond > 0 || d.cd.falta.length)) return '';
+    const f = Object.keys(FONTES).filter((k) => d.cd.n[k]).map((k) => (Object.keys(FONTES).filter((y) => d.cd.n[y]).length > 1 ? d.cd.n[k] + ' ' : '') + FONTES[k]).join(', ');
+    return ' · a conduzir ' + hm(Math.round(d.cond + d.cd.mais)) + (f ? ' (' + f + ')' : '') + (d.cd.falta.length ? ' · sem horário: ' + [...new Set(d.cd.falta)].join(', ') : '');
+  };
   const linhaV = (a, b, c) => el('div', {className: 'pord-l' + (c ? ' ' + c : '')}, el('span', {textContent: a}), el('b', {textContent: b}));
   let memoP = null, curP = null; const memo = new Map();
   const calc = (P, k) => { const ch = JSON.stringify(P); if (ch !== memoP) { memo.clear(); memoP = ch; } if (!memo.has(k)) memo.set(k, calcMes(P, k)); return memo.get(k); };
-  let ocupado = true, antes = false;
+  let ocupado = true, antes = false, diasAbertos = false;   // a lista dos dias fica aberta quando chegam horas novas
   tira.addEventListener('scroll', () => {
     if (ocupado || !curP) return; const w = tira.clientWidth;
     if (tira.scrollLeft + w > tira.scrollWidth - w) { ocupado = true; for (let i = 0; i < 6; i++) pagos.push(mesMais(pagos[pagos.length - 1], 1)); mostra(curP); requestAnimationFrame(() => { ocupado = false; }); }
@@ -332,13 +312,13 @@ function vistaOrdenado(v, meus) {
     }));
     tira.scrollLeft = sl + (antes ? tira.scrollWidth - sw : 0); antes = false;
     const x = cont.find((c) => c.kPago === sel);
-    const dias = el('div', {className: 'pom-dias', hidden: true},
+    const dias = el('div', {className: 'pom-dias', hidden: !diasAbertos},
       ...x.ds.filter(Boolean).map((d) => el('div', {className: 'pom-d' + (d.trab ? '' : ' fol')},
         el('span', {className: 'pom-dd', textContent: fmtDia(d.data)}),
-        el('span', {className: 'pom-dt', textContent: String(d.txt || '').replace(/\s+/g, ' ') + (d.atr && (d.atr.min || d.atr.cond) ? ' · atraso: ' + (d.atr.min ? '+' + d.atr.min + ' min no fim' : '') + (d.atr.min && d.atr.cond ? ', ' : '') + (d.atr.cond && !REV ? '+' + d.atr.cond + ' min a conduzir' : '') + (d.atr.det.length ? ' (' + d.atr.det.join(', ') + ')' : '') : '')}),
+        el('span', {className: 'pom-dt', textContent: String(d.txt || '').replace(/\s+/g, ' ') + (d.atr && (d.atr.min || d.atr.cond) ? ' · atraso: ' + (d.atr.min ? '+' + d.atr.min + ' min no fim' : '') + (d.atr.min && d.atr.cond ? ', ' : '') + (d.atr.cond && !REV ? '+' + d.atr.cond + ' min a conduzir' : '') + (d.atr.det.length ? ' (' + d.atr.det.join(', ') + ')' : '') : '') + txtConducao(d)}),
         el('span', {className: 'pfonte ' + (d.fonte === 'H102' ? 'h102' : d.fonte === 'Alterado' ? 'alt' : 'prev'), textContent: d.fonte}))));
     const bDias = el('button', {type: 'button', className: 'pnotas', textContent: 'VER OS DIAS DE ' + MESES[+x.kT.slice(5) - 1].toUpperCase()});
-    bDias.addEventListener('click', () => { dias.hidden = !dias.hidden; });
+    bDias.addEventListener('click', () => { diasAbertos = dias.hidden; dias.hidden = !diasAbertos; });
     const ir = x.irs;
     grande.replaceChildren(
       el('div', {className: 'pom-cab'}, el('div', {}, el('div', {className: 'nota', textContent: 'Recebes em'}), el('h2', {textContent: nomeMes(x.kPago), style: 'margin:0'})),
@@ -372,6 +352,7 @@ function vistaOrdenado(v, meus) {
         linhaV('Líquido', eur(x.liquido), 'pord-sep pom-fim')),
       bDias, dias,
       x.kT >= ATR_INICIO.slice(0, 7) ? el('p', {className: 'nota', textContent: 'Atrasos dos comboios (IP): ' + (x.atr.lidos ? x.atr.lidos + ' dias com atrasos lidos' + (x.atr.dias ? ', ' + x.atr.dias + ' com tempo a mais' : ', nenhum com tempo a mais') : 'ainda sem atrasos lidos neste mês') + '. A IP não guarda histórico: só contam os dias desde ' + fmtDia(ATR_INICIO) + '. Conta o atraso do último comboio de cada parte do serviço como tempo além do horário (trabalho suplementar, +75%), o noturno nesse tempo e os minutos a mais a conduzir no prémio. É uma estimativa: o que vale é o registo da empresa.'}) : '',
+      !REV && x.kT >= CDU_INICIO.slice(0, 7) ? el('p', {className: 'nota', textContent: 'Minutos a conduzir: contam os da IP. Quando a IP não os dá, conta o GPS do Yard Alert neste telemóvel e, sem GPS, o horário do comboio. Cada minuto só conta uma vez.'}) : '',
       el('p', {className: 'nota', textContent: 'Dias de greve (marcados no calendário) contam 0: não há prémio, deslocação, transporte nem refeição e desconta-se o dia (8 h × valor-hora), no recibo do mês seguinte, como as variáveis. Baixa: os 3 primeiros dias de cada baixa descontam-se da mesma forma; do 4.º dia em diante mantém-se o vencimento fixo e só não há prémios e abonos desses dias. Não entram: acertos, outras faltas. As folgas trabalhadas contam como descanso trabalhado, também nos dias que alteraste à mão. Subsídio de Natal em novembro; de férias no mês antes do teu turno e as médias outra vez no mês das férias (o turno roda 5>1>8>4>9>6>2>7>3>10 de ano para ano); suplementar em dezembro; prémio anual em fevereiro (menos de 200 dias: 0 €; 200 a 220: 560 €; mais de 220: 630 €). IRS pelas tabelas de retenção de 2026 (Continente, Despacho 233-A/2026): descansos trabalhados e horas a mais retêm a metade da taxa efetiva do mês; subsídios retêm à parte, pela tabela sobre o próprio valor; em novembro de 2026 a retenção é metade. Segurança Social 11%.'}));
   };
   // campos das definições (iguais para todos)
@@ -418,10 +399,15 @@ function vistaOrdenado(v, meus) {
       el('p', {className: 'nota', textContent: 'Responde ao que for diferente para ti. A taxa de IRS sai das tabelas legais com estas respostas. Fica guardado só neste telemóvel.'}),
       el('div', {className: 'pmd-g'}, ...caixas.map((c) => c.caixa)));
     pinta(); mostra(P);
-    // atrasos guardados dos comboios dos meus serviços (desde ATR_INICIO): quando chegam, volta a contar
-    const hj = hojeIso(); const cbs = new Set(); let dAtr = null;
-    (mat === S.perfil.matricula ? meusCompletos() : meus).forEach((r) => { if (r.data < ATR_INICIO || r.data > hj) return; if (!dAtr || r.data < dAtr) dAtr = r.data; trocosServico(r.servico, r.ap_local).flat().forEach((g) => cbs.add(g.n)); String(r.comboios || '').split(',').forEach((c) => { c = c.trim(); if (/^\d{2,6}$/.test(c)) cbs.add(c); }); });
-    if (dAtr && cbs.size) carregarAtrasos(dAtr, hj, cbs).then((novo) => { if (novo && curP && v.isConnected) { cache.clear(); memo.clear(); memoP = null; mostra(curP); } }).catch(() => {});
+    // atrasos guardados dos comboios dos meus serviços (desde ATR_INICIO), horas do GPS e horários em falta: quando chegam, volta a contar
+    const hj = hojeIso(); const porDia = new Map(); const mais = (d, n) => { if (!porDia.has(d)) porDia.set(d, new Set()); porDia.get(d).add(n); };
+    // o que passa da meia-noite lê-se no dia em que o comboio partiu: pede-se também a véspera
+    (mat === S.perfil.matricula ? meusCompletos() : meus).forEach((r) => { if (r.data < ATR_INICIO || r.data > hj) return; partesConducao(r.servico, r.horario, r.ap_local).forEach((x) => x.segs.forEach((g) => { mais(r.data, g.n); if (x.ini != null && x.ini < 360) mais(somaDias(r.data, -1), g.n); })); });
+    const refaz = () => { if (curP && v.isConnected) { cache.clear(); memo.clear(); memoP = null; mostra(curP); } };
+    (async () => {
+      const novo = await Promise.all([carregarAtrasos(porDia).catch(() => false), lerGpsTempos()]); if (novo.some(Boolean)) refaz();
+      if (await carregarHorarios().catch(() => false)) refaz();
+    })();
     requestAnimationFrame(() => { const on = tira.querySelector('.on'); if (on) tira.scrollLeft = on.offsetLeft - tira.offsetLeft - tira.clientWidth / 2 + on.clientWidth / 2; requestAnimationFrame(() => { ocupado = false; }); });
   });
 }
