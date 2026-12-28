@@ -187,7 +187,7 @@ function gpsNovosAvisos(rota, vels, def, antes, d, feitos) {
     const a = vels[i - 1], b = vels[i]; if (b.v === a.v || (b.v > a.v && !def.sobe)) continue;
     const m = vs.find((x) => passou(b.d0, x)); const k = 'v' + Math.round(b.d0) + '|' + b.v + '|' + m; if (!m || feitos.has(k)) continue; feitos.add(k);
     const falta = antes == null ? Math.round((b.d0 - d) / 50) * 50 : m;
-    if (falta > 0) out.push({t: 'Faltam ' + falaMetros(falta) + ' para os ' + b.v + ' quilómetros por hora' + (b.mot === 'prov' ? ', velocidade provisória' : ''), c: 'Faltam ' + txtMetros(falta) + ' para os ' + b.v + ' km/h' + (b.mot === 'prov' ? ' (provisória)' : ''), vel: true, forte: b.v < a.v});
+    if (falta > 0) out.push({t: 'Faltam ' + falaMetros(falta) + ' para os ' + b.v + ' quilómetros por hora' + (b.mot === 'prov' ? ', velocidade provisória' : ''), c: 'Faltam ' + txtMetros(falta) + ' para os ' + b.v + ' km/h' + (b.mot === 'prov' ? ' (provisória)' : ''), vel: true, m: falta, forte: b.v < a.v});
   }
   return out;
 }
@@ -387,7 +387,7 @@ function vistaSeguir(v) {
     const pops = gpsPopups(rota, vels, def, antes, d, feitos); if (pops.length) gpsMostrarPop(pops, 8);
     const novos = gpsNovosAvisos(rota, vels, def, antes, d, feitos); antes = antes == null ? d : Math.max(antes, d);
     if (novos.length) gpsAvisar(def, novos.map((n) => n.t).join('. '), novos.some((n) => n.forte));
-    pintar(); const naFaixa = novos.filter((n) => n.vel || e.conta.hidden);   // com a contagem à vista, o aviso da paragem só se ouve
+    pintar(); const naFaixa = novos.filter((n) => n.vel && n.m <= 500);   // em cima só se mostra a 500 m ou menos; mais longe, o aviso só se ouve
     if (naFaixa.length) { e.av.textContent = naFaixa.map((n) => n.c).join(' · '); e.av.classList.toggle('vel', naFaixa.some((n) => n.vel)); e.av.hidden = false; clearTimeout(e.avT); e.avT = setTimeout(() => { e.av.hidden = true; }, 12000); }
     const at = vels.find((x) => d >= x.d0 && d < x.d1); const k = fix && fix.vel != null ? fix.vel * 3.6 : null;
     if (def.excesso && at && k != null && k > at.v + 3 && Date.now() - tExc > 15000) { tExc = Date.now(); gpsAvisar(def, 'Atenção à velocidade, máxima ' + at.v, true); }
@@ -429,9 +429,9 @@ function vistaSeguir(v) {
     if (!e.onde.hidden) { e.sug = sugerida(); e.onBt.hidden = marca; e.onBt.textContent = 'Estou em ' + e.sug.nome; e.onTx.textContent = marca ? 'Marcaste ' + na.nome + '. Quando o GPS apanhar, passa a mandar ele.' : liga ? 'O GPS ainda está à procura. Onde estás?' : e.sugGps ? 'Pelo GPS estás perto de ' + e.sug.nome + '. Carrega em Começar.' : 'Já vais a meio? Diz onde estás e o ecrã arranca logo.'; e.onSel.options[0].textContent = marca ? 'Mudar de estação…' : 'Outra estação…'; }
     const falta = ok && prox ? prox.d - d : null; const min = falta != null && k >= 20 ? Math.max(1, Math.round(falta / 60 / fix.vel)) : null;
     por(e.qF, falta != null ? txtMetros(falta) : ok ? 'Chegaste' : prox ? txtMetros(prox.d - ps[0].d) : '—', min != null && min < 100 ? 'cerca de ' + min + ' min' : '');
-    // perto da paragem: 1500, 1400, 1300… e nos últimos 100 metros de 10 em 10
-    const perto = falta != null && falta <= 1500 && !na; e.conta.hidden = !perto;
-    if (perto) { const m = falta > 100 ? Math.ceil(falta / 100) * 100 : Math.ceil(falta / 10) * 10; e.cRot.textContent = 'Faltam para ' + prox.nome; e.cVal.textContent = m + ' m'; e.cBar.style.width = Math.round((1 - falta / 1500) * 100) + '%'; e.conta.classList.toggle('verm', falta <= 1000); e.conta.classList.toggle('ja', falta <= 500); }
+    // a 500 m da paragem aparece a contagem em cima: 500, 400, 300… e nos últimos 100 metros de 10 em 10
+    const perto = falta != null && falta <= 500 && !na; e.conta.hidden = !perto;
+    if (perto) { const m = falta > 100 ? Math.ceil(falta / 100) * 100 : Math.ceil(falta / 10) * 10; e.cRot.textContent = 'Faltam para ' + prox.nome; e.cVal.textContent = m + ' m'; e.cBar.style.width = Math.round((1 - falta / 500) * 100) + '%'; }
     const p = rota ? pkEm(rota, d) : null; por(e.qK, p ? txtPk(p.pk) : '—', p ? p.n : '');
     const at = ok ? vels.find((y) => d >= y.d0 && d < y.d1) : null; const s = at ? vels.find((y) => y.d0 >= at.d1 - 2 && y.v !== at.v) : null;
     por(e.qV, k == null ? '—' : String(k)); e.qV.q.classList.toggle('mal', !!(at && k != null && k > at.v + 3));
@@ -480,7 +480,9 @@ function vistaSeguir(v) {
       const foi = d != null && p.d <= d + 30 && p !== na; const seg = d != null && p === prox;
       l.hidden = foi && p.d < ult.d; l.classList.toggle('foi', foi); l.classList.toggle('seg', seg); l.classList.toggle('aqui', p === na);
       const dif = m == null ? '' : m === 0 ? 'a horas' : txtMin(m);
-      obs.textContent = p === na ? 'Parado aqui' + (dif ? ' · ' + dif : '') : seg ? 'Paragem a ' + txtMetros(p.d - d) + (dif ? ' · ' + dif : '') : d != null && p === passa ? 'Passas a ' + txtMetros(p.d - d) : foi && p === ult ? (q.medido && q.medido.d === p.d ? txtSeg(q.medido.s) : dif) : '';
+      obs.textContent = p === na ? 'Parado aqui' + (dif ? ' · ' + dif : '') : seg ? '' : d != null && p === passa ? 'Passas a ' + txtMetros(p.d - d) : foi && p === ult ? (q.medido && q.medido.d === p.d ? txtSeg(q.medido.s) : dif) : '';
+      // próxima paragem: os metros ficam a vermelho a partir dos 1000
+      if (seg) obs.replaceChildren('Paragem a ', el('b', {className: p.d - d <= 1000 ? 'verm' : '', textContent: txtMetros(p.d - d)}), dif ? ' · ' + dif : '');
     }
   }
   let linhasP = [];
