@@ -341,7 +341,7 @@ html.claro .psv-t .psv-ts,html.claro .psv-tr{color:#a16207}html.claro .psv-t .ps
 .pln-p.ok{color:#9CA3AF}.pln-p.ok i{background:#9CA3AF}
 .pln-p.agora i{border:0;background:none;width:auto;height:auto;top:6px;left:-34px;font-size:1.3rem}
 .pln-h{font-family:var(--mono);white-space:nowrap}.rot-d{color:#ef4444!important;font-weight:700}.psv-h.vermelho,.psv-q.folga .psv-h.vermelho{color:#ef4444}
-#vista[data-v="servico"] .psv-det .pdet{margin-top:0}
+#vista[data-v="servico"] .psv-det .pdet{margin-top:0}.psv-det .pdet-caixa{height:340px;margin-bottom:0}
 
 /* ordenado */
 .pord-l{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.pord-l b{font-family:var(--mono);white-space:nowrap}
