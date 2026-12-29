@@ -6,14 +6,10 @@ function blocoEscala(v, mat, soDias, fonte) {   // soDias: só o quadro e a faix
   const ph = diaDe(hoje);
   // um mês de dias numa só linha, a deslizar para o lado
   const det = el('div', {className: 'pdet-caixa'});
-  // a letra adapta-se à caixa (até 2 tamanhos abaixo ou acima), sem barra de deslizar
-  const ZOOMS = [1.16, 1.08, 1, 0.93, 0.86, 0.8, 0.75, 0.7];
   let aAjustar = false;
   const ajustar = () => {
     aAjustar = false; if (!det.isConnected || det.classList.contains('livre')) return;
-    det.classList.remove('cresce', 'rola');
-    for (const z of ZOOMS) { det.style.setProperty('--z', z); if (det.scrollHeight <= det.clientHeight + 1) return; }
-    det.classList.add('rola');   // nem no tamanho mais pequeno cabe: a caixa fica do mesmo tamanho e o resto desliza lá dentro
+    ajustarLetra(det);
   };
   const pedirAjuste = () => { if (!aAjustar) { aAjustar = true; requestAnimationFrame(ajustar); } };
   new MutationObserver(pedirAjuste).observe(det, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});

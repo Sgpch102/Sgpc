@@ -86,11 +86,20 @@ const quadroLinha = (x, abrir, ...antes) => el('div', {className: 'pecx psv'}, .
   el('div', {className: 'pent'}, comHoras(x.de + ' ' + x.ent), el('br'), comHoras('→ ' + (x.para || '') + ' ' + (x.sai || '…'))),
   x.oque && x.oque.length ? el('div', {className: 'ptrens'}, ...x.oque.map((t) => el('div', {}, comHoras(t)))) : '',
   x.tel ? ligarTel(x.tel) : '');
+// quadro do dia por baixo do calendário de um colega: sempre do mesmo tamanho; a letra adapta-se ao texto
+function quadroFixo() {
+  const cx = el('div', {className: 'pdet-caixa'});
+  const ajustar = () => { if (cx.isConnected) ajustarLetra(cx); };
+  new MutationObserver(ajustar).observe(cx, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});   // o material chega depois
+  new ResizeObserver(ajustar).observe(cx);
+  return cx;
+}
 // calendário mensal de um colega, com o número do serviço; ao tocar num dia mostra o serviço por baixo
 function calPessoa(cal, detD, mat, dia0, catN) {
   // catN: colega de outro depósito (pesquisa nacional); a rotação de Coimbra só serve para maq-coimbra
   const usaEscala = !catN || catN === 'maq-coimbra';
   let ano = +dia0.slice(0, 4), mes = +dia0.slice(5, 7) - 1;
+  const quadro = quadroFixo(); detD.replaceChildren(quadro);
   const desenha = async () => {
     const ini = ano + '-' + String(mes + 1).padStart(2, '0') + '-01';
     const nd = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
@@ -129,7 +138,8 @@ function calPessoa(cal, detD, mat, dia0, catN) {
         const txt = servicoLimpo(y.servico);
         linhas.push(el('div', {className: 'pserv'}, comHoras(H102.anotar(txt, y.ap_local || 'COB'))));
       } else if (k.ps) for (const z of k.ps) linhas.push(el('div', {className: 'pserv'}, comHoras(textoParte(z))));
-      detD.replaceChildren(el('div', {className: 'pdet'},
+      quadro.scrollTop = 0;
+      quadro.replaceChildren(el('div', {className: 'pdet'},
         el('div', {className: 'pdet-top'}, el('b', {textContent: fmtDia(iso)}), el('span', {className: 'nota', textContent: y && y.efetiva && !y.estado && k.cod !== 'D' && k.cod !== 'SUP' ? 'serviço ' + y.efetiva : ''}), el('span', {className: 'pfonte-w'}, el('span', {className: 'pfonte', textContent: y ? (y.fonte === 'H102' ? 'H102' : y.fonte === 'alterado' ? 'Alterado' : 'Previsto') : ''}))),
         el('div', {className: 'pdet-h'}, y && y.estado ? y.estado : comHoras(k.hs.length ? k.hs[0] + (k.hs[1] ? '–' + k.hs[1] : '') : '—')),
         ...linhas,

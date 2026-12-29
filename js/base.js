@@ -139,3 +139,9 @@ const eur = (n) => (Math.round(n * 100) / 100).toLocaleString('pt-PT', {minimumF
 // ===== Conta de gestão (perfis.gestor, ex.: gestão do Rossio): na página Início, caixa para escrever o nome de um colaborador
 // do depósito (maquinistas e revisores) e ver o serviço de hoje dentro da mesma caixa, só consulta
 const gestor = () => !!(S.perfil && S.perfil.gestor);
+// põe na caixa de tamanho fixo a maior letra em que o texto cabe; se nem na mais pequena couber, o resto desliza lá dentro
+function ajustarLetra(caixa) {
+  caixa.classList.remove('cresce', 'rola');
+  for (const z of [1.16, 1.08, 1, 0.93, 0.86, 0.8, 0.75, 0.7]) { caixa.style.setProperty('--z', z); if (caixa.scrollHeight <= caixa.clientHeight + 1) return; }
+  caixa.classList.add('rola');
+}
