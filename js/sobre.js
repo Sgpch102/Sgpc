@@ -6,9 +6,9 @@ function vistaAplicacoes(v) {
   const c = el('section', {className: 'card apl'});
   c.innerHTML = '<h2>Aplicações</h2><p class="nota">Escolher o telemóvel para ver como instalar a SGPC.</p>' +
     '<div class="apl-esc"><button type="button" class="apl-op" data-k="iphone" aria-pressed="false">' + tel('currentColor') + 'iPhone</button><button type="button" class="apl-op" data-k="android" aria-pressed="false">' + tel('#16a34a') + 'Android</button></div>' +
-    '<div class="apl-p" data-k="iphone" hidden><h3>iPhone</h3><video src="imagens/iphone.mp4?v=2" poster="imagens/iphone.jpg?v=2" controls playsinline preload="metadata"></video>' +
+    '<div class="apl-p" data-k="iphone" hidden><h3>iPhone</h3><video src="imagens/iphone.mp4?v=3" poster="imagens/iphone.jpg?v=2" controls playsinline preload="metadata"></video>' +
     '<ol><li>Abrir <b>h102.pt</b> no Safari.</li><li>Selecionar o botão <b>•••</b> em baixo (nos iPhones mais antigos, o botão Partilhar).</li><li><b>Partilhar</b> › <b>Adicionar ao ecrã principal</b>.</li><li>Manter ativo <b>Abrir como app web</b> e selecionar <b>Adicionar</b>.</li></ol></div>' +
-    '<div class="apl-p" data-k="android" hidden><h3>Android</h3><video src="imagens/android.mp4?v=2" poster="imagens/android.jpg?v=2" controls playsinline preload="metadata"></video>' +
+    '<div class="apl-p" data-k="android" hidden><h3>Android</h3><video src="imagens/android.mp4?v=3" poster="imagens/android.jpg?v=2" controls playsinline preload="metadata"></video>' +
     '<a class="apl-dl" href="app/sgpc.apk" download="sgpc.apk">⬇ Descarregar a app (APK)</a>' +
     '<ol><li>Selecionar <b>Descarregar a app</b> e abrir o ficheiro.</li><li>Se for pedida autorização: <b>Definições</b> › ativar <b>Permitir desta fonte</b> › voltar ao ecrã anterior.</li><li>Selecionar <b>Instalar</b>. Se surgir um aviso do Play Protect: <b>Mais detalhes</b> › <b>Instalar mesmo assim</b>.</li><li>Abrir a app e iniciar sessão com o utilizador e a password.</li><li>Widget: manter o dedo premido no ecrã inicial › <b>Widgets</b> › <b>SGPC</b> › escolher o tamanho e arrastar para o ecrã.</li></ol></div>';
   const mostrar = (k, tocar) => {
