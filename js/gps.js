@@ -315,6 +315,7 @@ function vistaSeguir(v) {
     e.cRot = el('small'); e.cVal = el('b'); e.cBar = el('i'); e.conta.append(e.cRot, e.cVal, el('div', {className: 'gps-barra'}, e.cBar));
     e.av.setAttribute('aria-live', 'assertive');
     e.prov = el('button', {type: 'button', className: 'btn gps-prov'}); e.prov.addEventListener('click', () => { const b = document.querySelector('.km-abas [data-aba="tvm"]'); if (b) b.click(); });
+    e.anun = el('button', {type: 'button', className: 'btn gps-anun'}); e.anun.addEventListener('click', anunciar);
     e.ir.addEventListener('click', () => (seguir == null ? (comecar(), cx.scrollIntoView({block: 'start'})) : (q.ligado = false, q.marca = null, parar(), pintar())));
     // enquanto não há posição do GPS: marca-se a estação à mão e o ecrã arranca logo dali
     e.onBt = el('button', {type: 'button', className: 'btn gps-aqui'}); e.onBt.addEventListener('click', () => { if (e.sug) { marcar(e.sug); cx.scrollIntoView({block: 'start'}); } });
@@ -334,11 +335,18 @@ function vistaSeguir(v) {
     cx.replaceChildren(el('div', {className: 'gps-cab'}, el('b', {textContent: 'Comboio ' + q.c}), tipo), el('div', {className: 'gps-vis'}, bQ, bT), e.rec = gpsCaixaRecusa(() => { erroGps = ''; pintar(); }), e.conta, e.av, e.onde,
       e.tab, e.quad = el('div', {className: 'gps-g'}, quadro('qA', 'txt', 'Partida'), quadro('qP', 'txt prox', 'Próxima paragem'), quadro('qF', '', 'Faltam'), quadro('qH', '', 'Atraso agora'),
         quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qK', '', 'Quilómetro (PK)'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
-      e.prov, e.msg, e.ir,
+      e.anun, e.prov, e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
     troca(vista);
   }
   const txtMin = (m) => (m > 0 ? '+' : '−') + Math.abs(m) + ' min';
+  // anúncio aos passageiros: diz a estação do botão sempre que se carrega, mesmo com o GPS desligado ou os avisos de voz sem som
+  let anunEst = '', anunT = 0, anunciou = false;
+  function anunciar() {
+    if (!anunEst) return; gpsPrepararSom(); if (window.speechSynthesis) speechSynthesis.cancel(); anunciou = true;
+    gpsFalar('Chegámos à estação de ' + anunEst.replace(/\s+-\s+/g, ', ').replace(/-/g, ' ')); pintar();
+    clearTimeout(anunT); anunT = setTimeout(() => { if (seguir == null && !(S.km && S.km.ligado)) gpsLargarSom(); }, 12000);
+  }
   const estacoes = () => rota.pts.filter((p) => p.par || !GPS_PONTO.test(p.nome));
   // a estação onde o comboio deve estar a esta hora: a última com a hora já passada (conta a hora prevista, com o atraso)
   function sugerida() {
@@ -472,6 +480,9 @@ function vistaSeguir(v) {
     por(e.qV, k == null ? '—' : String(k)); e.qV.q.classList.toggle('mal', !!(at && k != null && k > at.v + 3));
     por(e.qM, at ? String(at.v) : '—', ok && !vels.length ? 'sem tabela neste percurso' : at && at.mot === 'prov' ? 'provisória' : at && def.vmax && at.v === def.vmax ? 'marcha T' + def.vmax : '');
     por(e.qS, s ? String(s.v) : '—', s ? (s.mot === 'prov' ? 'provisória, a ' : 'daqui a ') + txtMetros(s.d0 - d) : at ? 'igual até ao fim' : ''); e.qS.q.classList.toggle('verm', !!s);
+    // estação do anúncio: aquela onde está; a andar, a próxima (ou a última, se saiu dela há menos de 500 m); sem GPS, a sugerida pela hora
+    const pa = na || (!ok ? e.sug : prox && !(ult && ult.d <= d && d - ult.d < 500 && prox.d - d > 1000) ? prox : ult) || ps[0]; anunEst = pa ? pa.nome : ''; e.anun.hidden = !anunEst;
+    const at2 = '🔊 Chegámos à estação de ' + anunEst; if (e.anun.textContent !== at2) e.anun.textContent = at2;
     contarHora(na, fim); if (ok && !marca) verChegada(d, k, na, fim, semSinal); else noFim = 0;
     // atraso com segundos: medido à saída da última paragem; se ainda não houve nenhuma, a conta entre a posição e o horário. A IP só dá minutos.
     if (ok && !marca && k >= 5) q.andou = true;
@@ -509,7 +520,7 @@ function vistaSeguir(v) {
     por(e.qD, fim ? fim.nome : '—', !fim ? '' : [horaDe(fim), ok ? 'a ' + txtMetros(fim.d - d) : '']);
     const pv = rota ? vpNaRota(rota, vpAtivas()).length : 0; const id = vpIdade();
     e.prov.textContent = VP.lida == null ? id || 'A ver as velocidades provisórias…' : (pv ? pv + (pv === 1 ? ' velocidade provisória' : ' velocidades provisórias') + ' neste percurso' : 'Nenhuma velocidade provisória partilhada neste percurso') + (id ? '. ' + id : ''); e.prov.classList.toggle('ha', !!pv);
-    e.msg.textContent = erroGps || (liga && pos && pos.longe ? 'Estás a ' + txtMetros(pos.fora) + ' do percurso deste comboio. Começa a contar quando estiveres na linha.' : !rota ? '' : rota.faltam.length ? 'Sem posição para: ' + rota.faltam.join(', ') + '.' : '') || (liga && def.voz ? GPS_VOZ_ERRO : '');
+    e.msg.textContent = erroGps || (liga && pos && pos.longe ? 'Estás a ' + txtMetros(pos.fora) + ' do percurso deste comboio. Começa a contar quando estiveres na linha.' : !rota ? '' : rota.faltam.length ? 'Sem posição para: ' + rota.faltam.join(', ') + '.' : '') || ((liga && def.voz) || anunciou ? GPS_VOZ_ERRO : '');
     e.msg.hidden = !e.msg.textContent;
     pintarLista(ok ? d : null, prevs);
     // vista em tabela
