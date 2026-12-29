@@ -14,7 +14,7 @@ function categoria(r) {
 }
 
 // ---------- escala prevista (posição na COBM20 + horários CP) ----------
-const NPOS = () => (!escCoimbra() && S.nPos) || Object.keys(ESCALA).length || 104;   // fora de Coimbra: o número de rotações do depósito
+const NPOS = () => (!escCoimbra() && S.nPos) || N_POS_COIMBRA;   // fora de Coimbra: o número de rotações do depósito
 // fora de Coimbra: o serviço de uma rotação num dia vem do servidor (guardado para não pedir duas vezes)
 const POS_CACHE = new Map();
 async function servicoDaPos(n, d) {
