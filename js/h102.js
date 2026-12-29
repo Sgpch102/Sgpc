@@ -1,6 +1,6 @@
 // Leitura dos mapas H102 em PDF e regras da escala (dias, serviço de cada posição, horas).
 // ===== Leitura dos mapas H102 em PDF (porta de parse.py + build_ano.py + rules.py + calc_horas.py) =====
-// Usa ESCALA (escala COBM20) e COMBOIOS (horários CP), injetados na página.
+// Usa escalaEm (escala COBM20 em vigor em cada dia) e COMBOIOS (horários CP), injetados na página.
 const H102 = (() => {
   const X_MAT = 181, X_ROT = 218, X_PREV = 258, X_OBS = 449;
 
@@ -40,9 +40,10 @@ const H102 = (() => {
     for (const tok of spec.split(/\s+/)) { const m = tok.match(/^(\d)(?:\.\.(\d))?([NFVS]*)$/); if (!m) continue; const a = +m[1], b = +(m[2] || m[1]); if (a <= day && day <= b && (!m[3] || m[3].includes(t))) return true; }
     return false;
   }
-  function service(os, d) {
+  // de: o dia que escolhe a alteração da escala, quando não é o próprio dia
+  function service(os, d, de) {
     const day = dow(d), t = dtype(d), hits = []; let prev = false;
-    for (const x of (ESCALA[os] || [])) { if (!x.dias) { if (prev) hits.push(x); continue; } prev = match(x.dias, day, t); if (prev) hits.push(x); }
+    for (const x of (escalaEm(de || d)[os] || [])) { if (!x.dias) { if (prev) hits.push(x); continue; } prev = match(x.dias, day, t); if (prev) hits.push(x); }
     return hits;
   }
 
@@ -273,7 +274,7 @@ const H102 = (() => {
     x.conducao_min = has ? c : 0; x.conducao_ok = (okc || !has) ? 1 : 0; x.reserva_min = rs; x.reserva_ok = okr ? 1 : 0;
   }
   // fora do módulo: a escala COBM20 só serve aos Maquinistas de Coimbra; os outros depósitos usam os serviços carregados (H102 ou previstos pela escala deles)
-  const serviceVer = (os, d) => catVer() === 'maq-coimbra' ? service(os, d) : [];
+  const serviceVer = (os, d, de) => catVer() === 'maq-coimbra' ? service(os, d, de) : [];
   // revisores: minutos em cima dos comboios que a pessoa faz (partida → chegada de cada comboio, pelos horários CP)
   // não conta comboios s/s (viagem sem serviço), ET/RG/PR/RB, táxis nem rodoviários (2xxxx/3xxxx)
   function emComboio(texto, ap) {
@@ -297,7 +298,7 @@ const H102 = (() => {
   // da rotação seguinte (ex.: a 43 acaba às 00:12 na FFO, escrito na 44): vai buscá-lo aí
   function saida(os, d) {
     const l = serviceVer(String(os), d).filter((x) => x.servico && x.servico !== 'Descanso' && x.servico !== 'SUPRA'); const u = l[l.length - 1]; if (!u) return null;
-    const f = u.ret_hora ? u : serviceVer(String(+os % Object.keys(ESCALA).length + 1), somaDia(d, 1)).find((x) => !x.ap_hora && x.ret_hora);
+    const f = u.ret_hora ? u : serviceVer(String(+os % N_POS_COIMBRA + 1), somaDia(d, 1), d).find((x) => !x.ap_hora && x.ret_hora);
     return f ? {loc: f.ret_local || '', hora: f.ret_hora, passou: f !== u} : null;
   }
   return {lerPdf, construir, dtype, service: serviceVer, serviceCb: service, saida, anotar, ST, emComboio};
