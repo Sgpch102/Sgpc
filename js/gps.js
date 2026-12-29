@@ -237,6 +237,9 @@ async function horasCp(c, ps) {
   if (melhor && n * 2 >= ps.length) for (const x of ps) { const y = melhor.get(minDe(x)); if (y) { x.che = y.che; x.sai = y.sai; } }
   return ps;
 }
+const horaS = (t) => { const m = Math.floor(t / 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + (t % 60 ? ':' + String(t % 60).padStart(2, '0') : ''); };
+// as duas horas de uma paragem para mostrar: na origem só a partida, no destino só a chegada; a partida só quando se sabe
+const duasHoras = (x, i, n) => ({che: i === 0 ? '' : x.che != null ? horaS(x.che) : x.prog || '—', sai: i === n - 1 ? '' : x.sai != null ? horaS(x.sai) : i === 0 ? x.prog || '—' : ''});
 const irKm = (c, data) => { S.km = {c: String(c), data: data || hojeIso()}; irPara('km'); };
 // autorização da localização: pede-se logo ao abrir o Yard Alert; se for recusada, uma caixa diz como a ligar neste aparelho
 let GPS_LUGAR = null, GPS_RECUSA = false, GPS_PEDIDO = 0;
@@ -449,7 +452,7 @@ function vistaSeguir(v) {
     const horaDe = (p) => {
       if (!p || !p.par || !(p.par.prog || p.par.real)) return '';
       const a = mmHora(p.par.prog), b = mmHora(p.par.real); let m = a == null || b == null ? null : b - a; if (m < -720) m += 1440; if (m > 720) m -= 1440;
-      return el('span', {className: 'gps-hs'}, p.par.prog ? el('span', {className: 'h', textContent: p.par.prog}) : '', m || !p.par.prog ? el('span', {className: 'ip', textContent: 'IP ' + p.par.real}) : '', m == null ? '' : el('em', {className: m > 0 ? 'mais' : 'bem', textContent: m === 0 ? 'a horas' : txtMin(m)}));
+      return el('span', {className: 'gps-hs'}, p.par.prog ? el('span', {className: 'h', textContent: ps.indexOf(p) === 0 ? horas2(p).sai : p.par.prog}) : '', ps.indexOf(p) > 0 && horas2(p).sai ? el('span', {className: 'ip', textContent: 'parte ' + horas2(p).sai}) : '', m || !p.par.prog ? el('span', {className: 'ip', textContent: 'IP ' + p.par.real}) : '', m == null ? '' : el('em', {className: m > 0 ? 'mais' : 'bem', textContent: m === 0 ? 'a horas' : txtMin(m)}));
     };
     // parado numa estação: a próxima paragem é a que vem depois dela, mesmo que ainda faltem uns metros para o meio do cais
     const na = marca ? rota.pts.find((p) => p.d === d) : ok && k != null && k < 5 ? ps.find((p) => Math.abs(p.d - d) <= 150) : null;
@@ -492,7 +495,7 @@ function vistaSeguir(v) {
     e.tF.textContent = txF; e.tF.className = ff == null ? '' : ff > 0 ? 'verm' : 'bem'; e.tFr.textContent = ff == null ? 'Falta para a hora' : (ff > 0 ? 'Já passou das' : 'Falta para a ' + alvo.r) + ' ' + hhCerta(alvo.t);
     if (ff != null) e.qH.n.append(el('span', {className: 'gps-ft ' + (ff > 0 ? 'mais' : 'bem'), textContent: ff > 0 ? 'passa ' + txF.slice(1) + ' das ' + hhCerta(alvo.t) : 'faltam ' + txF + ' para a ' + alvo.r}));
     const cel2 = (k, rot, prevista, certa, dif) => { e[k + 'r'].textContent = rot; const c5 = hhS(certa); e[k].textContent = prevista || c5 || '—'; e[k].className = prevista && c5 ? (prevista !== c5 && dif > 0 ? 'verm' : 'bem') : ''; e[k + 'h'].textContent = c5 ? 'horário ' + hhCerta(certa) : ''; };
-    const verSai = (p, rot) => { const x = prevs.get(p), t = saiS(p); cel2('tQ', rot, x ? hhS(x.sai) : '', t, x ? x.sai - t : 0); };
+    const verSai = (p, rot) => { const x = prevs.get(p), t = saiS(p); cel2('tQ', rot, x ? hhS(x.sai) : '', t, x ? x.sai - t : 0); if (p.par.sai == null && !ehPonta(p)) e.tQh.textContent = 'a contar 30 s parado'; };
     const verChe = (p) => { const x = prevs.get(p), t = cheS(p); cel2('tP', 'Chegada a ' + p.nome, x && x.che != null ? hhS(x.che) : '', t, x ? x.che - t : 0); };
     e.tP.parentNode.style.order = 1; e.tQ.parentNode.style.order = (na && na !== fim) || !ok ? 0 : 2;   // por ordem do que acontece primeiro
     if (prox) verChe(prox); else cel2('tP', 'Chegada', '', null, 0);
@@ -516,18 +519,23 @@ function vistaSeguir(v) {
   }
   // tabela do percurso: PK, estação, hora a cumprir, hora prevista com o atraso e, por baixo, o que há a dizer (paragem a tantos metros, atraso, passagem)
   let linhasT = [];
+  const horas2 = (p) => { const ps = rota.pts.filter((x) => x.par); return duasHoras(p.par, ps.indexOf(p), ps.length); };
   function montarTabela() {
-    const fila = (p) => { const x = p.par, k = pkEm(rota, p.d), obs = el('span', {className: 'o'}), r = el('span', {className: 'r'}); const a = x ? mmHora(x.prog) : null, b = x ? mmHora(x.real) : null; let m = a == null || b == null ? null : b - a; if (m < -720) m += 1440; if (m > 720) m -= 1440;
-      const l = el('div', {className: 'gps-tr' + (x ? '' : ' passa')}, el('span', {className: 'k', textContent: k ? txtPk(k.pk) : ''}), el('span', {className: 'n', textContent: p.nome}), el('span', {className: 'h', textContent: x ? x.prog || '—' : ''}), r, obs);
-      return {p, l, obs, m, r}; };
+    const fila = (p) => { const x = p.par, k = pkEm(rota, p.d), obs = el('span', {className: 'o'}), r = el('span', {className: 'r'}), h2 = x ? horas2(p) : null; const a = x ? mmHora(x.prog) : null, b = x ? mmHora(x.real) : null; let m = a == null || b == null ? null : b - a; if (m < -720) m += 1440; if (m > 720) m -= 1440;
+      const l = el('div', {className: 'gps-tr' + (x ? '' : ' passa')}, el('span', {className: 'k', textContent: k ? txtPk(k.pk) : ''}), el('span', {className: 'n', textContent: p.nome}), el('span', {className: 'h'}, h2 && h2.che ? el('span', {}, el('i', {textContent: 'C'}), h2.che) : '', h2 && h2.sai ? el('span', {}, el('i', {textContent: 'P'}), h2.sai) : ''), r, obs);
+      return {p, l, obs, m, r, h2}; };
     linhasT = estacoes().map(fila);
-    e.tl.replaceChildren(el('div', {className: 'gps-tr cab'}, el('span', {className: 'k', textContent: 'PK'}), el('span', {className: 'n', textContent: 'Estação'}), el('span', {className: 'h', textContent: 'Hora'}), el('span', {className: 'r', textContent: 'Prev.'}), el('span', {className: 'o', textContent: 'Observações'})), ...linhasT.map((x) => x.l));
+    e.tl.replaceChildren(el('div', {className: 'gps-tr cab'}, el('span', {className: 'k', textContent: 'PK'}), el('span', {className: 'n', textContent: 'Estação'}), el('span', {className: 'h', textContent: 'Horário'}), el('span', {className: 'r', textContent: 'Prev.'}), el('span', {className: 'o', textContent: 'Observações'})), ...linhasT.map((x) => x.l), el('p', {className: 'gps-tn', textContent: 'C chegada · P partida'}));
   }
   // hora prevista de uma paragem; nas que já passaram, a medida pelo GPS ou a da IP
   const horaPrev = (p, prevs) => { if (!p.par) return ''; const x = prevs.get(p); return x ? hhS(x.che != null ? x.che : x.sai) : q.medido && q.medido.d === p.d ? hhS(cheS(p) + (q.medido.c == null ? Math.max(0, q.medido.s) : q.medido.c)) : p.par.real || ''; };
   function pintarTabela(d, prox, na, ult, passa, prevs) {
-    for (const {p, l, obs, m, r} of linhasT) {
-      const x = horaPrev(p, prevs), certa = p.par ? p.par.prog : ''; r.textContent = x || (p.par ? '—' : ''); const y = x && certa ? (mmHora(x) - mmHora(certa) + 1440) % 1440 : 0; r.className = 'r' + (y > 0 && y < 720 ? ' mais' : '');
+    for (const {p, l, obs, m, r, h2} of linhasT) {
+      if (h2) {
+        const x = prevs.get(p), md = q.medido && q.medido.d === p.d ? q.medido : null; const sai = x ? hhS(x.sai) : md ? hhS(saiS(p) + md.s) : '';
+        const par = (t, certa) => el('span', {className: t && certa && t !== certa.slice(0, 5) && (mmHora(t) - mmHora(certa) + 1440) % 1440 < 720 ? 'mais' : '', textContent: t || '—'});
+        r.replaceChildren(h2.che ? par(horaPrev(p, prevs), h2.che) : '', h2.sai ? par(sai, h2.sai) : '');
+      }
       const foi = d != null && p.d <= d + 30 && p !== na; const seg = d != null && p === prox;
       l.hidden = foi && p.d < ult.d; l.classList.toggle('foi', foi); l.classList.toggle('seg', seg); l.classList.toggle('aqui', p === na);
       const dif = m == null ? '' : 'IP ' + (m === 0 ? 'a horas' : txtMin(m));
@@ -540,8 +548,8 @@ function vistaSeguir(v) {
   function montarLista() {
     lista.hidden = false; linhasP = [];
     const pln = el('div', {className: 'pln'}, ...rota.pts.filter((p) => p.par).map((p, i, a) => {
-      const dist = el('small', {className: 'gps-ld'}), hb = el('b'); const l = el('div', {className: 'pln-p' + (i === 0 ? ' ini' : '') + (i === a.length - 1 ? ' fim' : '')}, el('i'), el('span', {className: 'pln-e'}, p.nome, dist),
-        el('span', {className: 'pln-h'}, el('span', {className: 'pln-pr', textContent: p.par.prog || ''}), hb));
+      const dist = el('small', {className: 'gps-ld'}), hb = el('b'); const l = el('div', {className: 'pln-p' + (i === 0 ? ' ini' : '') + (i === a.length - 1 ? ' fim' : '')}, el('i'), el('span', {className: 'pln-e'}, p.nome, dist, i > 0 && horas2(p).sai ? el('small', {className: 'pln-sai', textContent: 'parte às ' + horas2(p).sai}) : ''),
+        el('span', {className: 'pln-h'}, el('span', {className: 'pln-pr', textContent: i === 0 ? horas2(p).sai : p.par.prog || ''}), hb));
       linhasP.push({p, l, dist, hb}); return l;
     }));
     lista.replaceChildren(el('div', {className: 'pdet-top'}, el('h2', {textContent: 'Paragens e horas', style: 'margin:0'}), el('span', {className: 'nota', textContent: horario === 'ip' ? 'IP' + (atrasoIP == null ? '' : atrasoIP > 0 ? ' · +' + atrasoIP + ' min' : ' · a horas') : 'horário guardado'})), pln);
@@ -622,15 +630,15 @@ function abaMarcha(v) {
     // pela ordem das paragens da IP; pelo meio, as estações da linha onde não há hora
     let d = -1;
     ps.forEach((x) => { const p = doIp.get(x); if (p) { if (passa.checked) rota.pts.forEach((y) => { if (!y.par && y.d > d && y.d < p.d && !GPS_PONTO.test(y.nome)) linhas.push({p: y}); }); d = p.d; } linhas.push({x, p}); });
-    const fila = ({x, p}) => { const k = p && rota ? pkEm(rota, p.d) : null; const at = x && x.real && x.atraso ? x.atraso : 0;
-      return el('div', {className: 'km-r' + (x ? '' : ' passa')}, el('span', {className: 'km-h'}, x ? x.prog || '—' : '·', x && x.real && x.real !== x.prog ? el('small', {className: at > 0 ? 'mais' : '', textContent: x.real}) : ''),
+    const fila = ({x, p}) => { const h2 = x ? duasHoras(x, ps.indexOf(x), ps.length) : null; const k = p && rota ? pkEm(rota, p.d) : null; const at = x && x.real && x.atraso ? x.atraso : 0; const daIp = x && x.real && x.real !== x.prog ? el('small', {className: at > 0 ? 'mais' : '', textContent: x.real}) : '';
+      return el('div', {className: 'km-r' + (x ? '' : ' passa')}, el('span', {className: 'km-h'}, x ? h2.che || '·' : '·', h2 && h2.che ? daIp : ''), el('span', {className: 'km-h'}, h2 ? h2.sai || '·' : '', h2 && !h2.che ? daIp : ''),
         el('span', {className: 'km-n'}, p ? p.nome : x.estacao, k ? el('small', {textContent: 'PK ' + txtPk(k.pk) + ' · ' + k.n}) : ''), el('span', {className: 'km-d', textContent: p ? (p.d / 1000).toFixed(1).replace('.', ',') : ''})); };
-    corpo.replaceChildren(el('div', {className: 'km-r km-cab'}, el('span', {textContent: 'Hora'}), el('span', {textContent: 'Estação'}), el('span', {textContent: 'km'})), ...linhas.map(fila),
-      el('p', {className: 'nota', textContent: (fonte === 'ip' ? 'Horas da IP' + (atraso == null ? '' : atraso > 0 ? ', agora com +' + atraso + ' min' : ', a horas') : 'Horário guardado (a IP não respondeu)') + '. Não é a folha de marcha oficial.'}));
+    corpo.replaceChildren(el('div', {className: 'km-r km-cab'}, el('span', {textContent: 'Cheg.'}), el('span', {textContent: 'Part.'}), el('span', {textContent: 'Estação'}), el('span', {textContent: 'km'})), ...linhas.map(fila),
+      el('p', {className: 'nota', textContent: (fonte === 'ip' ? 'Chegadas da IP' + (ps.some((x) => x.sai != null) ? ', partidas do horário da CP' : '') + (atraso == null ? '' : atraso > 0 ? ', agora com +' + atraso + ' min' : ', a horas') : 'Horário guardado (a IP não respondeu)') + '. Não é a folha de marcha oficial.'}));
   }
   async function ler() {
     corpo.replaceChildren(el('p', {className: 'nota', textContent: 'A perguntar à IP…'})); const d = dia.value || q.data; ult = null;
-    const [rd, h] = await Promise.all([carregarRede().catch(() => null), horasKm(q.c, d)]); if (!corpo.isConnected || d !== (dia.value || q.data)) return;
+    const [rd, h] = await Promise.all([carregarRede().catch(() => null), horasKm(q.c, d).then(async (h) => { if (h) await horasCp(q.c, h.ps); return h; })]); if (!corpo.isConnected || d !== (dia.value || q.data)) return;
     if (!h || h.ps.length < 2) { corpo.replaceChildren(el('p', {className: 'nota', textContent: 'A IP não tem as paragens deste comboio neste dia.'})); return; }
     ult = {...h, rota: rd ? montarRota(rd, h.ps) : null}; desenha();
   }
