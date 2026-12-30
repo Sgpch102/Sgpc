@@ -69,6 +69,8 @@ const geralAg = () => !!(S.perfil && S.perfil.admin_geral && /^(maq|rev)-/.test(
 const admin = () => !!(S.perfil && (S.perfil.admin || S.perfil.supervisor) && !geralAg() && !insp());   // vê os menus restritos
 // conta de inspetor (supervisão, só consulta): menus de agente, depósito fixo, escolhe o colaborador cujas estatísticas vê
 const insp = () => !!(S.perfil && S.perfil.inspetor);
+// dentro da app SGPC do iPhone: a Apple não deixa mostrar pagamentos fora da App Store (Paga um café, renovar a licença)
+const naAppIphone = () => { try { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'ios'); } catch (e) { return false; } };
 const inspPessoa = () => insp() && S.perfil.matricula !== S.perfil.matInsp;
 const dias = () => Array.from(new Set(S.dados.map((r) => r.data))).sort();
 const filtra = (rows) => { const q = $('busca').value.trim().toLowerCase(); return q ? rows.filter((r) => r.nome.toLowerCase().includes(q) || String(r.matricula).includes(q)) : rows; };

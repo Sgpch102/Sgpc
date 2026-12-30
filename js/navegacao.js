@@ -41,7 +41,7 @@ function montarMenu() {
       m.append(botaoMenu(id, nome, 'adm'));
     }
     if (AE.pode) m.append(aeBotao());   // aba "Escalas e AE" (só contas autorizadas no servidor)
-    m.insertBefore(botaoMenu(...CAFE, 'so-menu'), window.ferBotao ? m.children[1] || null : m.firstChild); m.append(botaoMenu(...APPS, 'so-menu')); sincBarra(true); return;
+    if (!naAppIphone()) m.insertBefore(botaoMenu(...CAFE, 'so-menu'), window.ferBotao ? m.children[1] || null : m.firstChild); m.append(botaoMenu(...APPS, 'so-menu')); sincBarra(true); return;
   }
   m.hidden = false;
   for (const [id, nome, soAdmin] of MENUS) {
@@ -50,7 +50,7 @@ function montarMenu() {
     const b = botaoMenu(id, nome, soAdmin ? 'adm' : ''); b.dataset.v = id; m.append(b);
   }
   if (AE.pode) m.append(aeBotao());   // aba "Escalas e AE" (só contas autorizadas no servidor)
-  m.insertBefore(botaoMenu(...CAFE, 'so-menu'), window.ferBotao ? m.children[1] || null : m.firstChild); m.append(botaoMenu(...APPS, 'so-menu'));
+  if (!naAppIphone()) m.insertBefore(botaoMenu(...CAFE, 'so-menu'), window.ferBotao ? m.children[1] || null : m.firstChild); m.append(botaoMenu(...APPS, 'so-menu'));
   if (!admin() && (MENUS.find((x) => x[0] === S.vista) || [])[2]) S.vista = 'agentes';
   if (S.vista === 'historico' && !S.perfil.admin) S.vista = 'agentes';
   sincBarra(true);

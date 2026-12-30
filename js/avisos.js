@@ -240,6 +240,12 @@ async function licDepoisVideo() {
   const k = (x) => 'lic-' + x + '-' + mat + '-' + String(LIC.fim).slice(0, 10);   // muda quando a licença é renovada
   const hoje = new Date().toISOString().slice(0, 10);
   const falta = dias < 0 ? 'A tua licença terminou a' : 'A tua licença é válida até';
+  if (naAppIphone() && dias <= 30) {   // na app do iPhone: só a data, sem botões para pagar ou pedir a renovação
+    const marcoI = dias <= 1 ? 'dia' : [7, 15, 30].find((m) => dias <= m);
+    if (licLS(k(marcoI)) === (marcoI === 'dia' ? hoje : '1')) return; licLS(k(marcoI), marcoI === 'dia' ? hoje : '1'); licLS('lic-vista-' + mat, '1');
+    licPopup(dias < 0 ? 'A tua licença terminou' : 'A tua licença está a acabar', [el('p', {textContent: falta}), el('p', {className: 'lic-d', textContent: ate})], [['OK', true, null]]);
+    return;
+  }
   if (dias <= 1) {
     if (licLS(k('dia')) === hoje) return; licLS(k('dia'), hoje); licLS('lic-vista-' + mat, '1');
     const enviar = async () => { const r = await licPedir(); licPopup(r.ok ? 'Mensagem enviada ✓' : 'Não foi enviada', [el('p', {textContent: r.msg})], r.ok ? [['OK', true, null]] : [['☕ Pagar um café', false, licIrRenovar], ['✉️ Tentar outra vez', true, enviar]]); };
@@ -263,6 +269,7 @@ async function licDepoisVideo() {
 }
 // caixa "Quero renovar" no cimo do Paga um café (quando falta 1 mês ou menos, ou quando se vem do pop-up)
 function licCaixaRenovar() {
+  if (naAppIphone()) return '';
   if (!LIC.renovar && !(LIC.fim && LIC.dias <= 30)) return '';
   const msg = el('p', {className: 'nota', role: 'status'});
   const b = el('button', {type: 'button', className: 'btn pri', textContent: '🔄 Quero renovar'});
