@@ -368,6 +368,8 @@ function vistaSeguir(v) {
         quadro('qV', 'kmh', 'Velocidade'), quadro('qS', 'kmh', 'Próxima velocidade'), quadro('qK', '', 'Quilómetro (PK)'), quadro('qM', 'kmh', 'Máxima agora'), quadro('qE', 'txt', 'Passas em'), quadro('qD', 'txt', 'Destino')),
       e.anun, e.prov, e.msg, e.ir,
       el('p', {className: 'nota', textContent: 'Só ajuda: mandam sempre os sinais, o CONVEL, a folha de marcha e a regulamentação. Entre estações a distância é aproximada. Mantém este ecrã aberto.' + (rede && rede.tvm ? ' ' + rede.tvm + '.' : '')}));
+    // revisores: sem distância à próxima velocidade nem velocidades; ficam o PK e a hora
+    if (minhaCat().startsWith('rev')) { for (const x of [e.tD, e.tS, e.tM, e.tV]) x.parentNode.remove(); for (const x of [e.qV, e.qS, e.qM]) x.q.remove(); e.tab.firstChild.classList.add('par'); e.qD.q.classList.add('largo'); }
     troca(vista);
   }
   const txtMin = (m) => (m > 0 ? '+' : '−') + Math.abs(m) + ' min';
