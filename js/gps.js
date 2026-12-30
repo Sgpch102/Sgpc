@@ -282,18 +282,44 @@ function vistaKm(v) {
   if (S.km && S.km.ligado) { caixas.gps.feita = true; abas[0][2](caixas.gps); }   // a viagem continua, mesmo que a aba aberta seja outra
   abrir(['gps', 'marcha', 'tvm'].includes(S.kmAba) ? S.kmAba : 'gps');
 }
+// comboios do serviço da pessoa nesse dia, pela ordem em que os faz: do serviço que ela escreveu, do H102 ou, sem ele, da escala com as trocas.
+// "802s/s" vai de passageiro; PR, RB, ET, RG e Man não são viagens
+async function gpsTeusComboios(d) {
+  const mat = S.perfil && S.perfil.matricula; if (!mat) return []; const t = S.troca && S.troca.get(d); if (t && t.pos && !escCoimbra()) await servicoDaPos(t.pos, d);
+  let p = null, txt = '', nums = ''; try { p = diaPrevisto(mat, d); } catch (e) { /* sem escala */ }
+  if (p && p.sit) return [];
+  const r = p ? p.real : (S.dados || []).find((x) => x.matricula === mat && x.data === d), meu = p && servicoMeu(p);
+  if (meu) txt = meu.texto; else if (r) { txt = r.servico || ''; nums = r.comboios || ''; } else if (p) txt = (p.partes || []).map((x) => x.servico || '').join(' - ');
+  const viagens = new Map(); for (const m of String(txt).matchAll(/(?<![\w:.,/])(\d{3,6})(?![\d:])\s?(s\/s)?/gi)) if (!viagens.get(m[1])) viagens.set(m[1], !m[2]);
+  const l = nums ? String(nums).match(/\b\d{3,6}\b/g) || [] : [...viagens.keys()];
+  return [...new Set(l)].map((c) => ({c, passageiro: viagens.get(c) === false}));
+}
+const GPS_RESUMO = new Map();   // de onde e a que horas parte cada comboio, para não perguntar outra vez
+async function gpsResumo(c, d) {
+  const k = d + '|' + c; if (GPS_RESUMO.has(k)) return GPS_RESUMO.get(k);
+  const h = await horasKm(c, d).catch(() => null), ps = h ? h.ps : []; if (ps.length < 2) return null;
+  const a = ps[0], b = ps[ps.length - 1], hm5 = (x) => (/\d{1,2}:\d{2}/.exec(x.prog || x.real || '') || [''])[0]; const v = {ini: hm5(a), fim: hm5(b), de: a.estacao, para: b.estacao}; GPS_RESUMO.set(k, v); return v;
+}
 function escolherComboio(v) {
   const txt = el('input', {type: 'search', placeholder: 'Nº do comboio', maxLength: 6}); txt.inputMode = 'numeric'; txt.setAttribute('aria-label', 'Número do comboio');
   const b = el('button', {className: 'btn pri', type: 'button', textContent: 'Abrir'}); const msg = el('p', {className: 'nota'});
   const ir = () => { const c = txt.value.trim(); if (!/^\d{2,6}$/.test(c)) { msg.textContent = 'Escreve o número do comboio.'; return; } irKm(c); };
   b.addEventListener('click', ir); txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') ir(); });
-  const hoje = hojeIso(); const meu = S.dados.filter((r) => r.data === hoje && r.matricula === S.perfil.matricula);
-  const cbs = [...new Set(meu.flatMap((r) => String(r.comboios || '').match(/\b\d{3,6}\b/g) || []))];
+  const hoje = hojeIso(); const teus = el('div', {className: 'km-teus', hidden: true});
+  gpsTeusComboios(hoje).then((l) => {
+    if (!l.length) return; teus.hidden = false;
+    const filas = l.map(({c, passageiro}) => { const n = el('span', {className: 'km-ti', textContent: '…'}); const x = el('button', {type: 'button', className: 'btn'}, el('b', {textContent: c}), n); x.addEventListener('click', () => irKm(c)); return {c, passageiro, n, x, r: null}; });
+    teus.append(el('h3', {textContent: 'Os teus comboios de hoje'}), ...filas.map((f) => f.x));
+    const min = (t) => { const [a, b] = t.split(':'); return +a * 60 + +b; };
+    // a amarelo o que vai a andar ou, se não houver, o próximo a partir
+    const marcar = () => { const n = new Date(), g = n.getHours() * 60 + n.getMinutes(); const ok = filas.filter((f) => f.r && f.r.ini && f.r.fim).map((f) => { const i = min(f.r.ini); let z = min(f.r.fim); if (z < i) z += 1440; return {f, i, z}; });
+      const a = ok.find((y) => g >= y.i && g <= y.z) || ok.filter((y) => y.i > g).sort((y, w) => y.i - w.i)[0]; for (const f of filas) f.x.classList.toggle('ja', !!a && a.f === f); };
+    filas.forEach(async (f) => { f.r = await gpsResumo(f.c, hoje); if (!f.x.isConnected) return; f.n.textContent = [f.r ? f.r.ini + ' ' + f.r.de + ' → ' + f.r.fim + ' ' + f.r.para : 'sem horas na IP', f.passageiro ? 'vais de passageiro' : ''].filter(Boolean).join(' · '); marcar(); });
+  });
   const rec = gpsCaixaRecusa(() => { rec.hidden = !GPS_RECUSA; }); if (S.kmAba !== 'tvm' && S.kmAba !== 'marcha') gpsPedirLugar(() => { rec.hidden = !GPS_RECUSA; });
-  v.append(el('section', {className: 'card km-esc'}, el('h2', {textContent: 'Yard Alert'}), rec,
-    el('p', {textContent: 'Escolhe o comboio. O GPS do telemóvel diz a próxima estação, os metros que faltam e avisa antes das mudanças de velocidade. Na Marcha vês as paragens e as horas.'}),
-    el('div', {className: 'km-f'}, txt, b), msg,
-    ...(cbs.length ? [el('h3', {textContent: 'Os teus comboios de hoje'}), el('div', {className: 'km-cbs'}, ...cbs.map((c) => { const x = el('button', {type: 'button', className: 'btn', textContent: c}); x.addEventListener('click', () => irKm(c)); return x; }))] : [])));
+  v.append(el('section', {className: 'card km-esc'}, el('h2', {textContent: 'Yard Alert'}), rec, teus,
+    el('p', {textContent: 'Escolhe o comboio ou escreve o número. O GPS do telemóvel diz a próxima estação, os metros que faltam e avisa antes das mudanças de velocidade. Na Marcha vês as paragens e as horas.'}),
+    el('div', {className: 'km-f'}, txt, b), msg));
 }
 function vistaSeguir(v) {
   const q = S.km; let def = {...gpsDef(), vmax: gpsMarcha(q.c)}, meus = gpsMeus();
@@ -301,7 +327,10 @@ function vistaSeguir(v) {
   const voltar = el('button', {className: 'btn', type: 'button', textContent: '‹ Outro comboio'}); const estado = el('span', {className: 'gps-est', textContent: 'GPS desligado'});
   const cx = el('section', {className: 'card gps'}); const lista = el('section', {className: 'card gps-per'}); const ajustes = el('section', {className: 'card gps-aj'});
   voltar.addEventListener('click', () => { q.ligado = false; parar(); S.km = null; desenhar(); });
-  v.append(el('div', {className: 'pcal-nav'}, voltar, estado), cx, ajustes, lista);
+  // com o GPS parado, os outros comboios do dia ficam à mão; a andar escondem-se, para não se trocar sem querer
+  const teus = el('div', {className: 'km-cbs', hidden: true}); teus.setAttribute('aria-label', 'Os teus comboios de hoje'); let nTeus = 0;
+  gpsTeusComboios(hojeIso()).then((l) => { nTeus = l.some((x) => x.c !== q.c) ? l.length : 0; teus.append(...l.map(({c}) => { const x = el('button', {type: 'button', className: 'btn', textContent: c}); if (c === q.c) x.setAttribute('aria-current', 'true'); else x.addEventListener('click', () => irKm(c)); return x; })); teus.hidden = !nTeus || seguir != null; });
+  v.append(el('div', {className: 'pcal-nav'}, voltar, estado), teus, cx, ajustes, lista);
   cx.append(el('h2', {textContent: 'Yard Alert · Comboio ' + q.c}), el('p', {className: 'nota', textContent: 'A preparar o percurso…'})); lista.hidden = true;
   const vivo = () => cx.isConnected;
   const aberto = {dono: false};
@@ -452,7 +481,7 @@ function vistaSeguir(v) {
   }
   function pintar() {
     if (!e.ir) return;
-    const liga = seguir != null; e.ir.textContent = liga ? 'Parar' : 'Começar'; e.ir.classList.toggle('pri', !liga);
+    const liga = seguir != null; teus.hidden = !nTeus || liga; e.ir.textContent = liga ? 'Parar' : 'Começar'; e.ir.classList.toggle('pri', !liga);
     const velho = fix ? (Date.now() - fix.t) / 1000 : null; const semSinal = liga && velho != null && velho > 8;
     const marca = !!(liga && pos && pos.marca);
     estado.textContent = !liga ? 'GPS desligado' : marca ? (q.marcaLonge ? 'Marcado por ti · longe da linha' : 'Marcado por ti · à espera do GPS') : !fix ? 'À procura do GPS…' : semSinal ? 'Sem GPS · estimado' : 'GPS · ± ' + Math.round(fix.prec) + ' m';
