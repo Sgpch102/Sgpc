@@ -320,7 +320,9 @@ function vistaSeguir(v) {
     // enquanto não há posição do GPS: marca-se a estação à mão e o ecrã arranca logo dali
     e.onBt = el('button', {type: 'button', className: 'btn gps-aqui'}); e.onBt.addEventListener('click', () => { if (e.sug) { marcar(e.sug); cx.scrollIntoView({block: 'start'}); } });
     e.onSel = el('select', {}, el('option', {value: '', textContent: 'Outra estação…'}), ...estacoes().map((p) => el('option', {value: String(p.d), textContent: p.nome}))); e.onSel.setAttribute('aria-label', 'Outra estação');
-    e.onSel.addEventListener('change', () => { const p = e.onSel.value && estacoes().find((x) => String(x.d) === e.onSel.value); e.onSel.value = ''; if (p) { marcar(p); cx.scrollIntoView({block: 'start'}); } });
+    // enquanto a lista está aberta não se mexe nesta caixa: qualquer mudança faz o telemóvel fechar e abrir a lista outra vez
+    for (const n of ['pointerdown', 'keydown']) e.onSel.addEventListener(n, () => { e.aEscolher = Date.now(); }); e.onSel.addEventListener('blur', () => { e.aEscolher = 0; });
+    e.onSel.addEventListener('change', () => { const p = e.onSel.value && estacoes().find((x) => String(x.d) === e.onSel.value); e.onSel.value = ''; e.aEscolher = 0; if (seguir != null && pos && !pos.marca && !pos.longe) { pintar(); return; } if (p) { marcar(p); cx.scrollIntoView({block: 'start'}); } });
     e.onTx = el('b'); e.onde = el('div', {className: 'gps-onde'}, e.onTx, el('div', {className: 'gps-onl'}, e.onBt, e.onSel));
     const tipo = el('select', {className: 'gps-tipo'}, el('option', {value: '0', textContent: 'Marcha T?'}), ...GPS_TIPOS.map((t) => el('option', {value: String(t), textContent: 'Marcha T' + t}))); tipo.setAttribute('aria-label', 'Tipo de marcha'); tipo.value = String(def.vmax); if (tipo.selectedIndex < 0) tipo.value = '0';
     const verTipo = () => tipo.classList.toggle('falta', !def.vmax); verTipo();
@@ -356,7 +358,7 @@ function vistaSeguir(v) {
     const ps = rota.pts.filter((p) => p.par); if (q.data !== hojeIso()) return ps[0]; const n = new Date(); const agora = n.getHours() * 60 + n.getMinutes();
     return ps.filter((p) => { const t = mmHora(p.par.real) ?? mmHora(p.par.prog); if (t == null) return false; let x = agora - t; if (x < -720) x += 1440; if (x > 720) x -= 1440; return x >= -1; }).pop() || ps[0];
   }
-  function marcar(p) { if (seguir == null) comecar(); if (seguir == null) return; q.marca = p.d; fix = null; antes = null; pos = {d: p.d, fora: 0, marca: true}; e.av.hidden = true; pintar(); }
+  function marcar(p) { if (seguir == null) comecar(); if (seguir == null) return; q.marca = p.d; q.marcaLonge = !!(pos && (pos.longe || (pos.marca && q.marcaLonge))); fix = null; antes = null; pos = {d: p.d, fora: 0, marca: true}; e.av.hidden = true; pintar(); }
   // parado numa paragem: nos últimos 5 segundos antes da hora de partida faz "pi" a cada segundo e à hora diz "Está na hora", baixinho
   let paradoEm = null; const contou = new Set();
   function contarHora(na, fim) {
@@ -401,6 +403,8 @@ function vistaSeguir(v) {
     // e enquanto o GPS só dá uma posição grosseira, fica a estação marcada à mão
     if ((c.accuracy > 500 && fix) || (c.accuracy > 300 && pos && pos.marca)) return;
     GPS_RECUSA = false; const p = projetar(rota, c.latitude, c.longitude, pos && !pos.marca ? pos.d : null); if (!p) return;
+    // longe da linha: o GPS não serve para este comboio, por isso fica a estação escolhida à mão
+    if (pos && pos.marca) { q.marcaLonge = p.longe; if (p.longe) return; }
     if (pos && pos.marca) antes = null; q.marca = null;   // já há GPS: a partir daqui manda ele
     // o telemóvel nem sempre dá a velocidade: faz-se a conta entre posições com 1 segundo ou mais de diferença
     if (vel == null && !p.longe) { if (medida && t - medida.t < 15000) vel = t - medida.t >= 1000 ? Math.min(70, Math.abs(p.d - medida.d) / ((t - medida.t) / 1000)) : fix ? fix.vel : null; }
@@ -451,7 +455,7 @@ function vistaSeguir(v) {
     const liga = seguir != null; e.ir.textContent = liga ? 'Parar' : 'Começar'; e.ir.classList.toggle('pri', !liga);
     const velho = fix ? (Date.now() - fix.t) / 1000 : null; const semSinal = liga && velho != null && velho > 8;
     const marca = !!(liga && pos && pos.marca);
-    estado.textContent = !liga ? 'GPS desligado' : marca ? 'Marcado por ti · à espera do GPS' : !fix ? 'À procura do GPS…' : semSinal ? 'Sem GPS · estimado' : 'GPS · ± ' + Math.round(fix.prec) + ' m';
+    estado.textContent = !liga ? 'GPS desligado' : marca ? (q.marcaLonge ? 'Marcado por ti · longe da linha' : 'Marcado por ti · à espera do GPS') : !fix ? 'À procura do GPS…' : semSinal ? 'Sem GPS · estimado' : 'GPS · ± ' + Math.round(fix.prec) + ' m';
     estado.className = 'gps-est' + (!liga || !fix ? '' : semSinal || fix.prec > 60 ? ' fraco' : ' ok');
     const k = liga && fix && fix.vel != null ? Math.round(fix.vel * 3.6) : null;
     const ok = !!(liga && pos && !pos.longe && rota); const d = ok ? pos.d : 0;
@@ -468,8 +472,15 @@ function vistaSeguir(v) {
     por(e.qA, ult ? ult.nome : '—', horaDe(ult), na ? 'Parado em' : !ok || (ult && ult.d > d + 30) ? 'Partida' : 'Última paragem'); e.qA.q.classList.toggle('aqui', !!na);
     por(e.qP, prox ? prox.nome : 'Fim do percurso', horaDe(prox));
     e.rec.hidden = !GPS_RECUSA || liga;
-    e.onde.hidden = !!(ok && !marca) || !!(liga && pos && pos.longe);
-    if (!e.onde.hidden) { e.sug = sugerida(); e.onBt.hidden = marca; e.onBt.textContent = 'Estou em ' + e.sug.nome; e.onTx.textContent = marca ? 'Marcaste ' + na.nome + '. Quando o GPS apanhar, passa a mandar ele.' : liga ? 'O GPS ainda está à procura. Onde estás?' : e.sugGps ? 'Pelo GPS estás perto de ' + e.sug.nome + '. Carrega em Começar.' : 'Já vais a meio? Diz onde estás e o ecrã arranca logo.'; e.onSel.options[0].textContent = marca ? 'Mudar de estação…' : 'Outra estação…'; }
+    const longe = !!(liga && pos && pos.longe);
+    if (!e.aEscolher || Date.now() - e.aEscolher > 60000) {
+      e.onde.hidden = ok && !marca; if (!e.onde.hidden) e.sug = sugerida();
+      const muda = (n, t) => { if (n.textContent !== t) n.textContent = t; };   // só se escreve o que mudou
+      if (!e.onde.hidden) {
+        if (e.onBt.hidden !== marca) e.onBt.hidden = marca; muda(e.onBt, 'Estou em ' + e.sug.nome); muda(e.onSel.options[0], marca ? 'Mudar de estação…' : 'Outra estação…');
+        muda(e.onTx, marca ? 'Marcaste ' + na.nome + '. ' + (q.marcaLonge ? 'Estás longe da linha: fica esta estação até lá chegares.' : 'Quando o GPS apanhar, passa a mandar ele.') : longe ? 'Estás longe da linha deste comboio. Escolhe uma estação.' : liga ? 'O GPS ainda está à procura. Onde estás?' : e.sugGps ? 'Pelo GPS estás perto de ' + e.sug.nome + '. Carrega em Começar.' : 'Já vais a meio? Diz onde estás e o ecrã arranca logo.');
+      }
+    }
     const falta = ok && prox ? prox.d - d : null; const min = falta != null && k >= 20 ? Math.max(1, Math.round(falta / 60 / fix.vel)) : null;
     por(e.qF, falta != null ? txtMetros(falta) : ok ? 'Chegaste' : prox ? txtMetros(prox.d - ps[0].d) : '—', min != null && min < 100 ? 'cerca de ' + min + ' min' : '');
     // a 500 m da paragem aparece a contagem em cima: 500, 400, 300… e nos últimos 100 metros de 10 em 10
