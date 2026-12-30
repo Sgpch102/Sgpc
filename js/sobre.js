@@ -44,6 +44,7 @@ function cafeLembrete(valorTxt) {
   return a;
 }
 function vistaCafe(v) {
+  if (naAppIphone()) { setTimeout(() => irPara('inicio'), 0); return; }   // na app do iPhone não há Paga um café
   const D = CAFE_DADOS; const E = CAFE_EST;
   const valorN = () => { const x = parseFloat(String(E.valor).replace(',', '.')); return x > 0 ? x : 0; };
   const virg = (x) => Number.isInteger(x) ? String(x) : x.toFixed(2).replace('.', ',');
