@@ -17,9 +17,9 @@ function categoria(r) {
 const NPOS = () => (!escCoimbra() && S.nPos) || N_POS_COIMBRA;   // fora de Coimbra: o número de rotações do depósito
 // fora de Coimbra: o serviço de uma rotação num dia vem do servidor (guardado para não pedir duas vezes)
 const POS_CACHE = new Map();
-async function servicoDaPos(n, d) {
-  const k = d + '|' + n; if (POS_CACHE.has(k)) return POS_CACHE.get(k);
-  let v = null; try { const r = await sb.rpc('servico_da_posicao', {p_data: d, p_pos: +n}); v = (!r.error && r.data && r.data[0]) || null; } catch (e) { v = null; }
+async function servicoDaPos(n, d, cat) {   // cat: outra categoria (ex.: um maquinista a ver os revisores)
+  const k = (cat ? cat + '|' : '') + d + '|' + n; if (POS_CACHE.has(k)) return POS_CACHE.get(k);
+  let v = null; try { const r = await (cat ? sb.rpc('servico_da_posicao_cat', {p_data: d, p_pos: +n, p_cat: cat}) : sb.rpc('servico_da_posicao', {p_data: d, p_pos: +n})); v = (!r.error && r.data && r.data[0]) || null; } catch (e) { v = null; }
   POS_CACHE.set(k, v); return v;
 }
 const resumoPos = (v) => { if (!v) return 'sem horas conhecidas'; const t = String(v.horario || '').match(/\d{1,2}:\d{2}/g); return t ? (v.ap_local || '') + ' ' + t[0] + (t[1] ? ' → ' + (v.ret_local || '') + ' ' + t[t.length - 1] : '') : (/supra/i.test(String(v.servico || v.horario || '')) ? 'SUPRA' : /descanso/i.test(String(v.tipo || v.servico || '')) ? 'Descanso' : (v.servico || '—')); };

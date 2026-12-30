@@ -70,10 +70,10 @@ const horasPosicao = (i, d) => { const hs = H102.service(String(i), d).filter((x
 // rotação que ninguém tem nesse dia: mostra na mesma o serviço dela na escala (há mais rotações do que pessoas)
 function rotacaoVaga(n, d) {
   const sp = el('span', {textContent: 'a procurar o serviço…'}); const det = el('div', {className: 'nota', style: 'margin-top:4px;white-space:normal'});
-  if (escCoimbra()) {
+  if (catVer() === 'maq-coimbra') {
     const tr = H102.service(String(n), d).map((x) => x.servico).filter(Boolean);
     sp.replaceChildren(comHoras(horasPosicao(n, d) || tr[0] || 'Sem serviço na escala.')); if (horasPosicao(n, d)) det.textContent = tr.join(' · ');
-  } else servicoDaPos(n, d).then((v) => {
+  } else servicoDaPos(n, d, outraCat() ? catVer() : null).then((v) => {
     sp.replaceChildren(comHoras(v ? resumoPos(v) : 'Sem horas na escala para este dia.'));
     if (v && v.horario) det.textContent = servicoLimpo(v.servico).replace(/^OS \d+: /, '');
   });
@@ -196,7 +196,7 @@ function vistaServico(v) {
       const cb = atual.todos.filter((x) => x.ent && !rot.includes(x) && re.test(trensDe(x)));
       const itens = [];
       if (rot.length) itens.push(el('div', {className: 'plista-t', textContent: 'Rotação ' + raw}), ...rot.map((x) => cartao(x)));
-      else if (raw.length <= 3 && n >= 1 && n <= NPOS() && !gestor() && !outraCat()) itens.push(rotacaoVaga(n, d));
+      else if (raw.length <= 3 && n >= 1 && n <= (N_ROTACOES[catVer()] || (catVer().startsWith('rev') ? 120 : NPOS())) && !gestor()) itens.push(rotacaoVaga(n, d));
       if (cb.length) itens.push(el('div', {className: 'plista-t', textContent: 'Comboio ' + raw}), ...cb.map((x) => cartao(x, 'Serviço ' + (x.posV || x.pos) + ' · ' + (x.ent || ''))));
       // comboio (3 a 6 algarismos): também nos outros depósitos do país, como no "Quem faz?"
       const ehCb = raw.length >= 3 && !gestor() && /^(maq|rev)$/.test(catVer().slice(0, 3));
@@ -380,7 +380,7 @@ function blocoQuemFaz() {
     const re = reComboio(q);
     const l = (r.data || []).filter((x) => porPos ? +x.posicao === +q
       : (re.test(String(x.servico || '')) || (x.fonte !== 'H102' && x.posicao && catVer() === 'maq-coimbra' && H102.service(String(x.posicao), d).some((y) => re.test(String(y.servico || ''))))));
-    if (!l.length && porPos && !gestor() && !outraCat()) { out.replaceChildren(rotacaoVaga(+q, d)); return; }
+    if (!l.length && porPos && !gestor()) { out.replaceChildren(rotacaoVaga(+q, d)); return; }
     if (!l.length && porPos) { out.replaceChildren(el('p', {className: 'nota', textContent: 'Ninguém com o serviço ' + q + ' em ' + fmtDia(d) + '.'})); return; }
     const own = l.map((x) => {
       const w = linhasDoDia([x], d)[0];
