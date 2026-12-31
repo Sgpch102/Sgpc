@@ -1,6 +1,6 @@
 // Arranque: tem de ser o último ficheiro, porque precisa de todos os outros.
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { OFF.apagar(); ecra('ecra-login'); } });
-arrancar();
+arrancar().catch((e) => { window.repararSite(e && e.message); throw e; });
 
 // Só o botão dos tracinhos acompanha o ecrã: segue o topo e, ao descer, fica preso em cima.
 (() => {

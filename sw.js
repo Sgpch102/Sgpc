@@ -31,12 +31,14 @@ const chave = (req, url) => eInicio(req, url) ? INICIO : req.url;
 // A página e os ficheiros dela (js/ e css/, com a versão no endereço) têm de ser da mesma versão. Por isso a página nova
 // só substitui a guardada depois de todos os ficheiros dela estarem guardados; a seguir apagam-se os da versão anterior.
 const DO_SITE = /\/(js|css)\/[\w-]+\.(js|css|json)$/;
+// só se guarda um ficheiro que veio bem: com o tipo certo (não uma página de erro ou de login do Wi-Fi) e com conteúdo
+async function inteiro(r) { return r.ok && !r.redirected && /javascript|css|json/i.test(r.headers.get('content-type') || '') && (await r.clone().text()).trim().length > 0; }
 async function guardarPagina(r) {
   if (!r.ok) return;
   const c = await caches.open(VERSAO), html = await r.clone().text();
   const v = (html.match(/name="versao" content="versão ([^ "]+)/) || [])[1]; if (!v) return;
   const fs = [...new Set(html.match(/\b(js|css)\/[\w-]+\.(js|css)\b/g))].map((f) => new URL(f + '?v=' + v, INICIO).href);
-  await Promise.all(fs.map(async (f) => { if (!(await c.match(f))) await c.add(f); }));
+  await Promise.all(fs.map(async (f) => { if (await c.match(f)) return; const x = await fetch(f); if (!(await inteiro(x))) throw new Error('veio estragado: ' + f); await c.put(f, x); }));
   await c.put(INICIO, r);
   for (const k of await c.keys()) if (DO_SITE.test(new URL(k.url).pathname) && !fs.includes(k.url) && !k.url.endsWith('.json?v=' + v)) await c.delete(k);
 }
@@ -75,7 +77,7 @@ async function redePrimeiro(req, url, guardar = () => null) {
 // ficheiros com a versão no endereço nunca mudam: se já estão guardados, não é preciso ir à rede
 async function copiaPrimeiro(req) {
   const c = await caches.open(VERSAO), g = await c.match(req.url); if (g) return g;
-  const r = await fetch(req); if (r.ok) await c.put(req.url, r.clone()).catch(() => null);
+  const r = await fetch(req); if (await inteiro(r.clone()).catch(() => false)) await c.put(req.url, r.clone()).catch(() => null);
   return r;
 }
 
