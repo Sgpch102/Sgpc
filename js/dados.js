@@ -112,7 +112,8 @@ async function carregarDados() {
   const ds = dias(); const hoje = new Date().toISOString().slice(0, 10);
   S.dia = ds.includes(hoje) ? hoje : ds[ds.length - 1];
   $('dia').replaceChildren(...ds.map((d) => new Option(fmtDia(d), d))); $('dia').value = S.dia || '';
-  montarMenu(); desenhar(); mostrarCarga(false);
+  try { montarMenu(); desenhar(); } catch (e) { mostrarCarga(false); window.repararSite(e && e.message); throw e; }   // ecrã que não se consegue mostrar: quase sempre é um ficheiro que veio estragado
+  mostrarCarga(false);
   aeVerAcesso();
   histVerAcesso();
   widgetDepois(true); widgetAbrirPedido();
