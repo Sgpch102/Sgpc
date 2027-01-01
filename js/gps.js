@@ -324,7 +324,8 @@ function escolherComboio(v) {
     filas.forEach(async (f) => { f.r = await gpsResumo(f.c, hoje); if (!f.x.isConnected) return; f.n.textContent = [f.r ? f.r.ini + ' ' + f.r.de + ' → ' + f.r.fim + ' ' + f.r.para : 'sem horas na IP', f.passageiro ? 'vais de passageiro' : ''].filter(Boolean).join(' · '); marcar(); });
   });
   const rec = gpsCaixaRecusa(() => { rec.hidden = !GPS_RECUSA; }); if ((S.kmAba !== 'tvm' || semVel()) && S.kmAba !== 'marcha') gpsPedirLugar(() => { rec.hidden = !GPS_RECUSA; });
-  v.append(el('section', {className: 'card km-esc'}, el('h2', {textContent: 'Yard Alert'}), rec, teus,
+  const video = el('button', {type: 'button', className: 'btn km-video', textContent: '▶ Como funciona'}); video.addEventListener('click', () => abrirVideo({nome: 'yard-alert', versao: 1, rotulo: 'Como funciona o Yard Alert', titulo: 'Como funciona o Yard Alert'}));
+  v.append(el('section', {className: 'card km-esc'}, el('div', {className: 'km-tit'}, el('h2', {textContent: 'Yard Alert'}), video), rec, teus,
     el('p', {textContent: 'Escolhe o comboio ou escreve o número. O GPS do telemóvel diz a próxima estação, os metros que faltam e avisa antes ' + (semVel() ? 'de cada paragem' : 'das mudanças de velocidade') + '. Na Marcha vês as paragens e as horas.'}),
     el('div', {className: 'km-f'}, txt, b), msg));
 }

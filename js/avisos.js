@@ -122,24 +122,29 @@ async function avisoAniversario(tent) {
   document.body.appendChild(ov); document.body.classList.add('cf-preso'); ok.focus();
 }
 
-// "Como funciona": vídeo de explicação. Abre sozinho na primeira entrada de cada pessoa; a cruz fecha.
-function comoFunciona(primeira) {
-  const k = 'cf-visto2-' + ((S.perfil && S.perfil.matricula) || 'x');
-  if (primeira) { try { if (localStorage.getItem(k) === '1') return false; } catch (e) { return false; } }
+// um vídeo de explicação por cima do ecrã; a cruz fecha. visto: chamado quando acaba ou se fecha; fechou: depois de fechar
+function abrirVideo({nome, versao, rotulo, titulo, visto, fechou}) {
   if (document.querySelector('.cf-ov')) return false;
-  const marcar = () => { try { localStorage.setItem(k, '1'); } catch (e) { /* nada */ } };
-  const v = el('video', {className: 'cf-v', src: 'imagens/como-funciona.mp4?v=4', poster: 'imagens/como-funciona.jpg?v=3', controls: true, playsInline: true, preload: 'auto'});
+  const marcar = () => { if (visto) visto(); };
+  const v = el('video', {className: 'cf-v', src: 'imagens/' + nome + '.mp4?v=' + versao, poster: 'imagens/' + nome + '.jpg?v=' + versao, controls: true, playsInline: true, preload: 'auto'});
   v.setAttribute('playsinline', '');
   const som = el('button', {type: 'button', className: 'cf-som', textContent: '🔊 Tocar para ouvir', hidden: true});
   const x = el('button', {type: 'button', className: 'cf-x', textContent: '✕'}); x.setAttribute('aria-label', 'Fechar o vídeo');
-  const ov = el('div', {className: 'cf-ov'}, el('div', {className: 'cf-cx'}, el('div', {className: 'cf-t', textContent: primeira ? 'Bem-vindo! Vê como funciona a app' : 'Como funciona'}), v, som), x);
-  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Como funciona');
-  const fechar = () => { marcar(); try { v.pause(); } catch (e) { /* nada */ } ov.remove(); document.body.classList.remove('cf-preso'); if (primeira) licDepoisVideo(); };
+  const ov = el('div', {className: 'cf-ov'}, el('div', {className: 'cf-cx'}, el('div', {className: 'cf-t', textContent: titulo}), v, som), x);
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', rotulo);
+  const fechar = () => { marcar(); try { v.pause(); } catch (e) { /* nada */ } ov.remove(); document.body.classList.remove('cf-preso'); if (fechou) fechou(); };
   x.addEventListener('click', fechar); v.addEventListener('ended', marcar);
   som.addEventListener('click', () => { v.muted = false; v.play().catch(() => {}); som.hidden = true; });
   document.body.appendChild(ov); document.body.classList.add('cf-preso');
   v.play().catch(() => { v.muted = true; v.play().then(() => { som.hidden = false; }).catch(() => {}); });
   return true;
+}
+// "Como funciona": abre sozinho na primeira entrada de cada pessoa
+function comoFunciona(primeira) {
+  const k = 'cf-visto2-' + ((S.perfil && S.perfil.matricula) || 'x');
+  if (primeira) { try { if (localStorage.getItem(k) === '1') return false; } catch (e) { return false; } }
+  return abrirVideo({nome: 'como-funciona', versao: 4, rotulo: 'Como funciona', titulo: primeira ? 'Bem-vindo! Vê como funciona a app' : 'Como funciona',
+    visto: () => { try { localStorage.setItem(k, '1'); } catch (e) { /* nada */ } }, fechou: () => { if (primeira) licDepoisVideo(); }});
 }
 
 // ---------- Licença de 1 ano (começa na primeira entrada; o servidor guarda a data) ----------
