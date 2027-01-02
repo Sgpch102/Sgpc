@@ -112,9 +112,9 @@ async function carregarEscala(fs, b) {
         if (coimbra) { await rpc('escala_coimbra_carregar', {p_desde: lida.desde, p_alteracao: lida.alteracao, p_escala: lida.coimbra}); await lerEscalasCoimbra(); }
         else {
           if (!gravada) { await rpc('escala_carregar', {...args, p_publicar: true}); gravada = true; }
-          // os dias de cada pessoa, um mês de cada vez; se falhar a meio, "Tentar outra vez" continua daqui
+          // os dias de cada pessoa, duas semanas de cada vez (o servidor corta pedidos demorados); se falhar a meio, "Tentar outra vez" continua daqui
           while (de <= c.gerar_ate) {
-            const ate = [escMais(de, 30), c.gerar_ate].sort()[0];
+            const ate = [escMais(de, 13), c.gerar_ate].sort()[0];
             cx.diz('A pôr os serviços no calendário: ' + MES[+de.slice(5, 7) - 1] + ' ' + de.slice(0, 4) + '. Não feches a página.');
             dias += num((await rpc('escala_gerar_dias', {p_escala: lida.escala, p_de: de, p_ate: ate})).dias); de = escMais(ate, 1);
           }
