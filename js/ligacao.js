@@ -30,7 +30,7 @@ const OFF = (() => {
   const ESPERA = 10000;   // ms: com a rede muito lenta, ao fim deste tempo mostra a cópia (e continua a esperar pela resposta)
   const ESPERA_CURTA = 1500;   // ms: o mesmo, depois de uma falha (para não esperar 10 s em cada pedido)
   // funções do Supabase que só leem (as outras escrevem e nunca vêm da cópia)
-  const LEITURAS = new Set(['escala_do_dia', 'escala_do_dia_cat', 'escala_pessoa', 'escala_pessoa_cat', 'escala_pessoa_nacional', 'quem_faz', 'quem_faz_nacional', 'trocas_do_dia', 'servico_da_posicao', 'servico_da_posicao_cat', 'n_posicoes', 've_horas', 'categorias_resumo', 'agentes_por_categoria', 'procurar_colegas', 'pode_verificar_escalas']);
+  const LEITURAS = new Set(['escala_do_dia', 'escala_do_dia_cat', 'escala_pessoa', 'escala_pessoa_cat', 'escala_pessoa_nacional', 'quem_faz', 'quem_faz_nacional', 'trocas_do_dia', 'servico_da_posicao', 'servico_da_posicao_cat', 'n_posicoes', 'escalas_coimbra_lista', 've_horas', 'categorias_resumo', 'agentes_por_categoria', 'procurar_colegas', 'pode_verificar_escalas']);
   const HDR = ['accept', 'range', 'prefer', 'accept-profile'];
   const st = {semAuth: false, semRede: false, desde: null, aviso: null, sonda: null};
   const pode = () => !window.DEMO && typeof caches !== 'undefined' && !!(window.crypto && crypto.subtle) && lembrar();

@@ -71,6 +71,7 @@ async function arrancar() {
   licCarregar();
   setTimeout(async () => { await pedirNotificacoes(); if (!comoFunciona(true)) licDepoisVideo(); }, 800);   // primeira entrada: autorização das notificações, depois o vídeo e a licença
   $('b-carregar').hidden = !perfil.admin;
+  $('b-escala').hidden = !podeCarregarEscala(perfil);
   $('b-material').hidden = !(perfil.admin || perfil.supervisor) || !veMaterial();
   ligarPresenca(perfil);
   ligarAcesso();
@@ -94,7 +95,7 @@ async function carregarDados() {
     try { const np = await sb.rpc('n_posicoes', {p_cat: minhaCat()}); if (!np.error && +np.data > 0) S.nPos = +np.data; } catch (e) { /* fica 104 */ }
     try { const vh = await sb.rpc('ve_horas'); S.soEu = !vh.error && vh.data === false; } catch (e) { S.soEu = false; }
     if (geralAg()) S.soEu = true;   // admin geral com menus de agente: só precisa das suas linhas (o resto do depósito vem pelas funções do servidor)
-    const [serv, horas] = await Promise.all([lerTudo('servicos', 'serviços'), lerTudo('servicos_horas', 'horas').catch(() => [])]);
+    const [serv, horas] = await Promise.all([lerTudo('servicos', 'serviços'), lerTudo('servicos_horas', 'horas').catch(() => []), lerEscalasCoimbra()]);
     {
       const h = new Map(horas.map((x) => [x.data + '|' + x.matricula, x]));
       serv.forEach((r) => Object.assign(r, h.get(r.data + '|' + r.matricula) || {}));
